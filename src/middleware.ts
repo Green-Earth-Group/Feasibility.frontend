@@ -22,7 +22,18 @@ async function startPage(request: NextRequest): Promise<{ elsewhere: NextRespons
   return { elsewhere: NextResponse.rewrite(new URL(`${backendUrl()}/${request.nextUrl.search}`)), turnstile: false };
 }
 
+/**
+ * /project/{id}: ported in parts, and served here only with PROJECT_PAGE_HERE=1 until every part is in (the results
+ * view, the run and report dialogs, the carbon comparison, the admin panels). Otherwise the backend's own page.
+ */
+export function projectElsewhere(request: NextRequest, here = process.env.PROJECT_PAGE_HERE === "1"): NextResponse | null {
+  if (!request.nextUrl.pathname.startsWith("/project/") || here) return null;
+  return NextResponse.rewrite(new URL(`${backendUrl()}${request.nextUrl.pathname}${request.nextUrl.search}`));
+}
+
 export async function middleware(request: NextRequest) {
+  const project = projectElsewhere(request);
+  if (project) return project;
   const { elsewhere, turnstile } = await startPage(request);
   if (elsewhere) return elsewhere;
 
@@ -37,11 +48,11 @@ export async function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(STATIC_HEADERS)) response.headers.set(k, v);
   const path = request.nextUrl.pathname;
-  if (NO_STORE_PATHS.includes(path)) response.headers.set("Cache-Control", "no-store");
+  if (NO_STORE_PATHS.includes(path) || path.startsWith("/project/")) response.headers.set("Cache-Control", "no-store");
   for (const [k, v] of Object.entries(PAGE_HEADERS[path] ?? {})) response.headers.set(k, v);
   return response;
 }
 
 export const config = {
-  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology", "/reports", "/dashboard", "/projects-list", "/projects"],
+  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology", "/reports", "/dashboard", "/projects-list", "/projects", "/project/:id"],
 };
