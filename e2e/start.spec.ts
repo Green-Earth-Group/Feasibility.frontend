@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
+import { hasAccount, signIn } from "./session";
 
 const BACKEND = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
@@ -37,15 +38,12 @@ test("the closed page's sign in reaches this app's sign-in page", async ({ page,
 });
 
 test.describe("the short step 1, signed in as an admin (orders open to admins)", () => {
-  const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/+$/, "");
-  const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
   // A square of about 1 km² in open country: a made-up boundary, stored nowhere (the check keeps nothing).
   const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>36.80,-1.30 36.81,-1.30 36.81,-1.31 36.80,-1.31 36.80,-1.30</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>`;
 
-  test.beforeEach(async ({ page }) => {
-    test.skip(!(ADMIN.email && ADMIN.password) || process.env.START_FORM_HERE !== "1", "needs E2E_ADMIN_* and START_FORM_HERE=1");
-    const res = await page.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } });
-    expect(res.ok()).toBeTruthy();
+  test.beforeEach(async ({ context }) => {
+    test.skip(!hasAccount("admin") || process.env.START_FORM_HERE !== "1", "needs E2E_ADMIN_* and START_FORM_HERE=1");
+    await signIn(context, "admin");
   });
 
   test("is this app's form, and checks the answers before sending", async ({ page }) => {
