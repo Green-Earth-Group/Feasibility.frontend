@@ -218,15 +218,13 @@ export function isProjectStep(start: StartContext): boolean {
     c.part === "project" &&
     !c.edit &&
     !c.signed_in_email &&
-    !c.turnstile_site_key &&
     c.zones !== null
   );
 }
 
 /**
  * The start page states this app renders itself; the others are still the backend's (src/middleware.ts).
- * The short step 1 only with START_FORM_HERE=1: the list of areas, the kept answers and Turnstile are not ported
- * yet, so no visitor gets it by default.
+ * The short step 1 only with START_FORM_HERE=1, until it is checked against a backend with Turnstile on.
  */
 export function servedHere(start: StartContext, formHere = process.env.START_FORM_HERE === "1"): boolean {
   if (start.page !== "order_intake") return false;
