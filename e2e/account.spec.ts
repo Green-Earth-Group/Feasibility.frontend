@@ -38,3 +38,19 @@ test("Sign out signs out and says so", async ({ page, context }) => {
   await page.goto("/account");
   await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
 });
+
+test("/methodology is this app's page, with the backend's reference text", async ({ page, context }) => {
+  test.skip(!hasAccount("admin"), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  await signIn(context, "admin");
+  const res = await page.goto("/methodology");
+  expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+  await expect(page.getByText("Minimum eligible area")).toBeVisible();
+  expect(res!.headers()["cache-control"]).toBe("no-store");
+  await page.getByRole("button", { name: "Back to Overview" }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("/methodology without a sign-in goes to sign in", async ({ page }) => {
+  await page.goto("/methodology");
+  await expect(page).toHaveURL(/\/login/);
+});
