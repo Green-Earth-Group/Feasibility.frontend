@@ -84,7 +84,8 @@
       "template": "projects.html",
       "url": "/projects",
       "audience": "workspace",
-      "next": null
+      "next": "/projects",
+      "component": "src/components/pages/ProjectsPage.tsx"
     },
     {
       "template": "project_list.html",
