@@ -25,14 +25,15 @@ export function sitePath(location: string | null): string {
   }
 }
 
-export async function fetchBackendPage(path: string, cookie: string | null, fetcher: typeof fetch = fetch): Promise<BackendPage> {
+/** ``bodyOn``: the statuses whose page is read (default 200 only; the order pages' notices also come with a 404). */
+export async function fetchBackendPage(path: string, cookie: string | null, fetcher: typeof fetch = fetch, bodyOn: readonly number[] = [200]): Promise<BackendPage> {
   const res = await fetcher(`${backendUrl()}${path}`, {
     headers: { Accept: "text/html", ...(cookie ? { Cookie: cookie } : {}) },
     cache: "no-store",
     redirect: "manual",
   });
   const location = res.status >= 300 && res.status < 400 ? sitePath(res.headers.get("location")) : "";
-  const html = res.status === 200 ? await res.text() : "";
+  const html = bodyOn.includes(res.status) ? await res.text() : "";
   return { status: res.status, location, root: parse(html) };
 }
 

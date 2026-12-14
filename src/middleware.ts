@@ -45,11 +45,14 @@ export async function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(STATIC_HEADERS)) response.headers.set(k, v);
   const path = request.nextUrl.pathname;
-  if (NO_STORE_PATHS.includes(path) || path.startsWith("/project/")) response.headers.set("Cache-Control", "no-store");
+  if (NO_STORE_PATHS.includes(path) || path.startsWith("/project/") || path.startsWith("/admin/") || path.startsWith("/order/") || path.startsWith("/account/orders/") || path.startsWith("/_stub/checkout/")) {
+    response.headers.set("Cache-Control", "no-store");
+  }
+  if (path.startsWith("/_stub/checkout/")) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   for (const [k, v] of Object.entries(PAGE_HEADERS[path] ?? {})) response.headers.set(k, v);
   return response;
 }
 
 export const config = {
-  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology", "/reports", "/dashboard", "/projects-list", "/projects", "/project/:id"],
+  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology", "/reports", "/dashboard", "/projects-list", "/projects", "/project/:id", "/species-catalog", "/admin/orders", "/admin/orders/:id", "/admin/leads/:id", "/admin/reviews", "/order/:id/complete", "/admin/projects/:id/review", "/project/:id/print", "/order/:id", "/account/orders/:id", "/_stub/checkout/:id"],
 };
