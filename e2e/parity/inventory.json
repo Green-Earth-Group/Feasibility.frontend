@@ -90,7 +90,8 @@
       "template": "project_list.html",
       "url": "/projects-list",
       "audience": "workspace",
-      "next": null
+      "next": "/projects-list",
+      "component": "src/components/pages/ProjectListPage.tsx"
     },
     {
       "template": "project.html",

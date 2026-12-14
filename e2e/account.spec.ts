@@ -87,3 +87,29 @@ test("/dashboard shows the backend's figures and opens New Project (never sent)"
   await expect(page.locator("#modalOverlay")).not.toHaveClass(/open/);
   expect(created).toBe(false);
 });
+
+test("/projects-list shows the backend's projects; delete asks first (never sent)", async ({ page, context }) => {
+  test.skip(!hasAccount("admin"), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  await signIn(context, "admin");
+  let deleted = false;
+  await page.route("**/api/project/*", (route) => {
+    if (route.request().method() === "DELETE") {
+      deleted = true;
+      return route.abort();
+    }
+    return route.fallback();
+  });
+  const list = page.waitForResponse((r) => r.url().includes("/api/project/list"));
+  await page.goto("/projects-list");
+  expect((await list).ok()).toBeTruthy();
+  expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+  await expect(page.locator("#resultsCount")).toHaveText(/^\d+ projects?$/);
+  const del = page.getByTitle("Delete").first();
+  if (await del.count()) {
+    await del.click();
+    await expect(page.locator("#deleteModalOverlay")).toHaveClass(/open/);
+    await page.locator("#deleteModalOverlay").getByRole("button", { name: "Cancel" }).click();
+    await expect(page.locator("#deleteModalOverlay")).not.toHaveClass(/open/);
+  }
+  expect(deleted).toBe(false);
+});
