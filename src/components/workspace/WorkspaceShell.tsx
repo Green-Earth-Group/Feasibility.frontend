@@ -7,13 +7,16 @@ import { UserMenu } from "./UserMenu";
 
 /** A workspace page: sidebar, the topbar (title, subtitle, actions, account menu) and the content. */
 export function WorkspaceShell({
-  identity, path, title, subtitle, subtitleId, actions, base = WORKSPACE_SHEETS, sheets = [], after, children,
+  identity, path, title, subtitle, subtitleId, head, rightClass, actions, base = WORKSPACE_SHEETS, sheets = [], after, children,
 }: {
   identity: Identity;
   path: string;
   title: string;
   subtitle: string;
   subtitleId?: string;
+  /** In place of the title block (a breadcrumb). */
+  head?: ReactNode;
+  rightClass?: string;
   actions?: ReactNode;
   /** What the template puts after .main (a modal). */
   after?: ReactNode;
@@ -28,11 +31,13 @@ export function WorkspaceShell({
       <Sidebar identity={identity} path={path} />
       <div className="main">
         <div className="topbar">
-          <div className="topbar-left">
-            <h1>{title}</h1>
-            <p id={subtitleId}>{subtitle}</p>
-          </div>
-          <div className="topbar-right">
+          {head ?? (
+            <div className="topbar-left">
+              <h1>{title}</h1>
+              <p id={subtitleId}>{subtitle}</p>
+            </div>
+          )}
+          <div className={rightClass ? `topbar-right ${rightClass}` : "topbar-right"}>
             {actions}
             <UserMenu identity={identity} />
           </div>
