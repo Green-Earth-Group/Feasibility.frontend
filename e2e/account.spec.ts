@@ -65,3 +65,25 @@ test("/reports lists the backend's reports in this app's page", async ({ page, c
   await expect(page.locator("#rpBody")).not.toContainText("Loading reports…");
   await expect(page.locator(".rp-chip").first()).toContainText("All");
 });
+
+test("/dashboard shows the backend's figures and opens New Project (never sent)", async ({ page, context }) => {
+  test.skip(!hasAccount("admin"), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  await signIn(context, "admin");
+  let created = false;
+  await page.route("**/api/project/create**", (route) => {
+    created = true;
+    return route.abort();
+  });
+  const stats = page.waitForResponse((r) => r.url().includes("/api/project/stats"));
+  await page.goto("/dashboard");
+  expect((await stats).ok()).toBeTruthy();
+  expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+  await expect(page.locator("#tablePill")).toHaveText(/^\d+ total$/);
+  await page.getByRole("button", { name: "New Project" }).click();
+  await expect(page.locator("#modalOverlay")).toHaveClass(/open/);
+  await page.getByRole("button", { name: "Create Project" }).click();
+  await expect(page.locator("#modalError")).toHaveText("Please fill in: Project name");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#modalOverlay")).not.toHaveClass(/open/);
+  expect(created).toBe(false);
+});
