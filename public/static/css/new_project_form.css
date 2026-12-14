@@ -1,0 +1,33 @@
+/* New Project form — styles only this form needs, loaded by
+   templates/components/new_project_modal.html on every page that shows it.
+
+   The rest of the form (modal, .fg fields, file drop, buttons) is styled by
+   each page's own stylesheet — main.css on the Overview, project_list.css on
+   Projects — which carry the same rules. The phone dial-code picker lived only
+   in main.css, so it is kept here instead, where both pages get it. */
+
+/* Phone: searchable dial-code combobox + number */
+.phone-group { display: flex; gap: 8px; }
+.phone-group .cc-combo { flex-shrink: 0; }
+.phone-group #cPhone { flex: 1; }
+
+.cc-combo { position: relative; }
+.cc-trigger { display: flex; align-items: center; gap: 4px; height: 44px; min-width: 84px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-family: 'Raleway', sans-serif; font-size: 0.84rem; color: var(--text-primary); cursor: pointer; white-space: nowrap; }
+.cc-trigger .cc-chev { width: 12px; height: 12px; margin-left: 2px; color: var(--text-muted); flex-shrink: 0; }
+.cc-pop { position: absolute; top: calc(100% + 4px); left: 0; width: 270px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 30px rgba(26,26,24,0.15); z-index: 10; display: none; overflow: hidden; }
+.cc-pop.open { display: block; }
+.cc-pop input { width: 100%; border: none; border-bottom: 1px solid var(--line); padding: 10px 12px; font-family: 'Raleway', sans-serif; font-size: 0.85rem; outline: none; }
+.cc-list { max-height: 220px; overflow-y: auto; }
+.cc-opt { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; font-size: 0.85rem; color: var(--text-primary); }
+.cc-opt:hover { background: var(--earth-cream); }
+.cc-opt b { font-variant-numeric: tabular-nums; font-weight: 600; }
+.cc-opt span { color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cc-empty { padding: 14px; color: var(--text-muted); font-size: 0.82rem; text-align: center; }
+
+/* Method check override (admins only: templates/components/new_project_modal.html renders it for admins) */
+.method-override-hint { margin: 0 0 12px; font-size: 0.84rem; line-height: 1.5; color: var(--text-muted); }
+.method-override-toggle { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 0.88rem; color: var(--text-primary); cursor: pointer; }
+.method-override-toggle input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest-sage); }
+/* One column at every width: the method's name and the reason are both too long to share a row. */
+.method-override-fields { margin-top: 8px; grid-template-columns: 1fr; }
+.method-override-fields[hidden] { display: none; }
