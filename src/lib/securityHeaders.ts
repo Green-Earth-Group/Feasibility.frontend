@@ -21,13 +21,15 @@ export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: bo
 }
 
 /** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
-export const NO_STORE_PATHS = ["/login", "/forgot-password", "/reset-password"];
+export const NO_STORE_PATHS = ["/login", "/forgot-password", "/reset-password", "/link"];
 
 /** Extra headers per page, as the backend sends them (src/api/pages.py). */
 export const PAGE_HEADERS: Record<string, Record<string, string>> = {
   "/forgot-password": { "X-Robots-Tag": "noindex, nofollow" },
   // The reset token is in the address: it must never leave in a Referer.
   "/reset-password": { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" },
+  // The link's token is in the address too.
+  "/link": { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" },
 };
 
 export const STATIC_HEADERS: Record<string, string> = {
