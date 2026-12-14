@@ -33,7 +33,8 @@
       "template": "submit_project.html",
       "url": "/",
       "audience": "public",
-      "next": null
+      "next": "/",
+      "component": "src/components/pages/SubmitProjectPage.tsx"
     },
     {
       "template": "order_intake.html",
@@ -46,19 +47,22 @@
       "template": "order_notice.html",
       "url": "(order notices)",
       "audience": "public",
-      "next": null
+      "next": "/order/[id]",
+      "component": "src/components/pages/OrderNoticePage.tsx"
     },
     {
       "template": "order_choose.html",
       "url": "/order/{public_id}",
       "audience": "public",
-      "next": null
+      "next": "/order/[id]",
+      "component": "src/components/pages/OrderChoosePage.tsx"
     },
     {
       "template": "order_complete.html",
       "url": "/order/{public_id}/complete",
       "audience": "public",
-      "next": null
+      "next": "/order/[id]/complete",
+      "component": "src/components/pages/OrderCompletePage.tsx"
     },
     {
       "template": "account.html",
@@ -71,7 +75,8 @@
       "template": "customer_order.html",
       "url": "/account/orders/{public_id}",
       "audience": "customer",
-      "next": null
+      "next": "/account/orders/[id]",
+      "component": "src/components/pages/CustomerOrderPage.tsx"
     },
     {
       "template": "dashboard.html",
@@ -98,13 +103,15 @@
       "template": "project.html",
       "url": "/project/{project_id}",
       "audience": "workspace",
-      "next": null
+      "next": "/project/[id]",
+      "component": "src/components/pages/ProjectPage.tsx"
     },
     {
       "template": "report_print.html",
       "url": "/project/{project_id}/print",
       "audience": "workspace",
-      "next": null
+      "next": "/project/[id]/print",
+      "component": "src/components/pages/ReportPrintPage.tsx"
     },
     {
       "template": "reports.html",
@@ -124,43 +131,50 @@
       "template": "admin_orders.html",
       "url": "/admin/orders",
       "audience": "admin",
-      "next": null
+      "next": "/admin/orders",
+      "component": "src/components/pages/AdminOrdersPage.tsx"
     },
     {
       "template": "admin_order.html",
       "url": "/admin/orders/{order_id}",
       "audience": "admin",
-      "next": null
+      "next": "/admin/orders/[id]",
+      "component": "src/components/pages/AdminOrderPage.tsx"
     },
     {
       "template": "admin_lead.html",
       "url": "/admin/leads/{lead_id}",
       "audience": "admin",
-      "next": null
+      "next": "/admin/leads/[id]",
+      "component": "src/components/pages/AdminLeadPage.tsx"
     },
     {
       "template": "admin_reviews.html",
       "url": "/admin/reviews",
       "audience": "admin",
-      "next": null
+      "next": "/admin/reviews",
+      "component": "src/components/pages/AdminReviewsPage.tsx"
     },
     {
       "template": "admin_review.html",
       "url": "/admin/projects/{project_id}/review",
       "audience": "admin",
-      "next": null
+      "next": "/admin/projects/[id]/review",
+      "component": "src/components/pages/AdminReviewPage.tsx"
     },
     {
       "template": "admin_species_catalog.html",
       "url": "/species-catalog",
       "audience": "admin",
-      "next": null
+      "next": "/species-catalog",
+      "component": "src/components/pages/SpeciesCatalogPage.tsx"
     },
     {
       "template": "stripe_stub.html",
       "url": "/_stub/{session_id}",
       "audience": "staging only",
-      "next": null
+      "next": "/_stub/checkout/[id]",
+      "component": "src/components/pages/StripeStubPage.tsx"
     }
   ]
 }
