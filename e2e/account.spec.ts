@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { account, freshSignIn, hasAccount, signIn } from "./session";
+
+/** /account against the real backend: the backend decides who sees it, this app renders it. */
+
+test("without a sign-in, goes to the sign-in page and back", async ({ page }) => {
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
+});
+
+test("a customer sees this app's page with their orders, under the original's headers", async ({ page, context }) => {
+  test.skip(!hasAccount("customer"), "set E2E_EMAIL and E2E_PASSWORD");
+  await signIn(context, "customer");
+  const res = await page.goto("/account");
+  expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+  await expect(page).toHaveTitle("Your orders · Feasibility.Earth");
+  await expect(page.getByText(`Signed in as ${account("customer").email}`)).toBeVisible();
+  expect(res!.headers()["cache-control"]).toBe("no-store");
+  expect(res!.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+});
+
+test("an admin goes to the orders list, as on the backend", async ({ page, context }) => {
+  test.skip(!hasAccount("admin"), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  await signIn(context, "admin");
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/admin\/orders$/);
+});
+
+test("Sign out signs out and says so", async ({ page, context }) => {
+  test.skip(!hasAccount("customer"), "set E2E_EMAIL and E2E_PASSWORD");
+  // A session of its own: signing out ends the session it used, which the other tests share otherwise.
+  await freshSignIn(context, "customer");
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  // The sign-in page takes the notice out of its address (login.js) and shows it.
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByText(/signed out/i).first()).toBeVisible();
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login\?next=%2Faccount$/);
+});

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { comparePngs } from "./parity/compare";
+import { hasAccount, signIn } from "./session";
 import { MAX_DIFF_RATIO, PARITY_PAGES, VIEWPORTS } from "./parity/pages";
 
 /**
@@ -26,18 +27,13 @@ test.beforeAll(() => {
   mkdirSync(OUT, { recursive: true });
 });
 
-const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
 
 for (const p of PARITY_PAGES) {
   for (const vp of VIEWPORTS) {
     test(`${p.name} @ ${vp.name} (${vp.width}px) matches the original`, async ({ browser, baseURL }) => {
-      test.skip(!!p.auth && !(ADMIN.email && ADMIN.password), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+      test.skip(!!p.auth && !hasAccount(p.auth), "set the E2E account for this page");
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
-      if (p.auth) {
-        // One sign-in serves both apps: cookies belong to the host, not the port.
-        const res = await context.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } });
-        expect(res.ok(), "admin sign-in").toBeTruthy();
-      }
+      if (p.auth) await signIn(context, p.auth); // one sign-in serves both apps: cookies belong to the host
       const page = await context.newPage();
 
       await page.goto(`${BACKEND_URL}${p.path}`);

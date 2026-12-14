@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { comparePngs } from "./parity/compare";
 import { MAX_DIFF_RATIO, VIEWPORTS } from "./parity/pages";
+import { hasAccount, signIn } from "./session";
 
 /**
  * The list of the boundary file's areas, against the real backend, signed in as an admin (orders open to admins):
@@ -13,7 +14,6 @@ import { MAX_DIFF_RATIO, VIEWPORTS } from "./parity/pages";
  */
 const CHECKED = readFileSync(join(process.cwd(), "src/components/order/__fixtures__/boundary-two-areas.json"), "utf8");
 const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/+$/, "");
-const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
 const OUT = join(process.cwd(), "parity-output");
 // An outline with a planting area inside it, in open country: made up, stored nowhere.
 const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>
@@ -22,7 +22,7 @@ const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengi
 </Document></kml>`;
 const FILE = { name: "two.kml", mimeType: "application/vnd.google-earth.kml+xml", buffer: Buffer.from(KML) };
 
-test.skip(!(ADMIN.email && ADMIN.password) || process.env.START_FORM_HERE !== "1", "needs E2E_ADMIN_* and START_FORM_HERE=1");
+test.skip(!hasAccount("admin") || process.env.START_FORM_HERE !== "1", "needs E2E_ADMIN_* and START_FORM_HERE=1");
 test.describe.configure({ mode: "serial" });
 
 async function listShown(page: Page, base: string) {
@@ -39,7 +39,7 @@ async function listShown(page: Page, base: string) {
 for (const vp of VIEWPORTS) {
   test(`the list of areas @ ${vp.name} (${vp.width}px) matches the original`, async ({ browser, baseURL }) => {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
-    expect((await context.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } })).ok()).toBeTruthy();
+    await signIn(context, "admin");
     const page = await context.newPage();
     await listShown(page, BACKEND_URL);
     const oldShot = await page.locator("#zonesBox").screenshot({ animations: "disabled", caret: "hide" });
@@ -58,8 +58,8 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test("sends the areas' answers with the form", async ({ page }) => {
-  expect((await page.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } })).ok()).toBeTruthy();
+test("sends the areas' answers with the form", async ({ page, context }) => {
+  await signIn(context, "admin");
   let body = "";
   await page.route("**/api/intake/submit", async (route) => {
     body = route.request().postData() ?? "";
