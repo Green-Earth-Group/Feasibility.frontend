@@ -25,7 +25,7 @@ export function contentSecurityPolicy(nonce: string, { dev = false, turnstile = 
 }
 
 /** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
-export const NO_STORE_PATHS = ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology"];
+export const NO_STORE_PATHS = ["/", "/login", "/forgot-password", "/reset-password", "/link", "/account", "/methodology", "/reports"];
 
 /** Extra headers per page, as the backend sends them (src/api/pages.py). */
 export const PAGE_HEADERS: Record<string, Record<string, string>> = {
