@@ -31,3 +31,62 @@ test("the closed page's sign in reaches this app's sign-in page", async ({ page,
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
 });
+
+test.describe("the short step 1, signed in as an admin (orders open to admins)", () => {
+  const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/+$/, "");
+  const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
+  // A square of about 1 km² in open country: a made-up boundary, stored nowhere (the check keeps nothing).
+  const KML = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>36.80,-1.30 36.81,-1.30 36.81,-1.31 36.80,-1.31 36.80,-1.30</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></kml>`;
+
+  test.beforeEach(async ({ page }) => {
+    test.skip(!(ADMIN.email && ADMIN.password) || process.env.START_FORM_HERE !== "1", "needs E2E_ADMIN_* and START_FORM_HERE=1");
+    const res = await page.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } });
+    expect(res.ok()).toBeTruthy();
+  });
+
+  test("is this app's form, and checks the answers before sending", async ({ page }) => {
+    let posted = false;
+    await page.route("**/api/intake/submit", (route) => {
+      posted = true;
+      return route.abort();
+    });
+    await page.goto("/");
+    expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+    await expect(page.getByText("Step 1 of 5")).toBeVisible();
+    await page.locator("#submitBtn").click();
+    await expect(page.getByText("Enter the name of the project.")).toBeVisible();
+    await expect(page.getByLabel("Project name")).toBeFocused();
+    expect(posted).toBe(false);
+  });
+
+  test("checks a boundary file with the real backend", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("#kml_file").setInputFiles({ name: "site.kml", mimeType: "application/vnd.google-earth.kml+xml", buffer: Buffer.from(KML) });
+    await expect(page.locator("#kmlStatus")).toHaveText(/^site\.kml · \d+ bytes$/);
+    await expect(page.locator("#kmlCheck")).toHaveText(/^Boundary OK: one area, about [\d,]+ ha\./);
+    await page.locator("#kml_file").setInputFiles({ name: "site.txt", mimeType: "text/plain", buffer: Buffer.from("x") });
+    await expect(page.locator("#kmlCheck")).toHaveText("Only .kml and .kmz files are accepted.");
+  });
+
+  test("sends the form and follows the answer to the method step", async ({ page }) => {
+    let body = "";
+    await page.route("**/api/intake/submit", async (route) => {
+      body = route.request().postData() ?? "";
+      await route.fulfill({ status: 201, json: { ok: true, order: "e2eorder", next: "/order/e2eorder#method" } });
+    });
+    await page.route("**/order/e2eorder", (route) => route.fulfill({ status: 200, contentType: "text/html", body: "<title>method</title>" }));
+    await page.goto("/");
+    await page.getByLabel("Project name").fill("E2E hillside");
+    await page.getByLabel("Project type").selectOption("Reforestation");
+    await page.getByLabel("Describe your project in one or two sentences").fill("Planting native trees.");
+    await page.getByLabel("Country of the project").selectOption("Kenya");
+    await page.getByLabel("First name").fill("Test");
+    await page.getByLabel("Last name").fill("Person");
+    await page.getByLabel("Company or organisation name").fill("Example Org");
+    await page.getByLabel("Email").fill("e2e@example.com");
+    await page.locator("#submitBtn").click();
+    await expect(page).toHaveURL(/\/order\/e2eorder#method$/);
+    expect(body).toContain('name="form_part"');
+    expect(body).toContain("E2E hillside");
+  });
+});

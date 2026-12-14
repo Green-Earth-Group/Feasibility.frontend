@@ -26,10 +26,18 @@ test.beforeAll(() => {
   mkdirSync(OUT, { recursive: true });
 });
 
-for (const p of PARITY_PAGES.filter((x) => !x.auth)) {
+const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
+
+for (const p of PARITY_PAGES) {
   for (const vp of VIEWPORTS) {
     test(`${p.name} @ ${vp.name} (${vp.width}px) matches the original`, async ({ browser, baseURL }) => {
+      test.skip(!!p.auth && !(ADMIN.email && ADMIN.password), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: 1 });
+      if (p.auth) {
+        // One sign-in serves both apps: cookies belong to the host, not the port.
+        const res = await context.request.post(`${BACKEND_URL}/api/auth/login`, { data: ADMIN, headers: { Origin: BACKEND_URL } });
+        expect(res.ok(), "admin sign-in").toBeTruthy();
+      }
       const page = await context.newPage();
 
       await page.goto(`${BACKEND_URL}${p.path}`);
