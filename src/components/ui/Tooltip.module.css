@@ -1,0 +1,71 @@
+/* New: the original pages have no tooltip outside their charts. Built only from brand.css tokens. */
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.tip {
+  position: absolute;
+  z-index: 50;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 2 * var(--fe-gutter, 16px)));
+  padding: 8px 10px;
+  border-radius: var(--fe-radius, 8px);
+  background: var(--fe-ink, #1a1a18);
+  color: var(--fe-on-dark, #fff);
+  font-family: var(--fe-font-body, system-ui, sans-serif);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: var(--fe-shadow-card);
+  pointer-events: none;
+}
+
+.tip[data-placement="bottom"] {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top-color: var(--fe-ink, #1a1a18);
+}
+
+.tip[data-placement="bottom"]::after {
+  top: auto;
+  bottom: 100%;
+  border-top-color: transparent;
+  border-bottom-color: var(--fe-ink, #1a1a18);
+}
+
+.info {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--fe-field-border, #8a8179);
+  border-radius: 50%;
+  background: var(--fe-surface, #fff);
+  color: var(--fe-muted, #5c5c58);
+  font: 600 12px/1 var(--fe-font-body, system-ui, sans-serif);
+  cursor: help;
+}
+
+.info:hover,
+.info:focus-visible {
+  border-color: var(--fe-green, #c8381a);
+  color: var(--fe-green, #c8381a);
+}
+
+.info:focus-visible {
+  outline: 2px solid var(--fe-focus, #c8381a);
+  outline-offset: 2px;
+}
