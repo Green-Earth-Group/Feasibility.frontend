@@ -64,7 +64,8 @@
       "template": "account.html",
       "url": "/account",
       "audience": "customer",
-      "next": null
+      "next": "/account",
+      "component": "src/components/pages/AccountPage.tsx"
     },
     {
       "template": "customer_order.html",
