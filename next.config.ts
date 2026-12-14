@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { fileURLToPath } from "node:url";
 
 /**
  * The FastAPI backend (feasibility-earth-app). Every API call goes through this app's own origin and is
@@ -10,12 +11,20 @@ const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:8000").replace
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // This folder is the project root (a lockfile further up the disk is not ours).
+  outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
   poweredByHeader: false,
   async rewrites() {
-    return [
-      { source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` },
-      { source: "/version", destination: `${BACKEND_URL}/version` },
-    ];
+    return {
+      beforeFiles: [],
+      afterFiles: [
+        { source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` },
+        { source: "/version", destination: `${BACKEND_URL}/version` },
+      ],
+      // Pages not ported yet (the dashboard, projects, orders…) and their scripts are still the backend's: any path
+      // this app has no page or file for is served by it, on this origin. Each port takes its path over.
+      fallback: [{ source: "/:path*", destination: `${BACKEND_URL}/:path*` }],
+    };
   },
 };
 
