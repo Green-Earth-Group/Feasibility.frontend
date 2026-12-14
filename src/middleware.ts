@@ -24,5 +24,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/login", "/forgot-password", "/reset-password"],
+  matcher: ["/login", "/forgot-password", "/reset-password", "/link"],
 };
