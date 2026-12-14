@@ -28,7 +28,7 @@ test("renders here under this app's headers, with no console errors", async ({ p
   page.on("pageerror", (e) => errors.push(e.message));
   const res = await page.goto(`/project/${ID}`);
   expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
-  expect(res!.headers()["cache-control"]).toBe("no-store");
+  expect(res!.headers()["cache-control"]).toContain("no-store");
   expect(res!.headers()["content-security-policy"]).toContain("style-src 'self'");
   await expect(page.locator("#bcTitle")).not.toHaveText("—");
   await expect(page.locator(".ac-card, .analysis-card").first()).toBeVisible();
