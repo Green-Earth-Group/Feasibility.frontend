@@ -113,3 +113,13 @@ test("/projects-list shows the backend's projects; delete asks first (never sent
   }
   expect(deleted).toBe(false);
 });
+
+test("/projects lists the backend's projects in this app's page", async ({ page, context }) => {
+  test.skip(!hasAccount("admin"), "set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  await signIn(context, "admin");
+  const list = page.waitForResponse((r) => r.url().includes("/api/project/list"));
+  await page.goto("/projects");
+  expect((await list).ok()).toBeTruthy();
+  expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
+  await expect(page.locator("#projectRegistryTableBody")).not.toContainText("Initializing");
+});
