@@ -16,13 +16,16 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string;
   readonly data: unknown;
+  /** The backend's own `msg`, or null when it sent none (callers then use their own wording). */
+  readonly serverMessage: string | null;
 
-  constructor(status: number, code: string, message: string, data?: unknown) {
+  constructor(status: number, code: string, message: string, data?: unknown, serverMessage: string | null = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.data = data;
+    this.serverMessage = serverMessage;
   }
 }
 
@@ -75,7 +78,7 @@ export async function apiFetch<T = unknown>(
     // The proxy in front of the backend answers 413 itself, with no JSON (FET-48).
     const code = body?.code ?? (response.status === 413 ? "PAYLOAD_TOO_LARGE" : `HTTP_${response.status}`);
     const message = body?.msg ?? GENERIC_ERROR_MESSAGE;
-    throw new ApiError(response.status, code, message, body?.data);
+    throw new ApiError(response.status, code, message, body?.data, body?.msg ?? null);
   }
   return body;
 }
