@@ -70,7 +70,8 @@ describe("start context", () => {
   it("serves only the closed order intake here", () => {
     expect(servedHere(start("order_intake", false))).toBe(true);
     expect(servedHere(start("order_intake", true))).toBe(false);
-    expect(servedHere(start("submit_project", false))).toBe(false);
+    expect(servedHere(start("submit_project", false))).toBe(true);
+    expect(servedHere(start("submit_project", false), false, false)).toBe(false);
   });
 
   it("asks the backend's own GET / with the visitor's query and cookie, never cached", async () => {

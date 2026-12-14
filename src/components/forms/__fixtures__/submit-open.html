@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#E04020" />
+  <title>Submit a nature project · Feasibility.Earth</title>
+  <meta name="description" content="Submit a nature project and its boundary to Green Earth." />
+  <link rel="icon" href="/static/favicon-32.png?v=orange20261105" type="image/png" sizes="32x32" />
+  <link rel="icon" href="/static/favicon.svg?v=orange20261105" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png?v=orange20261105" sizes="180x180" />
+  <link rel="preload" href="/static/fonts/raleway/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/css/fonts.css?v=fonts4" />
+  <link rel="stylesheet" href="/static/css/submit_project.css?v=orange20261105" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to the form</a>
+
+<header class="site-header">
+  <a class="wordmark" href="https://www.feasibility.earth">
+    <span class="wordmark-icon" aria-hidden="true">
+      <svg viewBox="0 0 32 26" fill="none" xmlns="http://www.w3.org/2000/svg"><polygon points="0,0 32,0 32,7 0,8" fill="#E04020"/>
+    <polygon points="0,9 32,8 32,15 0,16" fill="#E87020"/>
+    <polygon points="0,17 32,16 32,23 0,24" fill="#E8A020"/></svg>
+    </span>
+    <span class="wordmark-text">feasibility<span>.earth</span></span>
+    <span class="visually-hidden">(Feasibility.Earth home)</span>
+  </a>
+  <a class="header-signin" href="/login"><span class="header-signin-long">Already have an account? </span>Sign in</a>
+</header>
+
+<main id="main" class="page">
+
+  <div class="intro" id="intro">
+    <h1>Submit a nature project</h1>
+    <p class="lede">Green Earth develops and co-funds nature projects with the people who run them. Tell us about yours and upload the boundary of the site.</p>
+    <p class="note">All questions are required unless marked optional.</p>
+  </div>
+
+  <form id="submitForm" class="submit-form" action="/api/intake/submit" method="post" enctype="multipart/form-data" novalidate>
+    <div class="form-alert" id="formAlert" role="alert" tabindex="-1" hidden></div>
+
+    <fieldset class="section">
+      <legend><h2>Your project</h2></legend>
+
+      <div class="field" data-field="project_title" data-msg="Enter the name of the project.">
+        <label for="project_title">Project name</label>
+        <input type="text" id="project_title" name="project_title" maxlength="200" required autocomplete="off" aria-describedby="project_title-error" />
+        <p class="field-error" id="project_title-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="type_of_project" data-msg="Choose the type of project.">
+        <label for="type_of_project">Project type</label>
+        <select id="type_of_project" name="type_of_project" required aria-describedby="type_of_project-error">
+          <option value="">Choose a project type</option>
+          <option value="Afforestation">Afforestation</option>
+          <option value="Reforestation">Reforestation</option>
+          <option value="Agriculture">Agriculture / agroforestry</option>
+          <option value="Other, please specify below.">Other</option>
+          
+        </select>
+        <p class="field-error" id="type_of_project-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="project_type__other" data-msg="Describe the type of project." data-show-when="type_of_project" data-show-value="Other, please specify below." hidden>
+        <label for="project_type__other">Describe the project type</label>
+        <input type="text" id="project_type__other" name="project_type__other" maxlength="200" required disabled aria-describedby="project_type__other-error" />
+        <p class="field-error" id="project_type__other-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="country_detail_for_carbon_credit" data-msg="Choose the country the project is in.">
+        <label for="country_detail_for_carbon_credit">Country of the project</label>
+        <select id="country_detail_for_carbon_credit" name="country_detail_for_carbon_credit" required aria-describedby="country_detail_for_carbon_credit-error">
+          <option value="">Choose a country</option>
+          <option value="Afghanistan">Afghanistan</option>
+          <option value="Åland Islands">Åland Islands</option>
+          <option value="Albania">Albania</option>
+          
+        </select>
+        <p class="field-error" id="country_detail_for_carbon_credit-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="kml_file" data-msg="Upload the project boundary as a .kml or .kmz file." data-msg-extension="Only .kml and .kmz files are accepted." data-msg-size="The file is larger than 5 MB. Export the boundary as KMZ, which is compressed, or simplify it.">
+        <label for="kml_file">Project boundary (KML)</label>
+        <p class="hint" id="kml_file-hint">One polygon; export it from Google Earth, QGIS or ArcGIS as KML. A .kml or .kmz file of up to 5 MB.</p>
+        <div class="dropzone" id="kmlDrop">
+          <input type="file" id="kml_file" name="kml_file" class="visually-hidden" accept=".kml,.kmz" required tabindex="-1" data-max-bytes="5000000" aria-describedby="kml_file-hint kmlStatus kml_file-error" />
+          <p class="dropzone-text">Drag the file here, or</p>
+          <button type="button" class="btn-secondary" id="kmlChoose" aria-describedby="kml_file-hint kmlStatus kml_file-error">Choose file</button>
+          <p class="file-status" id="kmlStatus" aria-live="polite"></p>
+        </div>
+        <p class="field-error" id="kml_file-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="project_description" data-msg="Describe the project.">
+        <label for="project_description">Project description</label>
+        <p class="hint" id="project_description-hint">What the project does on the land, who runs it and who benefits.</p>
+        <textarea id="project_description" name="project_description" rows="6" maxlength="5000" required aria-describedby="project_description-hint project_description-error"></textarea>
+        <p class="field-error" id="project_description-error" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend><h2>Scale and impact</h2></legend>
+
+      <div class="field" data-field="project_size__eligibility" data-msg="Choose the size of the project.">
+        <label for="project_size__eligibility">Project size</label>
+        <select id="project_size__eligibility" name="project_size__eligibility" required aria-describedby="project_size__eligibility-error">
+          <option value="">Choose a size</option>
+          <option value="Less than 1,000 hectares">Less than 1,000 hectares</option>
+          <option value="1,000 – 4,000 hectares">1,000 – 4,000 hectares</option>
+          <option value="4,000 – 8,000 hectares">4,000 – 8,000 hectares</option>
+          
+        </select>
+        <p class="field-error" id="project_size__eligibility-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="project_track" data-msg="Choose a project track.">
+        <label for="project_track">Project track</label>
+        <select id="project_track" name="project_track" required aria-describedby="project_track-error">
+          <option value="">Choose a track</option>
+          <option value="Full Project Development (End-to-End)">Full Project Development (End-to-End)</option>
+          <option value="Co-Development / Technical &amp; Capital Support">Co-Development / Technical &amp; Capital Support</option>
+          <option value="Non-Carbon / Exploratory Projects (Grant-like)">Non-Carbon / Exploratory Projects (Exploratory / Funding for Pilot)</option>
+          
+        </select>
+        <p class="field-error" id="project_track-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="total_funding_requested_from_green_earth" data-msg="Enter the funding you request in euros, as a number of 0 or more.">
+        <label for="total_funding_requested_from_green_earth">Funding requested from Green Earth (€)</label>
+        <input type="number" id="total_funding_requested_from_green_earth" name="total_funding_requested_from_green_earth" inputmode="decimal" min="0" step="any" required aria-describedby="total_funding_requested_from_green_earth-error" />
+        <p class="field-error" id="total_funding_requested_from_green_earth-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="total_estimated_project_life_years" data-msg="Enter the project life in whole years, from 1 to 200.">
+        <label for="total_estimated_project_life_years">Project life (years)</label>
+        <input type="number" id="total_estimated_project_life_years" name="total_estimated_project_life_years" inputmode="numeric" min="1" max="200" step="1" required aria-describedby="total_estimated_project_life_years-error" />
+        <p class="field-error" id="total_estimated_project_life_years-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="primary_unit_of_impact" data-msg="Choose the main unit of impact.">
+        <label for="primary_unit_of_impact">Primary unit of impact</label>
+        <select id="primary_unit_of_impact" name="primary_unit_of_impact" required aria-describedby="primary_unit_of_impact-error">
+          <option value="">Choose a unit</option>
+          <option value="CO2 Avoidance">CO2 Avoidance</option>
+          <option value="CO2 Removal">CO2 Removal</option>
+          <option value="Biodiversity Credits">Biodiversity Credits</option>
+          
+        </select>
+        <p class="field-error" id="primary_unit_of_impact-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="total_expected_impact_units_project_life" data-msg="Enter the expected impact as a number of 0 or more.">
+        <label for="total_expected_impact_units_project_life">Expected impact over the project life (units)</label>
+        <p class="hint" id="total_expected_impact_units_project_life-hint">In the unit chosen above, for example tonnes of CO2 or hectares.</p>
+        <input type="number" id="total_expected_impact_units_project_life" name="total_expected_impact_units_project_life" inputmode="decimal" min="0" step="any" required aria-describedby="total_expected_impact_units_project_life-hint total_expected_impact_units_project_life-error" />
+        <p class="field-error" id="total_expected_impact_units_project_life-error" hidden></p>
+      </div>
+
+      <fieldset class="field field-group" data-field="project_readiness_level_prl" data-msg="Choose a readiness level from 1 to 9." aria-describedby="project_readiness_level_prl-hint project_readiness_level_prl-error">
+        <legend class="field-label">Project readiness level</legend>
+        <p class="hint" id="project_readiness_level_prl-hint">1 = Idea or concept · 5 = Design and feasibility · 9 = Fully operational</p>
+        <div class="segmented">
+          <input type="radio" class="visually-hidden" id="prl-1" name="project_readiness_level_prl" value="1" required /><label for="prl-1">1</label>
+          <input type="radio" class="visually-hidden" id="prl-2" name="project_readiness_level_prl" value="2" required /><label for="prl-2">2</label>
+          <input type="radio" class="visually-hidden" id="prl-3" name="project_readiness_level_prl" value="3" required /><label for="prl-3">3</label>
+          
+        </div>
+        <p class="field-error" id="project_readiness_level_prl-error" hidden></p>
+      </fieldset>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend><h2>Land and rights</h2></legend>
+
+      <div class="field" data-field="ownership_status" data-msg="Choose the ownership status of the land.">
+        <label for="ownership_status">Ownership status</label>
+        <select id="ownership_status" name="ownership_status" required aria-describedby="ownership_status-error">
+          <option value="">Choose a status</option>
+          <option value="Privately Owned">Privately Owned</option>
+          <option value="Community- Owned">Community- Owned</option>
+          <option value="Public Land">Public Land</option>
+          <option value="Other">Other (please specify below)</option>
+          
+        </select>
+        <p class="field-error" id="ownership_status-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="ownership_status__other" data-msg="Describe who owns the land." data-show-when="ownership_status" data-show-value="Other" hidden>
+        <label for="ownership_status__other">Describe the ownership</label>
+        <input type="text" id="ownership_status__other" name="ownership_status__other" maxlength="100" required disabled aria-describedby="ownership_status__other-error" />
+        <p class="field-error" id="ownership_status__other-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="legal_rights" data-msg="Choose the legal rights to the land.">
+        <label for="legal_rights">Legal rights</label>
+        <select id="legal_rights" name="legal_rights" required aria-describedby="legal_rights-error">
+          <option value="">Choose the rights</option>
+          <option value="Yes">Full legal ownership</option>
+          <option value="No">Long-term lease (40+ years)</option>
+          <option value="Long-term concession (40+ years)">Long-term concession (40+ years)</option>
+          
+        </select>
+        <p class="field-error" id="legal_rights-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="ownership_tenure_duration" data-msg="Choose how long the tenure runs.">
+        <label for="ownership_tenure_duration">Tenure duration</label>
+        <select id="ownership_tenure_duration" name="ownership_tenure_duration" required aria-describedby="ownership_tenure_duration-error">
+          <option value="">Choose a duration</option>
+          <option value="Less than 10 years">Less than 10 years</option>
+          <option value="10 – 20 years">10 – 20 years</option>
+          <option value="20 – 40 years">20 – 40 years</option>
+          
+        </select>
+        <p class="field-error" id="ownership_tenure_duration-error" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend><h2>About you</h2></legend>
+
+      <div class="field" data-field="firstname" data-msg="Enter your first name.">
+        <label for="firstname">First name</label>
+        <input type="text" id="firstname" name="firstname" maxlength="100" required autocomplete="given-name" aria-describedby="firstname-error" />
+        <p class="field-error" id="firstname-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="lastname" data-msg="Enter your last name.">
+        <label for="lastname">Last name <span class="optional">(optional)</span></label>
+        <input type="text" id="lastname" name="lastname" maxlength="100" autocomplete="family-name" aria-describedby="lastname-error" />
+        <p class="field-error" id="lastname-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="email" data-msg="Enter a valid email address, like name@example.org.">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" maxlength="254" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="email-error" />
+        <p class="field-error" id="email-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="phone" data-msg="Enter a phone number of 7 to 20 digits, with the country code." data-check="phone">
+        <label for="phone">Phone</label>
+        <p class="hint" id="phone-hint">With the country code, for example +254 712 345 678.</p>
+        <input type="tel" id="phone" name="phone" maxlength="32" required autocomplete="tel" aria-describedby="phone-hint phone-error" />
+        <p class="field-error" id="phone-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="jobtitle" data-msg="Enter your job title.">
+        <label for="jobtitle">Job title</label>
+        <input type="text" id="jobtitle" name="jobtitle" maxlength="100" required autocomplete="organization-title" aria-describedby="jobtitle-error" />
+        <p class="field-error" id="jobtitle-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="organisation_name" data-msg="Enter the name of your organisation.">
+        <label for="organisation_name">Organisation</label>
+        <input type="text" id="organisation_name" name="organisation_name" maxlength="200" required autocomplete="organization" aria-describedby="organisation_name-error" />
+        <p class="field-error" id="organisation_name-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="company_website" data-msg="Enter your organisation&#39;s website or LinkedIn page, like example.org." data-check="web">
+        <label for="company_website">Website or LinkedIn</label>
+        <input type="text" id="company_website" name="company_website" maxlength="200" required autocomplete="url" inputmode="url" spellcheck="false" aria-describedby="company_website-error" />
+        <p class="field-error" id="company_website-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="business_country" data-msg="Choose the country your organisation is based in.">
+        <label for="business_country">Country of your organisation</label>
+        <select id="business_country" name="business_country" required autocomplete="country-name" aria-describedby="business_country-error">
+          <option value="">Choose a country</option>
+          <option value="Afghanistan">Afghanistan</option>
+          <option value="Åland Islands">Åland Islands</option>
+          <option value="Albania">Albania</option>
+          
+        </select>
+        <p class="field-error" id="business_country-error" hidden></p>
+      </div>
+
+      <div class="field" data-field="company_size" data-msg="Choose the size of your organisation.">
+        <label for="company_size">Size of your organisation</label>
+        <select id="company_size" name="company_size" required aria-describedby="company_size-error">
+          <option value="">Choose a size</option>
+          <option value="1–10">1–10 people</option>
+          <option value="11–50">11–50 people</option>
+          <option value="51–200">51–200 people</option>
+          
+        </select>
+        <p class="field-error" id="company_size-error" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend><h2>Anything else</h2></legend>
+
+      <div class="field" data-field="is_there_anything_else_you_would_like_us_to_know_about_your_project_" data-msg="Tell us anything else in words.">
+        <label for="is_there_anything_else_you_would_like_us_to_know_about_your_project_">Is there anything else you would like us to know about your project? <span class="optional">(optional)</span></label>
+        <textarea id="is_there_anything_else_you_would_like_us_to_know_about_your_project_" name="is_there_anything_else_you_would_like_us_to_know_about_your_project_" rows="4" maxlength="5000" aria-describedby="is_there_anything_else_you_would_like_us_to_know_about_your_project_-error"></textarea>
+        <p class="field-error" id="is_there_anything_else_you_would_like_us_to_know_about_your_project_-error" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="section">
+      <legend><h2>Consent</h2></legend>
+
+      <p class="legal">In order to provide you with the information requested, we need to store and process your personal data. If you consent to us storing your personal data for this purpose, please tick the checkbox below.</p>
+      <div class="field check" data-field="consent_to_process" data-msg="Tick this box so we can store and process your details; we cannot take the submission without it.">
+        <div class="check-row">
+          <input type="checkbox" id="consent_to_process" name="consent_to_process" value="true" required aria-describedby="consent_to_process-error" />
+          <label for="consent_to_process">I agree to allow Green Earth to store and process my personal data.</label>
+        </div>
+        <p class="field-error" id="consent_to_process-error" hidden></p>
+      </div>
+
+      <p class="legal">Green Earth is committed to protecting your privacy. We’ll only use your personal information to administer your account and provide information on the products and services you requested. From time to time, we would like to contact you about more products and services, as well as other content that may be of interest to you. If you consent to us contacting you for this purpose, please indicate below how you would like us to contact you:</p>
+      <div class="field check" data-field="communications_consent">
+        <div class="check-row">
+          <input type="checkbox" id="communications_consent" name="communications_consent" value="true" />
+          <label for="communications_consent">I agree to receive other communications from Green Earth Group NV. <span class="optional">(optional)</span></label>
+        </div>
+      </div>
+
+      <p class="legal">You can unsubscribe from our communications at any time. For more information about how we protect your data, refer to our <a href="https://www.green.earth/corporate-governance-policies" target="_blank" rel="noopener">Privacy Policy<span class="visually-hidden"> (opens in a new tab)</span></a>.</p>
+    </fieldset>
+
+    <div class="hp" aria-hidden="true">
+      <label for="website_url">Leave this field empty</label>
+      <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    </div>
+
+    <div class="submit-row">
+      <button type="submit" class="btn-submit" id="submitBtn">
+        <svg class="spinner" id="submitSpinner" viewBox="0 0 20 20" fill="none" aria-hidden="true" hidden>
+          <circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8" stroke-dasharray="22 22" stroke-linecap="round"/>
+        </svg>
+        <span id="submitLabel">Submit project</span>
+      </button>
+      <p class="submit-note" id="submitNote" aria-live="polite"></p>
+    </div>
+  </form>
+
+  <section class="thanks" id="thanks" aria-labelledby="thanksTitle" hidden>
+    <h1 id="thanksTitle" tabindex="-1">Thank you — we have received <span id="thanksName"></span></h1>
+    <p>Our team reviews every submission and will contact you about next steps.</p>
+    <p class="reference">Reference <strong id="thanksRef"></strong></p>
+  </section>
+
+</main>
+
+<script src="/static/js/submit_project.js?v=submit1"></script>
+</body>
+</html>
