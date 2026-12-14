@@ -39,7 +39,7 @@ const closed = {
   lede: "",
   edit_title: "",
   part: "all",
-} as OrderIntakeContext;
+} as unknown as OrderIntakeContext;
 
 describe("StartClosedPage", () => {
   it("says orders open soon, with sign in, the marketing site and the RFP form", () => {
