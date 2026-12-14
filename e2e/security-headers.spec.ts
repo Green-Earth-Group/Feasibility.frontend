@@ -43,6 +43,12 @@ const OWN_PAGES: Array<{ path: string; interact: (page: import("@playwright/test
       await expect(page.getByText("Use at least 12 characters.")).toBeVisible();
     },
   },
+  {
+    path: "/link?t=e2e-fake-token",
+    interact: async (page) => {
+      await expect(page.locator("#stateInvalid")).toBeVisible(); // checked with the backend, rendered by React
+    },
+  },
 ];
 
 for (const { path, interact } of OWN_PAGES) {
