@@ -113,7 +113,8 @@
       "template": "methodology.html",
       "url": "/methodology",
       "audience": "workspace",
-      "next": null
+      "next": "/methodology",
+      "component": "src/components/pages/MethodologyPage.tsx"
     },
     {
       "template": "admin_orders.html",
