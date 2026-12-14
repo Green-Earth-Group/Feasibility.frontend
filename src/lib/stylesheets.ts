@@ -25,6 +25,7 @@ export const STYLESHEETS = {
   reportsPorted: "/static/css/ported/reports.css",
   toast: "/static/css/ported/toast.css",
   dashboardPorted: "/static/css/ported/dashboard.css",
+  projectListPorted: "/static/css/ported/project_list.css",
 } as const;
 
 export type StylesheetName = keyof typeof STYLESHEETS;
