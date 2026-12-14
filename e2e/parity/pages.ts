@@ -9,8 +9,8 @@ export interface ParityPage {
   path: string;
   /** Template it replaces, for the report. */
   template: string;
-  /** Signed in as an admin (E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD): admins see the order form while orders are closed. */
-  auth?: boolean;
+  /** Signed in: as an admin (E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD; admins see the order form while orders are closed) or a customer (E2E_EMAIL / E2E_PASSWORD). */
+  auth?: "admin" | "customer";
 }
 
 export const PARITY_PAGES: ParityPage[] = [
@@ -22,7 +22,8 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "link-incomplete", path: "/link", template: "templates/link.html (no token)" },
   { name: "link-invalid", path: "/link?t=parity-fake-token", template: "templates/link.html (unknown token)" },
   { name: "start-closed", path: "/", template: "templates/order_intake.html (orders closed)" },
-  { name: "start-project", path: "/", template: "templates/order_intake.html (short step 1, admin)", auth: true },
+  { name: "start-project", path: "/", template: "templates/order_intake.html (short step 1, admin)", auth: "admin" },
+  { name: "account-empty", path: "/account", template: "templates/account.html (no orders)", auth: "customer" },
   { name: "reset-password-form", path: "/reset-password#token=parity-fake-token", template: "templates/reset_password.html (with token)" },
 ];
 
