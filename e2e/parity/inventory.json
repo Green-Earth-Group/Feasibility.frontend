@@ -19,7 +19,8 @@
       "template": "reset_password.html",
       "url": "/reset-password",
       "audience": "public",
-      "next": null
+      "next": "/reset-password",
+      "component": "src/components/pages/ResetPasswordPage.tsx"
     },
     {
       "template": "link.html",
