@@ -1,6 +1,6 @@
 import { INTAKE_MESSAGES, boundaryOkLine, formatSize, hectares, kmlProblem, submitOutcome, textProblem } from "./intake";
 
-const kml = { max_bytes: 5_000_000, limit: "5 MB", missing: "Upload it.", extension: "Only kml.", too_large: "Too large." };
+const kml = { max_bytes: 5_000_000, missing: "Upload it.", extension: "Only kml.", too_large: "Too large." };
 
 describe("kmlProblem", () => {
   it("asks for a file unless the server decides or the order keeps one", () => {
