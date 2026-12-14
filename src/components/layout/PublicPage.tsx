@@ -24,9 +24,11 @@ export interface HeroProps {
   /** An id for the lede, and whether it is hidden (the /link page changes both as its state changes). */
   ledeId?: string;
   ledeHidden?: boolean;
+  /** An extra class on the lede (/account: .account-who). */
+  ledeClassName?: string;
 }
 
-export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitle, ledeId, ledeHidden }: HeroProps) {
+export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitle, ledeId, ledeHidden, ledeClassName }: HeroProps) {
   return (
     <section className="fe-hero" aria-labelledby="pageTitle">
       <div className="fe-hero-inner">
@@ -35,7 +37,7 @@ export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitl
           {title}
         </h1>
         {lede && (
-          <p className="fe-lede" id={ledeId} hidden={ledeHidden}>
+          <p className={ledeClassName ? `fe-lede ${ledeClassName}` : "fe-lede"} id={ledeId} hidden={ledeHidden}>
             {lede}
           </p>
         )}
