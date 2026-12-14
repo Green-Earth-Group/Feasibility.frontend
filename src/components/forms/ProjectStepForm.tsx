@@ -1,0 +1,367 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/Alert";
+import { ArrowIcon } from "@/components/ui/Button";
+import { BoundaryDrop } from "@/components/order/BoundaryDrop";
+import {
+  INTAKE_MESSAGES,
+  boundaryOkLine,
+  formatSize,
+  kmlProblem,
+  submitOutcome,
+  textProblem,
+  type Boundary,
+  type SubmitBody,
+} from "@/components/order/intake";
+import { OrderSelectField, OrderTextField } from "@/components/order/OrderFields";
+import { ZonesBox } from "@/components/order/ZonesBox";
+import type { OrderIntakeContext } from "@/lib/api/startContext";
+
+/**
+ * The short step 1 of an order ("Your project", part "project"; templates/order_intake.html with
+ * static/js/order_intake.js): the project, its boundary file (checked at choice), "About you", the privacy notice,
+ * posted to POST /api/intake/submit. 201 goes to the method step; 422 puts each message under its field; 409, 429,
+ * 404 and 5xx say one thing above the form. The answers stay in the form on any error.
+ */
+const TEXT_FIELDS = ["project_title", "type_of_project", "project_type__other", "country_detail_for_carbon_credit"];
+const ABOUT_FIELDS = ["firstname", "lastname", "organisation_name", "email"];
+const ORDER = [...TEXT_FIELDS, "kml_file", "zones", ...ABOUT_FIELDS];
+
+export function ProjectStepForm({ context: c, fetcher = fetch }: { context: OrderIntakeContext; fetcher?: typeof fetch }) {
+  const form = useRef<HTMLFormElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
+  const fileRef = useRef<File | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [alert, setAlert] = useState<{ msg: string; action?: { kind: "reload" } | { kind: "link"; href: string } } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [scope, setScope] = useState("");
+  const [boundary, setBoundary] = useState<Boundary>({ state: c.edit ? "kept" : "none" });
+  const [status, setStatus] = useState("");
+  const [check, setCheck] = useState<{ text: string; tone: "" | "ok" | "bad" }>({ text: "", tone: "" });
+  const serverDecides = c.method_check;
+  const msgs = c.messages;
+  const flagged = Object.keys(c.scope_hints ?? {});
+
+  function showAlert(msg: string, action?: { kind: "reload" } | { kind: "link"; href: string }) {
+    setAlert({ msg, action });
+    requestAnimationFrame(() => {
+      alertRef.current?.focus({ preventScroll: true });
+      alertRef.current?.scrollIntoView?.({ block: "center" });
+    });
+  }
+
+  function focusField(name: string) {
+    const target =
+      name === "kml_file" ? document.getElementById("kmlChoose") : name === "zones" ? document.getElementById("zonesTitle") : document.getElementById(name);
+    if (!target) return;
+    target.focus({ preventScroll: true });
+    (target.closest("[data-field]") ?? target).scrollIntoView?.({ block: "center" });
+  }
+
+  function setFieldError(name: string, msg: string) {
+    setErrors((e) => {
+      const next = { ...e };
+      if (msg) next[name] = msg;
+      else delete next[name];
+      return next;
+    });
+  }
+
+  function validate(): Record<string, string> {
+    const el = form.current!.elements;
+    const found: Record<string, string> = {};
+    for (const name of [...TEXT_FIELDS, ...ABOUT_FIELDS]) {
+      const control = el.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+      if (!control || control.disabled) continue;
+      const box = control.closest<HTMLElement>("[data-field]");
+      const problem = textProblem(control.value, control.required, box?.dataset.msg ?? "", control.validity);
+      if (problem) found[name] = problem;
+    }
+    const kml = kmlProblem(fileRef.current, c.kml, boundary, serverDecides);
+    if (kml) found.kml_file = kml;
+    return found;
+  }
+
+  async function checkBoundary(file: File) {
+    setBoundary({ state: "checking" });
+    setCheck({ text: INTAKE_MESSAGES.checking, tone: "" });
+    const data = new FormData();
+    data.append("kml_file", file, file.name);
+    let res: Response | null = null;
+    let body: (SubmitBody & Parameters<typeof boundaryOkLine>[0]) | null = null;
+    try {
+      res = await fetcher("/api/intake/boundary-check", { method: "POST", body: data, headers: { Accept: "application/json" }, credentials: "same-origin" });
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    if (fileRef.current !== file) return; // another file was chosen meanwhile
+    if (res?.ok && body?.ok) {
+      setBoundary({ state: "ok" });
+      // The list of areas is not drawn yet in this app: the line without "Tell us below".
+      setCheck({ text: boundaryOkLine(body, false), tone: "ok" });
+      setFieldError("kml_file", "");
+      return;
+    }
+    if (res?.status === 422 && Array.isArray(body?.errors) && body!.errors!.length) {
+      const msg = body!.errors![0].msg;
+      setBoundary({ state: "refused", message: msg });
+      setCheck({ text: msg, tone: "bad" });
+      setFieldError("kml_file", msg);
+      return;
+    }
+    setBoundary({ state: "unchecked" });
+    setCheck({ text: INTAKE_MESSAGES.checkFailed, tone: "" });
+  }
+
+  function onFile(file: File | null) {
+    fileRef.current = file;
+    if (!file) {
+      setStatus("");
+      return;
+    }
+    setStatus(`${file.name} · ${formatSize(file.size)}`);
+    setCheck({ text: "", tone: "" });
+    const problem = kmlProblem(file, c.kml, { state: "none" }, serverDecides);
+    if (problem) {
+      setBoundary({ state: "refused", message: problem });
+      setCheck({ text: problem, tone: "bad" });
+      setFieldError("kml_file", problem);
+      return;
+    }
+    setFieldError("kml_file", "");
+    void checkBoundary(file);
+  }
+
+  /** After an error is shown, each edit says at once whether that answer is right now (onEdit). */
+  function onEdit(e: FormEvent<HTMLFormElement>) {
+    const el = e.target as HTMLInputElement;
+    if (!el.name || el.name === "kml_file" || !errors[el.name]) return;
+    const box = el.closest<HTMLElement>("[data-field]");
+    setFieldError(el.name, textProblem(el.value, el.required, box?.dataset.msg ?? "", el.validity));
+  }
+
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    setAlert(null);
+    const found = validate();
+    setErrors(found);
+    const invalid = ORDER.filter((n) => found[n]);
+    if (invalid.length) {
+      focusField(invalid[0]);
+      return;
+    }
+    if (boundary.state === "checking") {
+      showAlert(INTAKE_MESSAGES.checking);
+      return;
+    }
+    setBusy(true);
+    let res: Response;
+    let body: SubmitBody | null = null;
+    try {
+      res = await fetcher("/api/intake/submit", {
+        method: "POST",
+        body: new FormData(form.current!),
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      });
+    } catch {
+      setBusy(false);
+      showAlert(INTAKE_MESSAGES.network);
+      return;
+    }
+    try {
+      body = await res.json();
+    } catch {
+      body = null;
+    }
+    const outcome = submitOutcome(res.status, body);
+    if (outcome.kind === "next") {
+      if (outcome.order) {
+        // Back from step 2 opens this order's short form again, never a second order.
+        try {
+          window.history.replaceState(null, "", `/?edit=${encodeURIComponent(outcome.order)}`);
+        } catch {
+          /* the address stays as it is */
+        }
+      }
+      window.location.assign(outcome.to);
+      return;
+    }
+    setBusy(false);
+    if (outcome.kind === "fields") {
+      const placed: Record<string, string> = {};
+      const unplaced: string[] = [];
+      for (const err of outcome.errors) {
+        if (err.field === "kml_file") setBoundary({ state: "refused", message: err.msg });
+        if (ORDER.includes(err.field)) placed[err.field] = err.msg;
+        else if (err.msg) unplaced.push(err.msg);
+      }
+      setErrors(placed);
+      if (unplaced.length) showAlert(unplaced.join(" "));
+      const first = ORDER.find((n) => placed[n]);
+      if (first) requestAnimationFrame(() => focusField(first));
+      else if (!unplaced.length) showAlert(INTAKE_MESSAGES.fix);
+    } else if (outcome.kind === "conflict") {
+      const action =
+        outcome.code === "FORM_CHANGED"
+          ? ({ kind: "reload" } as const)
+          : outcome.code === "METHOD_NOT_CONFIRMED" && outcome.next?.startsWith("/order/")
+            ? ({ kind: "link", href: outcome.next } as const)
+            : undefined;
+      showAlert(outcome.msg, action);
+    } else {
+      showAlert(outcome.msg);
+    }
+  }
+
+  const kmlHint = `${c.zones ? c.zones.kml_hint : `One polygon around the project; export it from Google Earth, QGIS or ArcGIS. A .kml or .kmz file of up to ${c.kml.limit}.`}${c.kml_optional_hint}`;
+
+  return (
+    <form
+      ref={form}
+      id="orderForm"
+      className="fe-card order-form"
+      action="/api/intake/submit"
+      method="post"
+      encType="multipart/form-data"
+      noValidate
+      data-edit={c.edit}
+      data-part={c.part}
+      aria-busy={busy ? true : undefined}
+      onSubmit={onSubmit}
+      onInput={onEdit}
+      onChange={onEdit}
+    >
+      <Alert tone="error" id="formAlert" ref={alertRef} hidden={!alert}>
+        {alert?.msg}
+        {alert?.action && (
+          <p className="order-alert-action">
+            {alert.action.kind === "reload" ? (
+              <button type="button" className="fe-btn fe-btn-outline" onClick={() => window.location.reload()}>
+                {INTAKE_MESSAGES.reload}
+              </button>
+            ) : (
+              <a className="fe-btn fe-btn-outline" href={alert.action.href}>
+                {INTAKE_MESSAGES.toMethod}
+              </a>
+            )}
+          </p>
+        )}
+      </Alert>
+      <p className="order-note order-form-note">All questions are required unless marked optional.</p>
+      <fieldset className="order-section">
+        <legend>
+          <h2>Your project</h2>
+        </legend>
+        <OrderTextField name="project_title" label="Project name" msg={msgs.project_title} error={errors.project_title} />
+        <OrderSelectField
+          name="type_of_project"
+          label="Project type"
+          placeholder="Choose a project type"
+          options={c.options.type_of_project}
+          msg={msgs.type_of_project}
+          error={errors.type_of_project}
+          flagged={flagged}
+          after={c.scope_hint || undefined}
+          land={c.land_types}
+          scope={scope}
+          onChange={(v) => setScope(flagged.includes(v) ? c.scope_hint : "")}
+        />
+        <OrderTextField
+          name="project_type__other"
+          label={c.describe.label}
+          hint={c.describe.hint}
+          msg={msgs.project_type__other}
+          error={errors.project_type__other}
+        />
+        <OrderSelectField
+          name="country_detail_for_carbon_credit"
+          label="Country of the project"
+          placeholder="Choose a country"
+          options={c.options.country_detail_for_carbon_credit}
+          msg={msgs.country_detail_for_carbon_credit}
+          error={errors.country_detail_for_carbon_credit}
+        />
+        <BoundaryDrop
+          label="Project boundary (KML or KMZ)"
+          hint={kmlHint}
+          msg={c.kml.missing}
+          msgExtension={c.kml.extension}
+          msgSize={c.kml.too_large}
+          maxBytes={c.kml.max_bytes}
+          serverDecides={serverDecides}
+          icon={c.part === "project"}
+          status={status}
+          check={check}
+          error={errors.kml_file}
+          onFile={onFile}
+        />
+        {c.zones && <ZonesBox zones={c.zones} error={errors.zones} />}
+      </fieldset>
+      <fieldset className="order-section order-about">
+        <legend>
+          <h2>{c.about_you}</h2>
+        </legend>
+        <div className="order-row">
+          <OrderTextField name="firstname" label="First name" maxLength={100} autoComplete="given-name" msg={msgs.firstname} error={errors.firstname} />
+          <OrderTextField name="lastname" label="Last name" maxLength={100} autoComplete="family-name" msg={msgs.lastname} error={errors.lastname} />
+        </div>
+        <OrderTextField
+          name="organisation_name"
+          label="Company or organisation name"
+          autoComplete="organization"
+          msg={msgs.organisation_name}
+          error={errors.organisation_name}
+        />
+        <OrderTextField
+          name="email"
+          label="Email"
+          type="email"
+          maxLength={254}
+          autoComplete="email"
+          inputMode="email"
+          spellCheck={false}
+          hint="We send your confirmation and your report to this address."
+          msg={msgs.email}
+          error={errors.email}
+        />
+      </fieldset>
+      <fieldset className="order-section">
+        <legend>
+          <h2>Your privacy</h2>
+        </legend>
+        <p className="order-legal">
+          {c.privacy_notice} See our{" "}
+          <a href={c.privacy_url} target="_blank" rel="noopener">
+            Privacy Policy<span className="fe-visually-hidden"> (opens in a new tab)</span>
+          </a>
+          .
+        </p>
+      </fieldset>
+      <div className="order-hp" aria-hidden="true">
+        <label htmlFor="website_url">Leave this field empty</label>
+        <input type="text" id="website_url" name="website_url" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+      </div>
+      <input type="hidden" name="study" id="study" value={c.preselect.study} />
+      <input type="hidden" name="code" id="code" value={c.preselect.code} />
+      {Object.entries(c.attribution).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} data-attribution="" />
+      ))}
+      <input type="hidden" name="order" id="editOrder" value={c.edit} />
+      <input type="hidden" name="form_part" value={c.part} />
+      <div className="order-submit">
+        <button type="submit" className="fe-btn fe-btn-amber order-cta" id="submitBtn" disabled={busy} aria-busy={busy ? true : undefined}>
+          <span className="order-spinner" id="submitSpinner" aria-hidden="true" hidden={!busy} />
+          <span id="submitLabel">{busy ? "Checking…" : c.cta}</span>
+          <ArrowIcon />
+        </button>
+        <p className="order-note" id="submitNote" aria-live="polite">
+          {busy ? INTAKE_MESSAGES.busy : ""}
+        </p>
+      </div>
+    </form>
+  );
+}
