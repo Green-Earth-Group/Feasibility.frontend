@@ -1,0 +1,222 @@
+/* order_admin.css: the admins' "Customer order" panel on /project/{id} (templates/components/order_admin_panel.html)
+   and the /admin/orders tables (templates/admin_orders.html). Staff workspace: project.css's tokens and Work Sans. */
+
+.oa-panel {
+  /* project.css's evidence tones, for /admin/orders/{id} too (it does not load project.css). */
+  --cmp-good: #1a7a45;
+  --cmp-good-bg: rgba(26, 150, 83, 0.1);
+  --cmp-warn: #8a5a00;
+  --cmp-warn-bg: rgba(240, 165, 0, 0.14);
+  --cmp-bad: #b42626;
+  --cmp-bad-bg: rgba(200, 45, 45, 0.09);
+  --cmp-info: #146478;
+  --cmp-info-bg: rgba(20, 100, 120, 0.09);
+  margin: 0 0 1.5rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--cmp-surface, #fff);
+  border: 1px solid var(--cmp-admin-line, rgba(200, 164, 110, 0.5));
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(26,26,24, 0.05);
+}
+.oa-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.oa-head h2 { font-size: 1.05rem; font-weight: 600; color: var(--forest-deep); }
+.oa-ref { font-weight: 500; color: var(--text-muted); margin-left: 0.35rem; }
+.oa-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--cmp-muted-bg, rgba(26,26,24, 0.06));
+  color: var(--forest-deep);
+}
+.oa-chip-released { background: var(--cmp-good-bg); color: var(--cmp-good); }
+.oa-chip-in_review { background: var(--cmp-info-bg); color: var(--cmp-info); }
+.oa-chip-action_needed,
+.oa-chip-refunded { background: var(--cmp-bad-bg); color: var(--cmp-bad); }
+
+.oa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.25rem 2rem;
+  align-items: start; /* each list keeps its own row height: the two columns' rows line up */
+}
+.oa-facts {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr;
+  gap: 0.35rem 1rem;
+  font-size: 0.84rem;
+}
+.oa-facts dt { color: var(--text-muted); }
+.oa-facts dd { margin: 0; color: var(--forest-deep); overflow-wrap: anywhere; }
+
+.oa-area {
+  margin-top: 0.9rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  background: var(--cmp-good-bg);
+  color: var(--forest-deep);
+}
+.oa-area.is-warn { background: var(--cmp-warn-bg); }
+.oa-warn { color: var(--cmp-warn, #8a5a00); font-weight: 500; }
+.oa-facts dd.oa-warn { color: var(--cmp-warn, #8a5a00); font-weight: 600; }
+
+/* The method check (src/engine/orders/admin.py method_view). */
+.oa-method {
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--line, rgba(26,26,24, 0.12));
+  background: var(--cmp-surface, #fff);
+}
+.oa-method.is-warn { border-color: var(--cmp-warn, #8a5a00); }
+.oa-method .oa-facts { margin-bottom: 0.5rem; }
+.oa-ai-note { white-space: pre-wrap; }
+.oa-chips { font-size: 0.8rem; color: var(--text-muted); margin: 0.2rem 0 0.4rem; overflow-wrap: anywhere; }
+.oa-method-warnings { margin: 0.3rem 0 0.4rem 1.1rem; font-size: 0.8rem; }
+.oa-method-warnings li { margin-bottom: 0.2rem; }
+.oa-method .oa-note { font-size: 0.8rem; margin: 0.2rem 0; }
+.oa-drift {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: var(--cmp-good-bg);
+}
+.oa-drift.is-warn { background: var(--cmp-warn-bg); }
+.oa-method-details { margin-top: 0.5rem; font-size: 0.8rem; }
+.oa-method-details summary { cursor: pointer; color: var(--forest-leaf); min-height: 24px; }
+.oa-table-wrap { overflow-x: auto; margin-top: 0.4rem; }
+.oa-rules { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+.oa-rules th,
+.oa-rules td { padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--line, rgba(26,26,24, 0.12)); text-align: left; }
+.oa-rules th { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.oa-rules tr.is-hit td { background: var(--cmp-warn-bg); }
+/* The 5,000 ha line is information, never a warning (decision D3). */
+.oa-rules tr.is-info td { background: var(--cmp-info-bg); }
+.oa-near {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 100px;
+  font-size: 0.68rem;
+  background: var(--cmp-info-bg);
+  color: var(--cmp-info);
+}
+.oa-guards { margin: 0.4rem 0 0 1.1rem; }
+.oa-review-method {
+  margin: 0.4rem 0 0.2rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--cmp-warn-bg);
+  font-size: 0.82rem;
+}
+.oa-review-method label { display: block; margin: 0.4rem 0 0.2rem; font-weight: 500; }
+.oa-review-notes { margin: 0.3rem 0 0.4rem 1.1rem; padding: 0; }
+.oa-review-notes li { margin-bottom: 0.2rem; }
+.oa-review-method select,
+.oa-review-method textarea {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  min-height: 36px;
+  font: inherit;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line, rgba(26,26,24, 0.2));
+  border-radius: 6px;
+  background: #fff;
+}
+
+.oa-release,
+.oa-more { margin-top: 1rem; }
+.oa-method h3,
+.oa-release h3,
+.oa-more h3 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+}
+.oa-release p,
+.oa-more p { font-size: 0.84rem; margin-bottom: 0.4rem; }
+.oa-history { margin: 0 0 0.6rem 1.1rem; font-size: 0.8rem; color: var(--text-muted); }
+.oa-checklist {
+  margin: 0.6rem 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 8px;
+  background: var(--cmp-admin-bg, rgba(200, 164, 110, 0.12));
+  font-size: 0.82rem;
+}
+.oa-checklist ul { list-style: none; margin: 0.25rem 0 0; padding: 0; }
+.oa-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.oa-actions .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+/* "Preview the client PDF" is a link styled as a button: no underline, aligned with the buttons beside it. */
+.oa-actions a.btn-outline { text-decoration: none; display: inline-flex; align-items: center; }
+.oa-note { color: var(--text-muted); }
+.oa-status { margin-top: 0.75rem; font-size: 0.84rem; color: var(--forest-leaf); min-height: 1.2em; }
+.oa-status.is-bad { color: var(--cmp-bad, #b42626); }
+/* Repeat submissions and the kept lead (src/engine/orders/leads.py). */
+.oa-submissions { margin-top: 0.9rem; }
+.oa-submissions h3 { font-size: 0.9rem; font-weight: 600; color: var(--forest-deep); margin-bottom: 0.3rem; }
+.oa-submissions .oa-note { font-size: 0.82rem; margin: 0.2rem 0; }
+.oa-earlier { margin: 0.2rem 0 0.3rem 1.1rem; font-size: 0.82rem; overflow-wrap: anywhere; }
+.oa-earlier li { margin-bottom: 0.2rem; }
+.oa-earlier a,
+.oa-submissions a { color: var(--forest-leaf); }
+.oa-lead-description { white-space: pre-wrap; }
+
+/* ── /admin/orders ── */
+.ao-content { padding: 1.5rem 2rem 3rem; overflow: auto; height: calc(100vh - 72px); }
+.ao-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
+.ao-tab {
+  padding: 0.45rem 0.9rem;
+  border-radius: 100px;
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  background: #fff;
+}
+.ao-tab[aria-current="page"] { background: var(--forest-leaf); border-color: var(--forest-leaf); color: var(--earth-cream); }
+.ao-table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.ao-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.ao-table th,
+.ao-table td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ao-table th { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; }
+.ao-table tr:last-child td { border-bottom: 0; }
+.ao-overdue { color: var(--cmp-bad, #b42626); font-weight: 600; }
+.ao-links a { margin-right: 0.5rem; color: var(--forest-leaf); }
+.ao-table td:first-child strong { white-space: nowrap; }
+.ao-table td:first-child a { color: var(--forest-leaf); }
+.ao-order-links { margin: 0 0 1rem; font-size: 0.85rem; color: var(--text-muted); }
+.ao-order-links a { color: var(--forest-leaf); }
+.ao-empty { padding: 1.5rem; color: var(--text-muted); font-size: 0.9rem; }
+.ao-note { margin: 0 0 0.9rem; max-width: 60rem; font-size: 0.84rem; color: var(--text-muted); }
+.ao-detail { color: var(--text-muted); font-size: 0.78rem; }
+.ao-table td.ao-nowrap { white-space: nowrap; }
+.ao-returning {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--cmp-info-bg);
+  color: var(--cmp-info);
+}
+
+/* ── /admin/reviews (templates/admin_reviews.html) ── */
+.ao-heading { font-size: 0.95rem; font-weight: 600; color: var(--forest-deep); margin: 1.25rem 0 0.6rem; }
+.ao-tabs + .ao-heading { margin-top: 0.4rem; }
+.ao-heading + .ao-note { margin-top: -0.2rem; }
