@@ -1,0 +1,361 @@
+/* From templates/projects.html, inline <style> block 1, unchanged. */
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --forest-deep:   #1A1A18;
+      --forest-mid:    #1A1A18;
+      --forest-leaf:   #C8381A;
+      --forest-sage:   #E04020;
+      --forest-mist:   #F8F5F1;
+      --earth-clay:    #c8a46e;
+      --earth-sand:    #F0EDE8;
+      --earth-cream:   #F8F5F1;
+      --text-primary:  #1A1A18;
+      --text-muted:    #5C5C58;
+      --line:          rgba(26,26,24,0.1);
+      --sidebar-w:     248px;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Raleway', sans-serif;
+      background: var(--earth-cream);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    body { display: flex; }
+
+    /* ─────────────────────────────── SIDEBAR ─── */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--forest-mist);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::before,
+    .sidebar::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(26,26,24,0.07);
+      pointer-events: none;
+    }
+    .sidebar::before { width: 360px; height: 360px; bottom: -140px; right: -160px; }
+    .sidebar::after  { width: 200px; height: 200px; top: -60px; left: -60px; }
+
+    .sb-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 1.75rem 1.5rem 1.5rem;
+      border-bottom: 1px solid rgba(26,26,24,0.08);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .sb-icon {
+      width: 30px; height: 30px;
+      background: var(--forest-sage);
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .sb-icon svg { width: 16px; height: 16px; }
+
+    .sb-name {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.15rem;
+      color: #1A1A18;
+      letter-spacing: 0.04em;
+    }
+
+    /* The logo (www.feasibility.earth's footer variant, for a dark background), as in components/sidebar.html. */
+    .sb-mark { width: 32px; height: 32px; border-radius: 8px; background: transparent; border: 0; }
+    .sb-mark svg { width: 32px; height: 26px; opacity: 1; }
+    .sb-wordmark { font-family: 'Raleway', system-ui, sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; color: #1A1A18; }
+    .sb-wordmark span { color: var(--forest-leaf); }
+
+    .sb-section {
+      padding: 1.4rem 1.5rem 0.5rem;
+      font-size: 0.63rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #5C5C58;
+      font-weight: 500;
+    }
+
+    .sb-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0 0.75rem;
+    }
+
+    .sb-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: #5C5C58;
+      font-size: 0.84rem;
+      font-weight: 400;
+      transition: background 0.15s, color 0.15s;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      font-family: 'Raleway', sans-serif;
+    }
+    .sb-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.65; }
+    .sb-item:hover { background: rgba(26,26,24,0.06); color: #1A1A18; }
+    .sb-item.active {
+      background: rgba(224,64,32,0.18);
+      color: #1A1A18;
+    }
+    .sb-item.active svg { opacity: 1; }
+
+    .sb-badge {
+      margin-left: auto;
+      background: var(--forest-leaf);
+      color: #fff;
+      font-size: 0.63rem;
+      padding: 1px 7px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .sb-footer {
+      margin-top: auto;
+      padding: 1.25rem 1.5rem;
+      border-top: 1px solid rgba(26,26,24,0.08);
+      flex-shrink: 0;
+    }
+
+    .sb-user { display: flex; align-items: center; gap: 10px; }
+
+    .sb-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--forest-leaf);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem;
+      color: #1A1A18;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .sb-user-info { min-width: 0; flex: 1; }
+    .sb-user-name {
+      font-size: 0.82rem;
+      color: #1A1A18;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sb-user-role {
+      font-size: 0.67rem;
+      color: #5C5C58;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .sb-logout {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #5C5C58;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.15s;
+    }
+    .sb-logout:hover { color: #1A1A18; }
+    .sb-logout svg { width: 15px; height: 15px; }
+
+    /* ─────────────────────────────── MAIN WRAPPER ─── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 2rem;
+      background: var(--earth-cream);
+      border-bottom: 1px solid var(--line);
+      flex-shrink: 0;
+    }
+
+    .topbar-left h1 {
+      font-family: 'Raleway', sans-serif;
+      font-size: 1.45rem;
+      color: var(--forest-deep);
+      line-height: 1;
+    }
+    .topbar-left p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 300;
+    }
+
+    /* Filters Bar */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 2rem;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      max-width: 320px;
+    }
+    .search-wrapper svg {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 14px; height: 14px; color: var(--text-muted);
+    }
+    .search-input {
+      width: 100%; height: 36px; padding: 0 1rem 0 2.2rem;
+      border: 1px solid var(--line); border-radius: 8px;
+      font-family: 'Raleway', sans-serif; font-size: 0.84rem; color: var(--text-primary);
+      outline: none; background: var(--earth-cream);
+    }
+    .search-input:focus { border-color: var(--forest-sage); background: #fff; }
+
+    .filter-controls { display: flex; align-items: center; gap: 8px; }
+    .filter-select {
+      height: 36px; padding: 0 2rem 0 0.75rem; border: 1px solid var(--line);
+      border-radius: 8px; font-family: 'Raleway', sans-serif; font-size: 0.82rem;
+      color: var(--text-muted); outline: none; background: #fff; cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%235a7a68' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+
+    /* Dual Column Layout split for Inventory space management */
+    .split-view-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .inventory-left {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+    }
+
+    .details-right {
+      width: 440px;
+      border-left: 1px solid var(--line);
+      background: #fff;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Table Custom Overrides */
+    .card-table-holder {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(26,26,24,0.01);
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead th {
+      padding: 10px 1.25rem; font-size: 0.68rem; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); background: rgba(26,26,24,0.015);
+      border-bottom: 1px solid var(--line); font-weight: 500;
+    }
+    tbody tr { border-bottom: 1px solid var(--line); transition: background 0.15s; cursor: pointer; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(224,64,32,0.018); }
+    tbody tr.selected-row { background: rgba(224,64,32,0.04); }
+    tbody td { padding: 14px 1.25rem; font-size: 0.86rem; color: var(--text-primary); vertical-align: middle; }
+
+    .project-title-meta { font-weight: 500; color: var(--forest-deep); }
+    .project-subtitle-meta { font-size: 0.76rem; color: var(--text-muted); margin-top: 1px; }
+
+    /* Type Badges design consistency rules */
+    .type-badge {
+      display: inline-flex; padding: 3px 9px; border-radius: 20px; font-size: 0.72rem; font-weight: 500;
+    }
+    .badge-afforestation { background: rgba(224,64,32,0.1); color: var(--forest-leaf); }
+    .badge-reforestation  { background: rgba(200,164,110,0.14); color: #8a6030; }
+
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--text-primary);
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .dot-done { background: #1a9653; }
+    .dot-running { background: #f0a500; animation: blink 1.4s infinite; }
+    .dot-pending { background: rgba(26,26,24,0.18); }
+
+    /* ─────────────────────────────── RIGHT DETAIL VIEW COMPONENTS ─── */
+    .pane-placeholder {
+      padding: 4rem 2rem; text-align: center; color: var(--text-muted); font-size: 0.88rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12px;
+    }
+    .pane-placeholder svg { width: 32px; height: 32px; color: rgba(26,26,24,0.15); }
+
+    .detail-pane-content { padding: 2rem; display: none; }
+    .detail-pane-content.active { display: block; animation: fadeIn 0.3s ease both; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .pane-header-cluster { margin-bottom: 1.75rem; border-bottom: 1px solid var(--line); padding-bottom: 1.25rem; }
+    .pane-header-cluster h2 { font-family: 'Raleway', sans-serif; font-size: 1.35rem; color: var(--forest-deep); line-height: 1.2; }
+    .pane-header-cluster p { font-size: 0.8rem; color: var(--text-muted); margin-top: 4px; }
+
+    .segment-label {
+      font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--forest-sage);
+      font-weight: 500; border-bottom: 1px solid var(--line); padding-bottom: 4px; margin-bottom: 12px; margin-top: 1.5rem;
+    }
+
+    .meta-property-row { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 8px; line-height: 1.4; }
+    .meta-property-row span:first-child { color: var(--text-muted); }
+    .meta-property-row span:last-child { font-weight: 500; color: var(--forest-deep); text-align: right; max-width: 60%; }
+
+    .description-block { font-size: 0.82rem; color: var(--text-primary); line-height: 1.6; background: var(--earth-sand); padding: 12px; border-radius: 8px; margin-bottom: 1rem; }
+
+    /* Analyses run on the project page; the panel only links there. */
+    .pane-note { font-size: 0.82rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 10px; }
+    .btn-open-project {
+      height: 32px; padding: 0 14px; background: var(--forest-leaf); color: var(--earth-cream);
+      border-radius: 6px; font-family: 'Raleway', sans-serif; font-size: 0.8rem; font-weight: 500;
+      text-decoration: none; display: inline-flex; align-items: center; transition: background 0.15s;
+    }
+    .btn-open-project:hover, .btn-open-project:focus-visible { background: var(--forest-sage); }
+
+    .toast-notification {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--forest-deep); color: #fff;
+      padding: 0.85rem 1.25rem; border-radius: 8px; font-size: 0.8rem; display: flex; align-items: center;
+      gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 1000; transform: translateY(100px); opacity: 0; transition: all 0.3s ease;
+    }
+    .toast-notification.show { transform: translateY(0); opacity: 1; }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  
