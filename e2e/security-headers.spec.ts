@@ -20,13 +20,33 @@ test("each response gets a fresh nonce", async ({ request }) => {
   expect(await nonce()).not.toBe(await nonce());
 });
 
-test("the sign-in page runs under its CSP with no violations", async ({ page }) => {
-  const violations: string[] = [];
-  page.on("console", (m) => {
-    if (/Content Security Policy|Refused to/.test(m.text())) violations.push(m.text());
+/** Every page this app owns, each with something that only works once React runs. */
+const OWN_PAGES: Array<{ path: string; interact: (page: import("@playwright/test").Page) => Promise<void> }> = [
+  {
+    path: "/login",
+    interact: async (page) => {
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByText("Enter your email address.")).toBeVisible();
+    },
+  },
+  {
+    path: "/forgot-password",
+    interact: async (page) => {
+      await page.getByRole("button", { name: "Email me a reset link" }).click();
+      await expect(page.getByText("Enter an email address like name@example.org.")).toBeVisible();
+    },
+  },
+];
+
+for (const { path, interact } of OWN_PAGES) {
+  test(`${path} runs under its CSP with no violations`, async ({ page }) => {
+    const violations: string[] = [];
+    page.on("console", (m) => {
+      if (/Content Security Policy|Refused to/.test(m.text())) violations.push(m.text());
+    });
+    const res = await page.goto(path);
+    expect(res!.headers()["content-security-policy"]).toContain("'strict-dynamic'");
+    await interact(page); // React is running
+    expect(violations).toEqual([]);
   });
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByText("Enter your email address.")).toBeVisible(); // React is running
-  expect(violations).toEqual([]);
-});
+}
