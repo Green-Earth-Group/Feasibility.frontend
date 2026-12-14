@@ -1,0 +1,7 @@
+/* The inline style="" attributes of templates/dashboard.html, as classes: this app's CSP allows no inline style. */
+.db-viewall { padding: 7px 14px; font-size: 0.8rem; }
+.db-msg { text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.84rem; }
+.db-sw-ok { background: var(--forest-sage); }
+.db-none { margin: 0; }
+.db-muted { color: var(--text-muted); font-size: 0.82rem; }
+.db-muted-nowrap { color: var(--text-muted); font-size: 0.82rem; white-space: nowrap; }
