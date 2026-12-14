@@ -7,6 +7,7 @@ import type { ProjectData } from "./data";
  */
 export const POLL_INTERVAL_MS = 40_000;
 export const MAX_POLLS = 45;
+export const LIVE_SAFETY_MS = 300_000;
 const SERVER_FLAGS = ["analyses_pending", "comparables_visible", "comparables_client_visible", "viewer_audience"];
 
 export async function refreshStatus(p: ProjectData, last: { status: string | null }, fetcher: typeof fetch): Promise<ProjectData | null> {
