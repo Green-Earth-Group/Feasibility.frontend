@@ -1,0 +1,494 @@
+/* Project submission page — templates/submit_project.html.
+
+   A public page, so it does not load main.css (the signed-in app shell: fixed body, sidebar). It uses the app's
+   tokens with the same names and values (main.css :root), Raleway (fonts.css), and the app's form pieces:
+   white fields with an 8px radius, the forest-leaf primary button, the sage focus colour and the file drop zone.
+
+   Three tokens are this page's own, because a long public form must meet WCAG AA where the app's denser screens
+   get away with less: secondary text (#5C5C58), field borders
+   (#8A8179) and the error red (#b42318, 6.2:1). Light only, as the app is. */
+
+:root {
+  --forest-deep:   #1A1A18;
+  --forest-mid:    #1A1A18;
+  --forest-leaf:   #C8381A;
+  --forest-sage:   #E04020;
+  --forest-mist:   #F8F5F1;
+  --earth-sand:    #F0EDE8;
+  --earth-cream:   #F8F5F1;
+  --text-primary:  #1A1A18;
+  --text-muted:    #5C5C58;
+  --line:          rgba(26,26,24,0.1);
+
+  --brand-green:       #1A1A18;
+  --brand-green-light: #C8381A;
+
+  --text-secondary: #5C5C58;
+  --field-border:   #8A8179;
+  --field-bg:       #ffffff;
+  --error:          #b42318;
+  --error-bg:       #fff3f3;
+  --focus:          var(--forest-sage);
+  --radius:         8px;
+  --gutter:         16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--earth-cream);
+  color: var(--text-primary);
+  font-family: 'Raleway', sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, p { margin: 0; }
+
+a { color: var(--forest-leaf); text-underline-offset: 2px; }
+a:hover { color: var(--forest-deep); }
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 10;
+  padding: 10px 14px;
+  background: var(--forest-leaf);
+  color: var(--earth-cream);
+  border-radius: var(--radius);
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; color: var(--earth-cream); }
+
+/* ── Header ── */
+.site-header {
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+/* Sign-in moved to /login: existing accounts find it from here. */
+.header-signin {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--forest-leaf);
+  font-weight: 600;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .header-signin-long { display: none; }
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--forest-deep);
+  font-weight: 500;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+.wordmark:hover { color: var(--forest-deep); }
+/* Layered orange mark and Raleway wordmark shared with the marketing site. */
+.wordmark-icon {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.wordmark-icon svg { width: 34px; height: 28px; }
+.wordmark-text {
+  font-family: 'Raleway', system-ui, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--brand-green);
+}
+.wordmark-text span { color: var(--brand-green-light); }
+
+/* ── Page column ── */
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 32px var(--gutter) 72px;
+}
+
+.intro h1,
+.thanks h1 {
+  font-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--forest-deep);
+}
+.lede {
+  margin-top: 12px;
+  font-size: 1.0625rem;
+  color: var(--text-secondary);
+  max-width: 36rem;
+}
+.note {
+  margin-top: 16px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* ── Sections ── */
+.section {
+  margin: 36px 0 0;
+  padding: 28px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(26,26,24,0.16);
+  min-width: 0; /* a fieldset otherwise grows to its widest option and scrolls the page sideways */
+}
+.section > legend {
+  float: left; /* keeps the legend inside the section, below its top rule */
+  width: 100%;
+  padding: 0;
+  margin-bottom: 18px; /* the first field's own top margin is absorbed by clearing the float */
+}
+.section > legend + * { clear: both; }
+.section h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--forest-deep);
+}
+
+/* ── Fields ── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 22px 0 0;
+  min-width: 0;
+}
+.field[hidden] { display: none; }
+
+.field > label,
+.field-label {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+.field-group {
+  display: block; /* a fieldset's legend takes no part in flex layout: space its parts by hand */
+  border: 0;
+  padding: 0;
+}
+.field-group > legend { padding: 0; }
+.field-group > .hint { margin-top: 6px; }
+.field-group > .segmented { margin-top: 10px; }
+.field-group > .field-error { margin-top: 8px; }
+
+.optional {
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.hint {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.field input[type="text"],
+.field input[type="email"],
+.field input[type="tel"],
+.field input[type="number"],
+.field select,
+.field textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background-color: var(--field-bg);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 1rem; /* 16px: phones do not zoom into the field */
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field textarea {
+  min-height: 132px;
+  resize: vertical;
+}
+.field select {
+  padding-right: 40px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%2352715f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  cursor: pointer;
+}
+.field input:hover,
+.field select:hover,
+.field textarea:hover { border-color: var(--forest-leaf); }
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-color: var(--forest-leaf);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--error);
+  box-shadow: inset 0 0 0 1px var(--error);
+}
+
+.field-error {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--error);
+  line-height: 1.4;
+}
+
+/* Readiness level: a row of segments (5 per row on phones, all 9 from 34rem). */
+.segmented {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.segmented label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.segmented label:hover { border-color: var(--forest-leaf); }
+.segmented input:checked + label {
+  background: var(--forest-leaf);
+  border-color: var(--forest-leaf);
+  color: var(--earth-cream);
+}
+.segmented input:focus-visible + label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.segmented input[aria-invalid="true"] + label { border-color: var(--error); }
+
+/* KML upload */
+.dropzone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border: 1.5px dashed var(--field-border);
+  border-radius: 10px;
+  background: var(--field-bg);
+  text-align: center;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.dropzone-text {
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+.dropzone.is-dragover {
+  border-color: var(--forest-sage);
+  background: rgba(224,64,32,0.06);
+}
+.dropzone.has-file {
+  border-style: solid;
+  border-color: var(--forest-leaf);
+}
+.dropzone.is-invalid {
+  border-color: var(--error);
+}
+.file-status {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--forest-deep);
+  overflow-wrap: anywhere;
+}
+.file-status:empty { display: none; }
+
+.btn-secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--forest-leaf);
+  border-radius: var(--radius);
+  background: var(--field-bg);
+  color: var(--forest-leaf);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.btn-secondary:hover { background: rgba(224,64,32,0.08); }
+
+/* Consent */
+.legal {
+  margin-top: 18px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+.section > .legal:first-of-type { margin-top: 12px; }
+.check { margin-top: 10px; }
+.check-row {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+}
+.check-row input[type="checkbox"] {
+  width: 20px; height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--forest-leaf);
+  cursor: pointer;
+}
+.check-row input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.check-row label {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.check-row input[aria-invalid="true"] { outline: 2px solid var(--error); outline-offset: 2px; }
+
+/* Honeypot: out of sight and out of reach (aria-hidden, tabindex -1 in the markup). */
+.hp {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+
+/* Alerts */
+.form-alert {
+  margin-top: 28px;
+  padding: 12px 14px;
+  border: 1px solid rgba(180,35,24,0.28);
+  border-radius: var(--radius);
+  background: var(--error-bg);
+  color: var(--error);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.form-alert:focus { outline: 2px solid var(--error); outline-offset: 2px; }
+
+/* Submit */
+.submit-row {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(26,26,24,0.16);
+}
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--forest-leaf);
+  color: var(--earth-cream);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+.btn-submit:hover { background: var(--forest-mid); }
+.btn-submit:disabled { cursor: progress; background: var(--forest-mid); }
+.btn-submit .spinner { width: 18px; height: 18px; animation: spin 0.8s linear infinite; }
+.btn-submit .spinner[hidden] { display: none; }
+.submit-note {
+  margin-top: 12px;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.submit-note:empty { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Thank-you */
+.thanks h1:focus { outline: none; }
+.thanks h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.thanks p {
+  margin-top: 14px;
+  font-size: 1.0625rem;
+  color: var(--text-secondary);
+}
+.thanks .reference {
+  margin-top: 22px;
+  font-size: 0.9375rem;
+}
+.thanks .reference strong {
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--earth-sand);
+  color: var(--forest-deep);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+@media (min-width: 34rem) {
+  :root { --gutter: 24px; }
+  .page { padding-top: 48px; }
+  .segmented { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  .btn-submit { width: auto; min-width: 220px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
