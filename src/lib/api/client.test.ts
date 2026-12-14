@@ -1,4 +1,4 @@
-import { ApiError, GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, apiFetch } from "./client";
+import { ApiError, GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, apiFetch, postJson } from "./client";
 
 function respond(status: number, body: unknown): typeof fetch {
   return vi.fn(async () =>
@@ -60,5 +60,26 @@ describe("apiFetch", () => {
 
   it("refuses an absolute URL", async () => {
     await expect(apiFetch("https://elsewhere.example/api", {}, respond(200, {}))).rejects.toThrow(/same-origin/);
+  });
+});
+
+describe("postJson", () => {
+  it("returns status and body for success and failure alike", async () => {
+    const ok = await postJson("/api/auth/link/check", { token: "t" }, respond(200, { state: "valid" }));
+    expect(ok).toEqual({ status: 200, ok: true, body: { state: "valid" } });
+    const gone = await postJson("/api/auth/link/redeem", { token: "t" }, respond(410, { state: "used" }));
+    expect(gone).toEqual({ status: 410, ok: false, body: { state: "used" } });
+  });
+
+  it("gives an empty body when the answer is not JSON", async () => {
+    const fetcher = vi.fn(async () => new Response("oops", { status: 502 })) as unknown as typeof fetch;
+    expect(await postJson("/api/x", {}, fetcher)).toEqual({ status: 502, ok: false, body: {} });
+  });
+
+  it("throws a network error only when nothing answered", async () => {
+    const fetcher = vi.fn(async () => {
+      throw new TypeError("offline");
+    }) as unknown as typeof fetch;
+    await expect(postJson("/api/x", {}, fetcher)).rejects.toMatchObject({ code: "NETWORK_ERROR" });
   });
 });
