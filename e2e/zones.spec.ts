@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { comparePngs } from "./parity/compare";
 import { MAX_DIFF_RATIO, VIEWPORTS } from "./parity/pages";
@@ -8,7 +8,10 @@ import { MAX_DIFF_RATIO, VIEWPORTS } from "./parity/pages";
  * The list of the boundary file's areas, against the real backend, signed in as an admin (orders open to admins):
  * the same made-up two-area file on the original page and on this app's, the list compared pixel by pixel, and the
  * answers checked in what the form sends (the submit is intercepted: nothing is stored, no method check runs).
+ * The boundary check answers with the backend's own recorded answer for that file, on both pages: the backend
+ * allows 30 checks an hour per address, and e2e/start.spec.ts already runs a real one.
  */
+const CHECKED = readFileSync(join(process.cwd(), "src/components/order/__fixtures__/boundary-two-areas.json"), "utf8");
 const BACKEND_URL = (process.env.BACKEND_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 const ADMIN = { email: process.env.E2E_ADMIN_EMAIL ?? "", password: process.env.E2E_ADMIN_PASSWORD ?? "" };
 const OUT = join(process.cwd(), "parity-output");
@@ -23,6 +26,7 @@ test.skip(!(ADMIN.email && ADMIN.password) || process.env.START_FORM_HERE !== "1
 test.describe.configure({ mode: "serial" });
 
 async function listShown(page: Page, base: string) {
+  await page.route("**/api/intake/boundary-check", (route) => route.fulfill({ status: 200, contentType: "application/json", body: CHECKED }));
   await page.goto(`${base}/`);
   await page.locator("#kml_file").setInputFiles(FILE);
   await expect(page.locator("#zonesBox")).toBeVisible();
