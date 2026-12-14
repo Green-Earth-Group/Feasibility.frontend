@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 /** As components/favicon.html and the shared heads: the SVG favicon, a 32px PNG fallback, the home-screen icon. */
@@ -21,7 +22,13 @@ export const viewport: Viewport = {
   themeColor: "#E04020",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+/**
+ * Async on purpose: reading the request's nonce (src/middleware.ts) renders every page per request, so Next.js can
+ * put that request's nonce on its scripts. A page prerendered at build time would carry none, and the CSP would
+ * block all of its scripts.
+ */
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  await headers();
   return (
     <html lang="en">
       <head>

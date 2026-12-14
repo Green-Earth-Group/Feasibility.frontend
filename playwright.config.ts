@@ -1,4 +1,8 @@
+import { loadEnvConfig } from "@next/env";
 import { defineConfig, devices } from "@playwright/test";
+
+// The same .env / .env.local files Next.js reads (E2E_EMAIL, E2E_PASSWORD, BACKEND_URL).
+loadEnvConfig(process.cwd());
 
 /**
  * e2e and visual parity tests. They need the FastAPI backend running (BACKEND_URL, default http://localhost:8000):
