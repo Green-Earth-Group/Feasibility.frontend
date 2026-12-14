@@ -29,7 +29,7 @@ npm run dev                    # http://localhost:3000
 | `npm run e2e` | End-to-end, API health and visual parity tests (Playwright). Needs the backend running |
 | `npm run lint` / `npm run typecheck` | ESLint, TypeScript |
 
-CI runs lint, typecheck, unit tests and the build on every pull request. The e2e suite needs the backend and its
+The e2e suite needs the backend and its
 database, so it runs locally until CI has them.
 
 ## Data
