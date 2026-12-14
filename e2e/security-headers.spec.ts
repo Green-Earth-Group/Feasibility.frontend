@@ -23,6 +23,12 @@ test("each response gets a fresh nonce", async ({ request }) => {
 /** Every page this app owns, each with something that only works once React runs. */
 const OWN_PAGES: Array<{ path: string; interact: (page: import("@playwright/test").Page) => Promise<void> }> = [
   {
+    path: "/",
+    interact: async (page) => {
+      await page.getByRole("link", { name: "Skip to the form" }).focus();
+    },
+  },
+  {
     path: "/login",
     interact: async (page) => {
       await page.getByRole("button", { name: "Sign in" }).click();
