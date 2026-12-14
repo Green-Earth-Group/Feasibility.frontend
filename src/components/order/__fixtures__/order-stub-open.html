@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Test checkout (stub) · Feasibility.Earth</title>
+
+
+  <link rel="icon" href="https://staging.feasibility.example/static/favicon-32.png?v=orange20261105" type="image/png" sizes="32x32" />
+  <link rel="icon" href="https://staging.feasibility.example/static/favicon.svg?v=orange20261105" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="https://staging.feasibility.example/static/apple-touch-icon.png?v=orange20261105" sizes="180x180" />
+
+  <link rel="preload" href="https://staging.feasibility.example/static/fonts/raleway/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="https://staging.feasibility.example/static/css/fonts.css?v=fonts4" />
+  <link rel="stylesheet" href="https://staging.feasibility.example/static/css/brand.css?v=orange20261105" />
+
+</head>
+<body>
+
+<header class="fe-header">
+  <div class="fe-header-inner">
+    <a class="fe-logo" href="https://www.feasibility.earth">
+      
+<span class="fe-mark" aria-hidden="true">
+  <svg width="34" height="28" viewBox="0 0 32 26" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <polygon points="0,0 32,0 32,7 0,8" fill="#E04020"/>
+    <polygon points="0,9 32,8 32,15 0,16" fill="#E87020"/>
+    <polygon points="0,17 32,16 32,23 0,24" fill="#E8A020"/>
+  </svg>
+</span>
+      <span class="fe-wordmark">feasibility<span>.earth</span></span>
+      <span class="fe-visually-hidden">(Feasibility.Earth home)</span>
+    </a>
+    
+  </div>
+</header>
+
+<main id="main" class="fe-main">
+  <div class="fe-card">
+    <div class="fe-alert fe-alert-warn" role="status">Staging stub. No payment is taken and Stripe is not called.</div>
+    <h1>Test checkout</h1>
+    <dl>
+      <dt>Order</dt><dd>FE-BCCAE58D</dd>
+      <dt>Study</dt><dd>Eligibility Check</dd>
+      <dt>Amount</dt><dd>$500.00</dd>
+      <dt>Email</dt><dd>jane@example.org</dd>
+      <dt>Session</dt><dd>cs_test_stubc41f93d198fced886282f41d (open)</dd>
+    </dl>
+    
+    <form method="post" action="/_stub/checkout/cs_test_stubc41f93d198fced886282f41d/complete">
+      <button type="submit" class="fe-btn fe-btn-amber">Pay $500.00</button>
+    </form>
+    <form method="post" action="/_stub/checkout/cs_test_stubc41f93d198fced886282f41d/complete">
+      <input type="hidden" name="return_to_shop" value="0" />
+      <button type="submit" class="fe-btn fe-btn-outline">Pay without returning (sweep check)</button>
+    </form>
+    <form method="post" action="/_stub/checkout/cs_test_stubc41f93d198fced886282f41d/expire">
+      <button type="submit" class="fe-btn fe-btn-outline">Cancel and expire</button>
+    </form>
+    
+  </div>
+</main>
+</body>
+</html>
