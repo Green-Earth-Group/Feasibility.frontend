@@ -10,7 +10,7 @@ Feasibility.Earth is a product of Green Earth Group NV.
 
 The browser only talks to this app. `/api/*` and `/version` are proxied to `BACKEND_URL` (`next.config.ts`), so the
 backend's sign-in cookie and its Origin checks keep working. Add this app's origin to the backend's
-`SECURITY_TRUSTED_ORIGINS`, e.g. `SECURITY_TRUSTED_ORIGINS=http://localhost:8000,http://localhost:3000`, or every
+`SECURITY_TRUSTED_ORIGINS`, e.g. `SECURITY_TRUSTED_ORIGINS=http://localhost:8000,http://localhost:3100`, or every
 sign-in answers 403.
 
 ## Run it
@@ -18,7 +18,7 @@ sign-in answers 403.
 ```bash
 cp .env.example .env.local     # point BACKEND_URL at a running backend
 npm install
-npm run dev                    # http://localhost:3000
+npm run dev                    # http://localhost:3100
 ```
 
 ## Checks
