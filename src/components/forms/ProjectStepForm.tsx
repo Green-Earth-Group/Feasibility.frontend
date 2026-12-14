@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { ArrowIcon } from "@/components/ui/Button";
 import { BoundaryDrop } from "@/components/order/BoundaryDrop";
@@ -16,6 +16,7 @@ import {
 } from "@/components/order/intake";
 import { OrderSelectField, OrderTextField } from "@/components/order/OrderFields";
 import { ZonesBox } from "@/components/order/ZonesBox";
+import { initialState, parseSettings, zoneAnswers, zoneProblems, type ZoneState, type ZoneView } from "@/components/order/zones";
 import type { OrderIntakeContext } from "@/lib/api/startContext";
 
 /**
@@ -27,6 +28,19 @@ import type { OrderIntakeContext } from "@/lib/api/startContext";
 const TEXT_FIELDS = ["project_title", "type_of_project", "project_type__other", "country_detail_for_carbon_credit"];
 const ABOUT_FIELDS = ["firstname", "lastname", "organisation_name", "email"];
 const ORDER = [...TEXT_FIELDS, "kml_file", "zones", ...ABOUT_FIELDS];
+
+/** Field names in page order: an area's fields sit with the list, right after the boundary file. */
+function rank(name: string): number {
+  return name.startsWith("zone-") ? ORDER.indexOf("zones") + 0.5 : ORDER.indexOf(name);
+}
+export function inPageOrder(names: string[]): string[] {
+  return names.filter((n) => rank(n) >= 0).sort((a, b) => rank(a) - rank(b));
+}
+/** The field to focus: an area's own field before the list's summary (firstToFocus). */
+export function firstToFocus(names: string[]): string | undefined {
+  if (names[0] === "zones") return names.find((n) => n.startsWith("zone-")) ?? "zones";
+  return names[0];
+}
 
 export function ProjectStepForm({ context: c, fetcher = fetch }: { context: OrderIntakeContext; fetcher?: typeof fetch }) {
   const form = useRef<HTMLFormElement>(null);
@@ -42,6 +56,22 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
   const serverDecides = c.method_check;
   const msgs = c.messages;
   const flagged = Object.keys(c.scope_hints ?? {});
+  const settings = useMemo(() => parseSettings(c.zones?.options ?? ""), [c.zones?.options]);
+  const [zView, setZView] = useState<ZoneView | null>(null);
+  const [zState, setZState] = useState<ZoneState | null>(null);
+  const [zForced, setZForced] = useState(false);
+  const typeRef = useRef("");
+
+  /** Whether the areas' answers are asked before sending: with the method check, only for a land project type. */
+  function zonesAskedHere(): boolean {
+    return !serverDecides || c.land_types.includes(typeRef.current);
+  }
+
+  function clearZones() {
+    setZView(null);
+    setZState(null);
+    setZForced(false);
+  }
 
   function showAlert(msg: string, action?: { kind: "reload" } | { kind: "link"; href: string }) {
     setAlert({ msg, action });
@@ -53,10 +83,19 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
 
   function focusField(name: string) {
     const target =
-      name === "kml_file" ? document.getElementById("kmlChoose") : name === "zones" ? document.getElementById("zonesTitle") : document.getElementById(name);
+      name === "kml_file"
+        ? document.getElementById("kmlChoose")
+        : name === "zones"
+          ? document.getElementById("zonesTitle")
+          : document.getElementById(name.startsWith("zone-") ? `zf-${name}` : name);
     if (!target) return;
+    // A field folded away in "More about this treatment" is unfolded first.
+    const folded = target.closest("details");
+    if (folded && !folded.open) folded.open = true;
     target.focus({ preventScroll: true });
-    (target.closest("[data-field]") ?? target).scrollIntoView?.({ block: "center" });
+    if (name === "zones") target.scrollIntoView?.({ block: "start" });
+    else if (name.startsWith("zone-")) (target.closest(".order-zone-field") ?? target).scrollIntoView?.({ block: "center" });
+    else (target.closest("[data-field]") ?? target).scrollIntoView?.({ block: "center" });
   }
 
   function setFieldError(name: string, msg: string) {
@@ -80,6 +119,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     }
     const kml = kmlProblem(fileRef.current, c.kml, boundary, serverDecides);
     if (kml) found.kml_file = kml;
+    if (zonesAskedHere()) for (const [field, msg] of zoneProblems(zView, zState, settings)) found[field] ??= msg;
     return found;
   }
 
@@ -89,7 +129,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     const data = new FormData();
     data.append("kml_file", file, file.name);
     let res: Response | null = null;
-    let body: (SubmitBody & Parameters<typeof boundaryOkLine>[0]) | null = null;
+    let body: (SubmitBody & Parameters<typeof boundaryOkLine>[0] & { zones?: ZoneView | null }) | null = null;
     try {
       res = await fetcher("/api/intake/boundary-check", { method: "POST", body: data, headers: { Accept: "application/json" }, credentials: "same-origin" });
       body = await res.json();
@@ -99,9 +139,14 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     if (fileRef.current !== file) return; // another file was chosen meanwhile
     if (res?.ok && body?.ok) {
       setBoundary({ state: "ok" });
-      // The list of areas is not drawn yet in this app: the line without "Tell us below".
-      setCheck({ text: boundaryOkLine(body, false), tone: "ok" });
+      const listed = !!c.zones && Array.isArray(body.zones?.parts) && body.zones!.parts.length > 0;
+      setCheck({ text: boundaryOkLine(body, listed, settings.messages.merged ?? ""), tone: "ok" });
       setFieldError("kml_file", "");
+      if (listed) {
+        setZView(body.zones!);
+        setZState(initialState(body.zones!));
+        setZForced(false);
+      }
       return;
     }
     if (res?.status === 422 && Array.isArray(body?.errors) && body!.errors!.length) {
@@ -117,6 +162,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
 
   function onFile(file: File | null) {
     fileRef.current = file;
+    clearZones(); // another file: its own areas come with its check
     if (!file) {
       setStatus("");
       return;
@@ -148,9 +194,9 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     setAlert(null);
     const found = validate();
     setErrors(found);
-    const invalid = ORDER.filter((n) => found[n]);
+    const invalid = inPageOrder(Object.keys(found));
     if (invalid.length) {
-      focusField(invalid[0]);
+      focusField(firstToFocus(invalid)!);
       return;
     }
     if (boundary.state === "checking") {
@@ -196,12 +242,17 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
       const unplaced: string[] = [];
       for (const err of outcome.errors) {
         if (err.field === "kml_file") setBoundary({ state: "refused", message: err.msg });
-        if (ORDER.includes(err.field)) placed[err.field] = err.msg;
+        const zoneField = err.field === "zones" || err.field.startsWith("zone-");
+        if (zoneField && !zView) {
+          // No list of areas on the page (the check could not run): say how to get one.
+          setZForced(true);
+          placed.zones = settings.messages.no_list || err.msg;
+        } else if (rank(err.field) >= 0) placed[err.field] = err.msg;
         else if (err.msg) unplaced.push(err.msg);
       }
       setErrors(placed);
       if (unplaced.length) showAlert(unplaced.join(" "));
-      const first = ORDER.find((n) => placed[n]);
+      const first = firstToFocus(inPageOrder(Object.keys(placed)));
       if (first) requestAnimationFrame(() => focusField(first));
       else if (!unplaced.length) showAlert(INTAKE_MESSAGES.fix);
     } else if (outcome.kind === "conflict") {
@@ -267,7 +318,10 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
           after={c.scope_hint || undefined}
           land={c.land_types}
           scope={scope}
-          onChange={(v) => setScope(flagged.includes(v) ? c.scope_hint : "")}
+          onChange={(v) => {
+            typeRef.current = v;
+            setScope(flagged.includes(v) ? c.scope_hint : "");
+          }}
         />
         <OrderTextField
           name="project_type__other"
@@ -298,7 +352,21 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
           error={errors.kml_file}
           onFile={onFile}
         />
-        {c.zones && <ZonesBox zones={c.zones} error={errors.zones} />}
+        {c.zones && (
+          <ZonesBox
+            zones={c.zones}
+            settings={settings}
+            view={zView}
+            state={zState}
+            forced={zForced}
+            value={zView && zState ? JSON.stringify(zoneAnswers(zView, zState, settings)) : ""}
+            errors={errors}
+            onChange={(next, field) => {
+              setZState(next);
+              if (field && errors[field]) setFieldError(field, "");
+            }}
+          />
+        )}
       </fieldset>
       <fieldset className="order-section order-about">
         <legend>
