@@ -107,7 +107,8 @@
       "template": "reports.html",
       "url": "/reports",
       "audience": "workspace",
-      "next": null
+      "next": "/reports",
+      "component": "src/components/pages/ReportsPage.tsx"
     },
     {
       "template": "methodology.html",
