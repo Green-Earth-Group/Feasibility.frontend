@@ -1,0 +1,36 @@
+/* From templates/methodology.html, inline <style> block 1, unchanged. */
+
+    .mth-content { display: flex; flex-direction: column; gap: 1.25rem; max-width: 1000px; }
+
+    .mth-hero {
+      background: linear-gradient(135deg, var(--forest-deep), var(--forest-leaf));
+      color: #fff; border-radius: 16px; padding: 1.8rem 2rem;
+    }
+    .mth-hero .eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--forest-mist); font-weight: 600; }
+    .mth-hero h2 { font-family: 'Raleway', sans-serif; font-size: 1.7rem; margin: 6px 0 8px; }
+    .mth-hero p { font-size: 0.9rem; line-height: 1.7; color: rgba(255,255,255,0.85); max-width: 68ch; margin: 0; }
+
+    .mth-section-title { font-family: 'Raleway', sans-serif; font-size: 1.15rem; color: var(--forest-deep); margin: 0.4rem 0 0.1rem; }
+    .mth-section-sub { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.9rem; }
+
+    /* Threshold tiles */
+    .mth-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0.9rem; }
+    .mth-tile { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 1.1rem 1.2rem; }
+    .mth-tile .tile-ico { width: 34px; height: 34px; border-radius: 9px; background: rgba(224,64,32,0.1); color: var(--forest-sage); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+    .mth-tile .tile-ico svg { width: 17px; height: 17px; }
+    .mth-tile .tile-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    .mth-tile .tile-value { font-family: 'Raleway', sans-serif; font-size: 1.5rem; color: var(--forest-deep); line-height: 1.15; margin: 3px 0 4px; }
+    .mth-tile .tile-note { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* Mapping table */
+    .mth-map { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .mth-map table { width: 100%; border-collapse: collapse; }
+    .mth-map th { text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 600; padding: 11px 1.25rem; background: rgba(26,26,24,0.018); border-bottom: 1px solid var(--line); }
+    .mth-map td { padding: 13px 1.25rem; border-bottom: 1px solid var(--line); font-size: 0.86rem; color: var(--text-primary); vertical-align: top; }
+    .mth-map tr:last-child td { border-bottom: none; }
+    .mth-map .m-name { font-weight: 600; color: var(--forest-deep); white-space: nowrap; }
+    .mth-map .m-role { color: var(--text-muted); line-height: 1.55; }
+
+    .mth-note { font-size: 0.8rem; color: var(--text-muted); line-height: 1.65; background: var(--earth-sand); border-radius: 12px; padding: 1rem 1.2rem; }
+    .mth-note b { color: var(--forest-deep); }
+  
