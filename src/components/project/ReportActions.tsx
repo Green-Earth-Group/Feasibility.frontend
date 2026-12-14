@@ -1,10 +1,10 @@
 "use client";
 
 /** The hero's report buttons (templates/components/project_detail_project_overall.html, _syncReportButtonState). */
-export function ReportActions({ generated, reviewUrl, onUpdate, onView }: { generated: boolean; reviewUrl: string; onUpdate: () => void; onView: () => void }) {
+export function ReportActions({ generated, stale = false, reviewUrl, onUpdate, onView }: { generated: boolean; stale?: boolean; reviewUrl: string; onUpdate: () => void; onView: () => void }) {
   return (
     <div className="hero-report-actions" id="heroReportActions">
-      <button className="hero-report-btn hero-report-btn--primary" id="heroGenerateBtn" title={generated ? "Regenerate the report" : undefined} onClick={onUpdate}>
+      <button className="hero-report-btn hero-report-btn--primary" id="heroGenerateBtn" title={stale ? "The selected carbon study changed — regenerate to update the report" : generated ? "Regenerate the report" : undefined} onClick={onUpdate}>
         <svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="M10 2l1.5 4.5H16l-3.5 2.5 1.5 4.5L10 11l-4 2.5 1.5-4.5L4 6.5h4.5L10 2z" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
         {" Update Report"}
       </button>
