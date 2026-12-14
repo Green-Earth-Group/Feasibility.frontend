@@ -1,0 +1,2 @@
+/* templates/admin_review.html's style attributes, as classes (this app's CSP refuses style attributes). */
+.rv-topbar-right { margin-left: auto; }
