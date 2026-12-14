@@ -15,6 +15,10 @@ export const INTAKE_MESSAGES = {
   toMethod: "Back to the method",
   checking: "Checking your boundary. This takes a few seconds.",
   checkFailed: "We could not check this file just now. Choose it again, or continue and we check it then.",
+  spamCheck: "Wait a moment for the spam check below to finish, then press Continue again.",
+  spamMissing:
+    "The spam check did not load. Check that nothing blocks challenges.cloudflare.com, reload the page and press Continue again. Your answers are kept in this browser.",
+  spamError: "The spam check could not run. Reload the page and try again; your answers are kept in this browser.",
 } as const;
 
 export const KML_EXTENSIONS = ["kml", "kmz"];

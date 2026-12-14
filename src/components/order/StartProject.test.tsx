@@ -180,8 +180,8 @@ describe("which start page this app serves", () => {
     expect(servedHere(start, true)).toBe(true);
     const signedIn = { ...start, context: { ...ctx, signed_in_email: "a@example.com" } };
     const edit = { ...start, context: { ...ctx, edit: "ord123" } };
-    const turnstile = { ...start, context: { ...ctx, turnstile_site_key: "key" } };
     const long = { ...start, context: { ...ctx, part: "all" as const } };
-    for (const s of [signedIn, edit, turnstile, long]) expect(servedHere(s, true)).toBe(false);
+    for (const s of [signedIn, edit, long]) expect(servedHere(s, true)).toBe(false);
+    expect(servedHere({ ...start, context: { ...ctx, turnstile_site_key: "key" } }, true)).toBe(true);
   });
 });
