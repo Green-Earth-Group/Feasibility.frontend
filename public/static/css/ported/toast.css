@@ -1,0 +1,14 @@
+/* From static/js/toast.js (the style it injects), unchanged: this app's CSP allows no injected <style>. */
+    #app-toast-wrap { position: fixed; bottom: 22px; right: 22px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .app-toast { display: flex; align-items: center; gap: 10px; background: #0d2118; color: #fff;
+      font-family: 'Work Sans', -apple-system, BlinkMacSystemFont, sans-serif; font-size: 0.86rem;
+      padding: 12px 15px; border-radius: 10px; box-shadow: 0 10px 30px rgba(13,33,24,0.28);
+      min-width: 220px; max-width: 380px; transform: translateY(10px); opacity: 0;
+      transition: opacity .2s ease, transform .2s ease; }
+    .app-toast.show { opacity: 1; transform: translateY(0); }
+    .app-toast .at-ico { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .app-toast.success .at-ico { background: #2e8b57; }
+    .app-toast.error .at-ico { background: #c0392b; }
+    .app-toast .at-ico svg { width: 12px; height: 12px; color: #fff; }
+    .app-toast .at-msg { line-height: 1.4; }
+  

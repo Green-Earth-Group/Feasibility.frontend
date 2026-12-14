@@ -23,6 +23,7 @@ export const STYLESHEETS = {
   reportsInline: "/static/css/inline/reports-1.css",
   // Inline style="" attributes of the templates, as classes (this app's own, under public/static/css/ported).
   reportsPorted: "/static/css/ported/reports.css",
+  toast: "/static/css/ported/toast.css",
 } as const;
 
 export type StylesheetName = keyof typeof STYLESHEETS;
