@@ -21,7 +21,7 @@ describe("Turnstile", () => {
     const onToken = vi.fn();
     const ref = createRef<TurnstileHandle>();
     const { container } = render(
-      <Turnstile ref={ref} className="order-turnstile" siteKey="site-1" action="intake" nonce="n" onToken={onToken} onExpired={vi.fn()} onError={vi.fn()} load={async () => api} />,
+      <Turnstile ref={ref} className="order-turnstile" siteKey="site-1" action="intake" nonce="n" onToken={onToken} onExpired={vi.fn()} onError={vi.fn()} load={async () => api as unknown as Window["turnstile"]} />,
     );
     const box = container.querySelector(".order-turnstile.cf-turnstile")!;
     expect(box).toHaveAttribute("data-sitekey", "site-1");
