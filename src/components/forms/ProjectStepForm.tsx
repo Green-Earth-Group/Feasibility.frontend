@@ -1,7 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Alert } from "@/components/ui/Alert";
+import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
+import * as kept from "@/components/order/kept";
 import { ArrowIcon } from "@/components/ui/Button";
 import { BoundaryDrop } from "@/components/order/BoundaryDrop";
 import {
@@ -42,13 +44,88 @@ export function firstToFocus(names: string[]): string | undefined {
   return names[0];
 }
 
-export function ProjectStepForm({ context: c, fetcher = fetch }: { context: OrderIntakeContext; fetcher?: typeof fetch }) {
+export function ProjectStepForm({
+  context: c,
+  fetcher = fetch,
+  nonce,
+}: {
+  context: OrderIntakeContext;
+  fetcher?: typeof fetch;
+  nonce?: string;
+}) {
   const form = useRef<HTMLFormElement>(null);
   const alertRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<File | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [alert, setAlert] = useState<{ msg: string; action?: { kind: "reload" } | { kind: "link"; href: string } } | null>(null);
   const [busy, setBusy] = useState(false);
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [token, setToken] = useState("");
+  const [spamLoaded, setSpamLoaded] = useState(true);
+  const [spamMsg, setSpamMsg] = useState("");
+  const [attribution, setAttribution] = useState(c.attribution);
+  const dirty = useRef(false);
+  const sending = useRef(false);
+  const saveTimer = useRef<number | undefined>(undefined);
+  // A new order keeps its typed answers in this browser; an edited order keeps them on the server.
+  const keeps = !c.edit;
+
+  /* Start: the attribution for this tab's session, out of the address bar; the answers kept here, back in. */
+  useEffect(() => {
+    try {
+      setAttribution(kept.keepAttribution(window.sessionStorage, c.attribution));
+      const clean = kept.withoutAttribution(window.location.href, Object.keys(c.attribution));
+      if (clean) window.history.replaceState(null, "", clean);
+    } catch {
+      /* storage or history off: the hidden fields keep what the address gave them */
+    }
+    try {
+      kept.forgetKept(window.localStorage);
+      if (!keeps || !form.current) return;
+      const prefilled = (Array.from(form.current.elements) as HTMLInputElement[]).filter((el) => el.name && el.defaultValue).map((el) => el.name);
+      const fields = kept.restorable(window.localStorage, prefilled);
+      if (!fields) return;
+      kept.fill(form.current, fields);
+      const type = typeof fields.type_of_project === "string" ? fields.type_of_project : "";
+      typeRef.current = type;
+      setScope(flagged.includes(type) ? c.scope_hint : "");
+    } catch {
+      /* storage off: nothing kept */
+    }
+    // Once, on the first render of this form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Leaving with unsaved changes asks first; going on after a send does not. Back from the next step (the
+     browser's page cache): the button is ready again. */
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (!dirty.current || sending.current) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    const shown = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        sending.current = false;
+        setBusy(false);
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    window.addEventListener("pageshow", shown);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("pageshow", shown);
+      window.clearTimeout(saveTimer.current);
+    };
+  }, []);
+
+  function saveSoon() {
+    if (!keeps) return;
+    window.clearTimeout(saveTimer.current);
+    saveTimer.current = window.setTimeout(() => {
+      if (form.current) kept.save(window.localStorage, kept.storedFields(form.current));
+    }, 400);
+  }
   const [scope, setScope] = useState("");
   const [boundary, setBoundary] = useState<Boundary>({ state: c.edit ? "kept" : "none" });
   const [status, setStatus] = useState("");
@@ -183,6 +260,10 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
   /** After an error is shown, each edit says at once whether that answer is right now (onEdit). */
   function onEdit(e: FormEvent<HTMLFormElement>) {
     const el = e.target as HTMLInputElement;
+    if (el.name && el.name !== "kml_file" && el.name !== "website_url") {
+      dirty.current = true;
+      saveSoon();
+    }
     if (!el.name || el.name === "kml_file" || !errors[el.name]) return;
     const box = el.closest<HTMLElement>("[data-field]");
     setFieldError(el.name, textProblem(el.value, el.required, box?.dataset.msg ?? "", el.validity));
@@ -199,11 +280,16 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
       focusField(firstToFocus(invalid)!);
       return;
     }
+    if (c.turnstile_site_key && !token) {
+      showAlert(spamLoaded ? INTAKE_MESSAGES.spamCheck : INTAKE_MESSAGES.spamMissing);
+      return;
+    }
     if (boundary.state === "checking") {
       showAlert(INTAKE_MESSAGES.checking);
       return;
     }
     setBusy(true);
+    sending.current = true;
     let res: Response;
     let body: SubmitBody | null = null;
     try {
@@ -215,6 +301,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
       });
     } catch {
       setBusy(false);
+      sending.current = false;
       showAlert(INTAKE_MESSAGES.network);
       return;
     }
@@ -225,6 +312,13 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     }
     const outcome = submitOutcome(res.status, body);
     if (outcome.kind === "next") {
+      window.clearTimeout(saveTimer.current);
+      try {
+        kept.forget(window.localStorage);
+      } catch {
+        /* storage off */
+      }
+      dirty.current = false;
       if (outcome.order) {
         // Back from step 2 opens this order's short form again, never a second order.
         try {
@@ -237,6 +331,10 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
       return;
     }
     setBusy(false);
+    sending.current = false;
+    // A token is good for one send: the widget gives a new one.
+    setToken("");
+    turnstile.current?.reset();
     if (outcome.kind === "fields") {
       const placed: Record<string, string> = {};
       const unplaced: string[] = [];
@@ -407,6 +505,33 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
           </a>
           .
         </p>
+        {c.turnstile_site_key && (
+          <>
+            <Turnstile
+              ref={turnstile}
+              className="order-turnstile"
+              siteKey={c.turnstile_site_key}
+              action="intake"
+              nonce={nonce}
+              onToken={(t) => {
+                setToken(t);
+                setSpamMsg("");
+              }}
+              onExpired={() => {
+                setToken("");
+                setSpamMsg("");
+              }}
+              onError={() => {
+                setToken("");
+                setSpamMsg(INTAKE_MESSAGES.spamError);
+              }}
+              onMissing={() => setSpamLoaded(false)}
+            />
+            <p className="fe-field-error" id="turnstileError" role="alert" hidden={!spamMsg}>
+              {spamMsg}
+            </p>
+          </>
+        )}
       </fieldset>
       <div className="order-hp" aria-hidden="true">
         <label htmlFor="website_url">Leave this field empty</label>
@@ -414,7 +539,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
       </div>
       <input type="hidden" name="study" id="study" value={c.preselect.study} />
       <input type="hidden" name="code" id="code" value={c.preselect.code} />
-      {Object.entries(c.attribution).map(([name, value]) => (
+      {Object.entries(attribution).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} data-attribution="" />
       ))}
       <input type="hidden" name="order" id="editOrder" value={c.edit} />

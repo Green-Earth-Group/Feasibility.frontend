@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { StartClosedPage } from "@/components/pages/StartClosedPage";
 import { StartProjectPage } from "@/components/pages/StartProjectPage";
 import { fetchStartContext, servedHere } from "@/lib/api/startContext";
@@ -23,5 +23,6 @@ export default async function Start({ searchParams }: { searchParams: Search }) 
   const cookie = (await cookies()).toString();
   const start = await fetchStartContext(queryString(await searchParams), cookie || null);
   if (!servedHere(start)) throw new Error("start page state not served here; the middleware should have rewritten it");
-  return start.context.orders_open ? <StartProjectPage context={start.context} /> : <StartClosedPage context={start.context} />;
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  return start.context.orders_open ? <StartProjectPage context={start.context} nonce={nonce} /> : <StartClosedPage context={start.context} />;
 }
