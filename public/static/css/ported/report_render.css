@@ -1,0 +1,14 @@
+/* The inline styles static/js/report_render.js writes into report HTML, as classes (this app's CSP refuses style
+   attributes in injected markup). Same declarations. */
+.rr-figure { margin: 16px 0; text-align: center; }
+.rr-figure-img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(0,0,0,0.08); }
+.rr-caption { font-size: 0.76rem; color: #6b7e74; margin-top: 6px; }
+.rr-figure-url { margin: 12px 0; }
+.rr-figure-url-img { max-width: 100%; border-radius: 6px; }
+.rr-caption-url { font-size: 0.76rem; color: #6b7e74; margin-top: 4px; }
+.rr-formula { text-align: center; font-variant-numeric: tabular-nums; margin: 14px 0; }
+.rr-image-missing { margin: 12px 0; padding: 10px 12px; border: 1px dashed rgba(0,0,0,0.15); border-radius: 6px; color: #6b7e74; font-size: 0.82rem; text-align: center; }
+.rr-hr { border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 24px 0; }
+.rr-table-wrap { overflow-x: auto; margin: 14px 0; }
+.rr-al-center { text-align: center; }
+.rr-al-right { text-align: right; }
