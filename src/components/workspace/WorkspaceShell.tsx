@@ -7,13 +7,16 @@ import { UserMenu } from "./UserMenu";
 
 /** A workspace page: sidebar, the topbar (title, subtitle, actions, account menu) and the content. */
 export function WorkspaceShell({
-  identity, path, title, subtitle, actions, sheets = [], children,
+  identity, path, title, subtitle, subtitleId, actions, sheets = [], after, children,
 }: {
   identity: Identity;
   path: string;
   title: string;
   subtitle: string;
+  subtitleId?: string;
   actions?: ReactNode;
+  /** What the template puts after .main (a modal). */
+  after?: ReactNode;
   sheets?: readonly StylesheetName[];
   children: ReactNode;
 }) {
@@ -25,7 +28,7 @@ export function WorkspaceShell({
         <div className="topbar">
           <div className="topbar-left">
             <h1>{title}</h1>
-            <p>{subtitle}</p>
+            <p id={subtitleId}>{subtitle}</p>
           </div>
           <div className="topbar-right">
             {actions}
@@ -34,6 +37,7 @@ export function WorkspaceShell({
         </div>
         <div className="content">{children}</div>
       </div>
+      {after}
     </>
   );
 }

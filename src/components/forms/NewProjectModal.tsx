@@ -9,11 +9,8 @@ import { COUNTRY_LIST, DEFAULT_DIAL, createRequest, dialMatches, errorMessage, f
  * The New Project form (templates/components/new_project_modal.html + static/js/new_project.js), shared by the
  * Overview and Projects pages. On success it calls onCreated (the original's `project:created` event).
  */
-export interface MethodOverrideSettings {
-  methods: Array<{ key: string; label: string }>;
-  unstudied: string[];
-  noteMin: number;
-}
+import type { MethodOverrideSettings } from "@/components/projects/methodOverride";
+export type { MethodOverrideSettings };
 
 export interface NewProjectHandle {
   open: () => void;
@@ -292,15 +289,3 @@ export const NewProjectModal = forwardRef<NewProjectHandle, { override: MethodOv
   },
 );
 
-/** The override's settings, from the backend's own rendered modal (admins only, while the method check applies). */
-export function readMethodOverride(root: import("node-html-parser").HTMLElement): MethodOverrideSettings | null {
-  const box = root.querySelector("#methodOverride");
-  if (!box) return null;
-  const hint = box.querySelector("#methodOverrideHint")?.textContent.replace(/\s+/g, " ") ?? "";
-  const listed = /studies \((.*?)\) is refused/.exec(hint)?.[1] ?? "";
-  return {
-    methods: box.querySelectorAll("#forceMethod option").map((o) => ({ key: o.getAttribute("value") ?? "", label: o.textContent.trim() })),
-    unstudied: listed ? listed.split(", ") : [],
-    noteMin: Number(box.querySelector("#forceMethodOn")?.getAttribute("data-note-min")) || 10,
-  };
-}
