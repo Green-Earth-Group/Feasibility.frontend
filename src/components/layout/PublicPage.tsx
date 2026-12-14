@@ -15,12 +15,22 @@ export function SkipLink({ to = "main", children }: { to?: string; children: Rea
 }
 
 /** The page title band (.fe-hero): eyebrow, h1 (id pageTitle, which the hero is labelled by) and lede. */
-export function Hero({ eyebrow = "Feasibility.Earth", title, lede }: { eyebrow?: string; title: ReactNode; lede?: ReactNode }) {
+export interface HeroProps {
+  eyebrow?: string;
+  title: ReactNode;
+  lede?: ReactNode;
+  /** The h1 can take focus (tabindex -1), for a page that moves focus to its title (reset password). */
+  focusableTitle?: boolean;
+}
+
+export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitle }: HeroProps) {
   return (
     <section className="fe-hero" aria-labelledby="pageTitle">
       <div className="fe-hero-inner">
         <p className="fe-eyebrow">{eyebrow}</p>
-        <h1 id="pageTitle">{title}</h1>
+        <h1 id="pageTitle" tabIndex={focusableTitle ? -1 : undefined}>
+          {title}
+        </h1>
         {lede && <p className="fe-lede">{lede}</p>}
       </div>
     </section>
@@ -36,7 +46,7 @@ export interface PublicPageProps {
   sheets?: readonly StylesheetName[];
   skipLabel: string;
   cta?: HeaderCta;
-  hero: { eyebrow?: string; title: ReactNode; lede?: ReactNode };
+  hero: HeroProps;
   support?: string;
   children: ReactNode;
 }
