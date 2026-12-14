@@ -1,0 +1,29 @@
+/**
+ * The pages the parity test compares: each ported page's path on this app and on the backend (the original,
+ * server-rendered by feasibility-earth-app). Add a page here when it is ported.
+ */
+export interface ParityPage {
+  /** Short name, used in file names and the report. */
+  name: string;
+  /** Path on both apps. */
+  path: string;
+  /** Template it replaces, for the report. */
+  template: string;
+  /** Needs a signed-in session (E2E_EMAIL / E2E_PASSWORD). */
+  auth?: boolean;
+}
+
+export const PARITY_PAGES: ParityPage[] = [
+  { name: "login", path: "/login", template: "templates/login.html" },
+  { name: "login-staff-notice", path: "/login?notice=staff", template: "templates/login.html (notice=staff)" },
+  { name: "login-signed-out", path: "/login?notice=signed_out", template: "templates/login.html (notice=signed_out)" },
+];
+
+export const VIEWPORTS = [
+  { name: "mobile", width: 375, height: 812 },
+  { name: "tablet", width: 768, height: 1024 },
+  { name: "desktop", width: 1280, height: 900 },
+] as const;
+
+/** Share of differing pixels a page may have and still count as the same. */
+export const MAX_DIFF_RATIO = 0.002;
