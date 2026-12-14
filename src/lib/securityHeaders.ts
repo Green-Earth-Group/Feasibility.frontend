@@ -1,0 +1,38 @@
+/**
+ * The security headers of this app's own pages. The policy is the backend's sign-in pages' CSP
+ * (feasibility-earth-app/src/api/pages.py, _sign_in_page_headers), with one change Next.js needs: its scripts
+ * carry a per-request nonce ('strict-dynamic' lets them load the chunks they import). No inline style is allowed,
+ * as before: stylesheets are files.
+ */
+export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: boolean } = {}): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    "frame-src 'none'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src 'self'${dev ? " ws:" : ""}`,
+    "form-action 'self'",
+    "base-uri 'none'",
+    "object-src 'none'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}
+
+/** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
+export const NO_STORE_PATHS = ["/login"];
+
+export const STATIC_HEADERS: Record<string, string> = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+};
+
+export function makeNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  let s = "";
+  for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s);
+}
