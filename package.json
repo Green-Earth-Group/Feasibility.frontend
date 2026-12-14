@@ -10,7 +10,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "parity": "playwright test e2e/parity.spec.ts",
+    "parity:report": "node scripts/parity-report.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
@@ -24,12 +26,15 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^22.20.8",
+    "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
     "jsdom": "^29.1.1",
+    "pixelmatch": "^8.0.0",
+    "pngjs": "^7.0.0",
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
