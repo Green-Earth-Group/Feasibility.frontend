@@ -145,3 +145,36 @@ export function parseMd(md: unknown): string {
 }
 
 export const bodyHtml = (project: Record<string, unknown>) => parseMd(combinedMd(project));
+
+/**
+ * The in-app report preview's own markdown styling (project_detail_project_overall.js _parseReportMd), as `rpv-`
+ * classes (public/static/css/ported/report_render.css holds the original's declarations).
+ */
+export function parsePreviewMd(md: string): string {
+  if (!md) return "";
+  let h = preprocessMd(md);
+  h = h.replace(/!\[([^\]]*)\]\((data:image\/[a-zA-Z+]+;base64,[A-Za-z0-9+/=\s]+)\)/g, (_, alt, src: string) =>
+    `\n<figure class="rr-figure"><img src="${src.replace(/\s+/g, "")}" alt="${alt || ""}" class="rpv-img"/>${alt ? `<figcaption class="rr-caption">${alt}</figcaption>` : ""}</figure>\n`);
+  h = h.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) =>
+    `\n<figure class="rr-figure-url"><img src="${src}" alt="${alt || ""}" class="rr-figure-url-img"/>${alt ? `<figcaption class="rr-caption-url">${alt}</figcaption>` : ""}</figure>\n`);
+  h = h.replace(/^[ \t]*[-*]{3,}[ \t]*$/gm, '<hr class="rr-hr">');
+  h = h.replace(/^#### (.+)$/gm, '<h4 class="rpv-h4">$1</h4>').replace(/^### (.+)$/gm, '<h3 class="rpv-h3">$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 class="rpv-h2">$1</h2>').replace(/^# (.+)$/gm, '<h1 class="rpv-h1">$1</h1>');
+  h = applyEmphasis(h);
+  h = h.replace(/`(.+?)`/g, '<code class="rpv-code">$1</code>');
+  h = h.replace(/((?:^\|.+\|\n?)+)/gm, (match) => {
+    const rows = match.trim().split("\n").filter((r) => !/^\|[\s\-|:]+\|$/.test(r));
+    return '<div class="rpv-table-wrap"><table class="rpv-table">' + rows.map((r, i) => {
+      const cells = r.split("|").slice(1, -1).map((c) => c.trim());
+      const tag = i === 0 ? "th" : "td";
+      return "<tr>" + cells.map((c) => `<${tag} class="rpv-${tag}">${c}</${tag}>`).join("") + "</tr>";
+    }).join("") + "</table></div>";
+  });
+  h = h.replace(/((?:^[ \t]*[-•] .+\n?)+)/gm, (m) => `<ul class="rpv-list">${m.trim().split("\n").map((l) => `<li class="rpv-li">${l.replace(/^[ \t]*[-•] /, "").trim()}</li>`).join("")}</ul>`);
+  h = h.replace(/((?:^[ \t]*\d+\. .+\n?)+)/gm, (m) => `<ol class="rpv-list">${m.trim().split("\n").map((l) => `<li class="rpv-li">${l.replace(/^[ \t]*\d+\. /, "").trim()}</li>`).join("")}</ol>`);
+  return h.split(/\n{2,}/).map((block) => {
+    block = block.trim();
+    if (!block) return "";
+    return /^<[a-zA-Z/]/.test(block) ? block : `<p class="rpv-p">${block.replace(/\n/g, " ")}</p>`;
+  }).join("\n");
+}
