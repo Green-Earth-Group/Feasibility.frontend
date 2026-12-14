@@ -77,7 +77,8 @@
       "template": "dashboard.html",
       "url": "/dashboard",
       "audience": "workspace",
-      "next": null
+      "next": "/dashboard",
+      "component": "src/components/pages/DashboardPage.tsx"
     },
     {
       "template": "projects.html",

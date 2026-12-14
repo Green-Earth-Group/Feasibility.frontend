@@ -24,6 +24,7 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "start-closed", path: "/", template: "templates/order_intake.html (orders closed)" },
   { name: "start-project", path: "/", template: "templates/order_intake.html (short step 1, admin)", auth: "admin" },
   { name: "methodology", path: "/methodology", template: "templates/methodology.html", auth: "admin" },
+  { name: "dashboard", path: "/dashboard", template: "templates/dashboard.html", auth: "admin" },
   { name: "reports", path: "/reports", template: "templates/reports.html", auth: "admin" },
   { name: "account-empty", path: "/account", template: "templates/account.html (no orders)", auth: "customer" },
   { name: "reset-password-form", path: "/reset-password#token=parity-fake-token", template: "templates/reset_password.html (with token)" },
