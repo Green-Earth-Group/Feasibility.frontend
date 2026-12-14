@@ -21,9 +21,12 @@ export interface HeroProps {
   lede?: ReactNode;
   /** The h1 can take focus (tabindex -1), for a page that moves focus to its title (reset password). */
   focusableTitle?: boolean;
+  /** An id for the lede, and whether it is hidden (the /link page changes both as its state changes). */
+  ledeId?: string;
+  ledeHidden?: boolean;
 }
 
-export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitle }: HeroProps) {
+export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitle, ledeId, ledeHidden }: HeroProps) {
   return (
     <section className="fe-hero" aria-labelledby="pageTitle">
       <div className="fe-hero-inner">
@@ -31,7 +34,11 @@ export function Hero({ eyebrow = "Feasibility.Earth", title, lede, focusableTitl
         <h1 id="pageTitle" tabIndex={focusableTitle ? -1 : undefined}>
           {title}
         </h1>
-        {lede && <p className="fe-lede">{lede}</p>}
+        {lede && (
+          <p className="fe-lede" id={ledeId} hidden={ledeHidden}>
+            {lede}
+          </p>
+        )}
       </div>
     </section>
   );
