@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NewProjectModal, type MethodOverrideSettings, type NewProjectHandle } from "@/components/forms/NewProjectModal";
 import { STATUS, countryBars, eligibility, ha, hectareText, readStats, topbarDate, type Stats } from "@/components/dashboard/overview";
 import type { Identity } from "@/components/workspace/identity";
+import { CreateAction } from "@/components/workspace/CreateAction";
 import { WorkspaceShell } from "@/components/workspace/WorkspaceShell";
 
 /** /dashboard, the Overview (templates/dashboard.html, components/head.html and dashboard_cards.html). */
@@ -44,7 +45,8 @@ export function DashboardPage({ identity, override, fetcher }: { identity: Ident
       setBadge(String(stats.counts.projects));
       setLoad({ kind: "ok", stats });
     } catch {
-      setCounts({ projects: 0, analyses: 0, users: 0 });
+      // No stand-in figures (the original showed 0s): the counters stay "—" and the table says the load failed.
+      setCounts(null);
       setLoad({ kind: "error" });
     }
   }, [fetcher]);
@@ -67,20 +69,7 @@ export function DashboardPage({ identity, override, fetcher }: { identity: Ident
       subtitle={subtitle}
       subtitleId="topbarSub"
       sheets={["dashboardPorted"]}
-      actions={
-        identity.canCreate ? (
-          <button className="btn-primary" onClick={() => modal.current?.open()}>
-            <svg viewBox="0 0 20 20" fill="none"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-            New Project
-          </button>
-        ) : (
-          // eslint-disable-next-line @next/next/no-html-link-for-pages -- "/" may still be the backend's page: a full load
-          <a className="btn-primary btn-link" href="/" data-order-study>
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
-            Order a study
-          </a>
-        )
-      }
+      actions={<CreateAction canCreate={identity.canCreate} onNew={() => modal.current?.open()} />}
       after={<NewProjectModal ref={modal} override={override} onCreated={() => void refresh()} fetcher={fetcher} />}
     >
       <div className="stats-grid">
@@ -123,7 +112,7 @@ export function DashboardPage({ identity, override, fetcher }: { identity: Ident
               </thead>
               <tbody id="projectsBody">
                 {load.kind === "loading" && <tr><td colSpan={5} className="db-msg">Loading projects…</td></tr>}
-                {load.kind === "error" && <tr><td colSpan={5} className="db-msg">Unable to load projects. Please refresh or sign in again.</td></tr>}
+                {load.kind === "error" && <tr><td colSpan={5} className="db-msg" role="alert">Unable to load projects. Please refresh or sign in again.</td></tr>}
                 {stats && !stats.recent.length && <tr><td colSpan={5} className="db-msg">No projects found — create your first one.</td></tr>}
                 {stats?.recent.map((r, i) => {
                   const [dot, label] = STATUS[r.status ?? ""] ?? STATUS.pending;

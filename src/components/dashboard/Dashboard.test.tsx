@@ -52,6 +52,7 @@ describe("DashboardPage", () => {
   it("says when the projects cannot load", async () => {
     render(<DashboardPage identity={admin} override={null} fetcher={answer({}, 500)} />);
     expect(await screen.findByText(/Unable to load projects/)).toHaveClass("db-msg");
+    expect(document.getElementById("statProjects")).toHaveTextContent("—");
   });
   it("opens New Project, or offers to order a study to an account that may not create", async () => {
     const user = userEvent.setup();
