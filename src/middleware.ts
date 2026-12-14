@@ -22,11 +22,8 @@ async function startPage(request: NextRequest): Promise<{ elsewhere: NextRespons
   return { elsewhere: NextResponse.rewrite(new URL(`${backendUrl()}/${request.nextUrl.search}`)), turnstile: false };
 }
 
-/**
- * /project/{id}: ported in parts, and served here only with PROJECT_PAGE_HERE=1 until every part is in (the results
- * view, the run and report dialogs, the carbon comparison, the admin panels). Otherwise the backend's own page.
- */
-export function projectElsewhere(request: NextRequest, here = process.env.PROJECT_PAGE_HERE === "1"): NextResponse | null {
+/** /project/{id} is served here; PROJECT_PAGE_HERE=0 hands it back to the backend's own page (a switch for go-live). */
+export function projectElsewhere(request: NextRequest, here = process.env.PROJECT_PAGE_HERE !== "0"): NextResponse | null {
   if (!request.nextUrl.pathname.startsWith("/project/") || here) return null;
   return NextResponse.rewrite(new URL(`${backendUrl()}${request.nextUrl.pathname}${request.nextUrl.search}`));
 }

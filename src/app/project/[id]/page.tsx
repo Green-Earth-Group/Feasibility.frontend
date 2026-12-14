@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { ProjectPage } from "@/components/pages/ProjectPage";
 import { readExtras, readProjectData } from "@/components/project/data";
+import { readNetScreen, readOrderAdmin, readZones } from "@/components/project/panels/read";
 import { readIdentity } from "@/components/workspace/identity";
 import { fetchBackendPage } from "@/lib/api/backendPage";
 
@@ -16,5 +17,5 @@ export default async function Project({ params }: { params: Promise<{ id: string
   if (page.location) redirect(page.location);
   const project = page.status === 200 && page.root ? readProjectData(page.root) : null;
   if (!project) notFound();
-  return <ProjectPage identity={readIdentity(page.root)} initial={project} extras={readExtras(page.root)} />;
+  return <ProjectPage identity={readIdentity(page.root)} initial={project} extras={readExtras(page.root)} panels={{ orderAdmin: readOrderAdmin(page.root), zones: readZones(page.root), netScreen: readNetScreen(page.root) }} />;
 }
