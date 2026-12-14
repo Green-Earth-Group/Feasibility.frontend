@@ -30,6 +30,10 @@ export const STYLESHEETS = {
   projectsPorted: "/static/css/ported/projects.css",
   projectInline: "/static/css/inline/project-1.css",
   projectPorted: "/static/css/ported/project.css",
+  speciesCatalogPorted: "/static/css/ported/species_catalog.css",
+  adminReviewPorted: "/static/css/ported/admin_review.css",
+  reportPrintInline: "/static/css/inline/report_print-1.css",
+  reportPrintPorted: "/static/css/ported/report_print.css",
   reportRender: "/static/css/ported/report_render.css",
   carbonCompareInline: "/static/css/inline/project_detail_carbon_compare-1.css",
 } as const;
