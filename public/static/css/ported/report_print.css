@@ -1,0 +1,18 @@
+/* templates/report_print.html, as this app serves it. The original's report markup (static/js/report_render.js)
+   carried style attributes, which this app's CSP refuses: src/lib/report/render.ts writes classes instead
+   (report_render.css). The print sheet's selectors that read those attributes, restated on the classes; the same
+   declarations. */
+
+/* :is(td, th)[style*="right"] + :is(td, th):not([style]) */
+:is(td, th).rr-al-right + :is(td, th):not(.rr-al-right):not(.rr-al-center) { padding-left: 10pt; }
+
+/* The crosshair on the cover: style="display: block;" on its <svg>. */
+.rp-crosshair { display: block; }
+
+/* The toolbar, hidden in pdf mode and on an empty report (the script set style.display = 'none'). */
+.rp-bar.rp-bar-off { display: none; }
+
+@media print {
+  /* .report-body div[style*="overflow-x"] */
+  .report-body .rr-table-wrap { overflow: visible !important; }
+}
