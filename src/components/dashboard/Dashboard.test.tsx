@@ -45,7 +45,7 @@ describe("DashboardPage", () => {
     expect(screen.getByText("2 total")).toBeInTheDocument();
     expect(document.getElementById("ovEligPct")).toHaveTextContent("50%");
     expect(document.getElementById("ovDonut")!.style.background).toContain("conic-gradient");
-    expect(screen.getByText("Peru")).toBeInTheDocument();
+    expect(document.getElementById("ovCountryList")).toHaveTextContent("Peru");
     expect(await screen.findByText("3", { selector: "#statUsers" })).toBeInTheDocument();
     expect(document.getElementById("sbProjectCount")).toHaveTextContent("2");
   });
