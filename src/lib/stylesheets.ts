@@ -16,6 +16,10 @@ export const STYLESHEETS = {
   newProjectForm: "/static/css/new_project_form.css",
   reportReview: "/static/css/report_review.css",
   adminSpeciesCatalog: "/static/css/admin_species_catalog.css",
+  // Inline <style> blocks of the original templates, copied unchanged (scripts/extract-inline-styles.mjs).
+  sidebarInline: "/static/css/inline/sidebar-1.css",
+  userMenuInline: "/static/css/inline/user_menu-1.css",
+  methodologyInline: "/static/css/inline/methodology-1.css",
 } as const;
 
 export type StylesheetName = keyof typeof STYLESHEETS;
@@ -25,6 +29,9 @@ export const BRAND_SHEETS: readonly StylesheetName[] = ["fonts", "brand"];
 
 /** The order and account pages' head (fe_head.html): the brand assets then order.css. */
 export const ORDER_SHEETS: readonly StylesheetName[] = [...BRAND_SHEETS, "order"];
+
+/** The workspace pages' head: fonts.css, main.css, sidebar.css (the page's own sheets follow). */
+export const WORKSPACE_SHEETS: readonly StylesheetName[] = ["fonts", "main", "sidebar"];
 
 export function stylesheetHref(name: StylesheetName): string {
   return STYLESHEETS[name];
