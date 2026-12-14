@@ -4,11 +4,15 @@
  * carry a per-request nonce ('strict-dynamic' lets them load the chunks they import). No inline style is allowed,
  * as before: stylesheets are files.
  */
-export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: boolean } = {}): string {
+/** Cloudflare Turnstile's frame, allowed only on a page that shows the widget (the backend's _TURNSTILE). Its
+ * script needs no host here: it is loaded by this app's nonced script ('strict-dynamic'). */
+export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
+
+export function contentSecurityPolicy(nonce: string, { dev = false, turnstile = false }: { dev?: boolean; turnstile?: boolean } = {}): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "frame-src 'none'",
+    `frame-src ${turnstile ? TURNSTILE_ORIGIN : "'none'"}`,
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
