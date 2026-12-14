@@ -39,7 +39,8 @@
       "template": "order_intake.html",
       "url": "/ (order intake)",
       "audience": "public",
-      "next": null
+      "next": "/ (orders closed)",
+      "component": "src/components/pages/StartClosedPage.tsx"
     },
     {
       "template": "order_notice.html",

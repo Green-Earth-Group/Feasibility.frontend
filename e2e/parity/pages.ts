@@ -21,6 +21,7 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "reset-password-no-token", path: "/reset-password", template: "templates/reset_password.html (no token)" },
   { name: "link-incomplete", path: "/link", template: "templates/link.html (no token)" },
   { name: "link-invalid", path: "/link?t=parity-fake-token", template: "templates/link.html (unknown token)" },
+  { name: "start-closed", path: "/", template: "templates/order_intake.html (orders closed)" },
   { name: "reset-password-form", path: "/reset-password#token=parity-fake-token", template: "templates/reset_password.html (with token)" },
 ];
 
