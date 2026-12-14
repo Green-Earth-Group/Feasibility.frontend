@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { parse } from "node-html-parser";
 import { createRef } from "react";
 import { createRequest, dialMatches, errorMessage, flagEmoji, problem, DEFAULT_DIAL } from "@/components/projects/newProject";
-import { NewProjectModal, readMethodOverride, type NewProjectHandle } from "./NewProjectModal";
+import { readMethodOverride } from "@/components/projects/methodOverride";
+import { NewProjectModal, type NewProjectHandle } from "./NewProjectModal";
 
 const FULL = {
   pName: "Test site", pType: "Reforestation", pCountry: "Kenya", pSize: "Less than 1,000 hectares", pDesc: "A test.",
