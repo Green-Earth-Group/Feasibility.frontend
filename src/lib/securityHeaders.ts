@@ -21,7 +21,7 @@ export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: bo
 }
 
 /** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
-export const NO_STORE_PATHS = ["/login"];
+export const NO_STORE_PATHS = ["/login", "/forgot-password"];
 
 export const STATIC_HEADERS: Record<string, string> = {
   "X-Content-Type-Options": "nosniff",
