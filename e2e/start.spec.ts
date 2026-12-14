@@ -93,4 +93,38 @@ test.describe("the short step 1, signed in as an admin (orders open to admins)",
     expect(body).toContain('name="form_part"');
     expect(body).toContain("E2E hillside");
   });
+
+  test("keeps the typed answers through a reload, never the email", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Project name").fill("Kept through reload");
+    await page.getByLabel("Email").fill("e2e@example.com");
+    await page.waitForFunction(() => (localStorage.getItem("fe_intake_draft_v1") ?? "").includes("Kept through reload"));
+    page.on("dialog", (d) => d.accept()); // the unsaved-changes question
+    await page.reload();
+    await expect(page.getByLabel("Project name")).toHaveValue("Kept through reload");
+    await expect(page.getByLabel("Email")).toHaveValue("");
+    await page.evaluate(() => localStorage.removeItem("fe_intake_draft_v1"));
+  });
+
+  test("takes the attribution out of the address and still sends it", async ({ page }) => {
+    let body = "";
+    await page.route("**/api/intake/submit", async (route) => {
+      body = route.request().postData() ?? "";
+      await route.fulfill({ status: 503, json: { ok: false, msg: "Down for the test." } });
+    });
+    await page.goto("/?utm_source=e2e-news&study=full");
+    await expect(page).toHaveURL(/\/\?study=full$/);
+    await page.getByLabel("Project name").fill("Attribution");
+    await page.getByLabel("Project type").selectOption("I don't know");
+    await page.getByLabel("Describe your project in one or two sentences").fill("A test.");
+    await page.getByLabel("Country of the project").selectOption("Kenya");
+    await page.getByLabel("First name").fill("Test");
+    await page.getByLabel("Last name").fill("Person");
+    await page.getByLabel("Company or organisation name").fill("Example Org");
+    await page.getByLabel("Email").fill("e2e@example.com");
+    await page.locator("#submitBtn").click();
+    await expect(page.locator("#formAlert")).toHaveText("Down for the test.");
+    expect(body).toMatch(/name="utm_source"\r\n\r\ne2e-news\r\n/);
+    await page.evaluate(() => localStorage.removeItem("fe_intake_draft_v1"));
+  });
 });
