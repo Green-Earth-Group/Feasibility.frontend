@@ -62,6 +62,8 @@ test.describe("the short step 1, signed in as an admin (orders open to admins)",
   });
 
   test("checks a boundary file with the real backend", async ({ page }) => {
+    // Opt-in: the backend allows 30 boundary checks an hour per address, and each run, even a refused one, counts.
+    test.skip(process.env.E2E_REAL_BOUNDARY !== "1", "set E2E_REAL_BOUNDARY=1 to spend one of the backend's 30 hourly checks");
     await page.goto("/");
     await page.locator("#kml_file").setInputFiles({ name: "site.kml", mimeType: "application/vnd.google-earth.kml+xml", buffer: Buffer.from(KML) });
     await expect(page.locator("#kmlStatus")).toHaveText(/^site\.kml · \d+ bytes$/);
