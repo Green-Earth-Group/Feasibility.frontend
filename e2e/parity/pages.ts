@@ -18,6 +18,8 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "login-staff-notice", path: "/login?notice=staff", template: "templates/login.html (notice=staff)" },
   { name: "login-signed-out", path: "/login?notice=signed_out", template: "templates/login.html (notice=signed_out)" },
   { name: "forgot-password", path: "/forgot-password", template: "templates/forgot_password.html" },
+  { name: "reset-password-no-token", path: "/reset-password", template: "templates/reset_password.html (no token)" },
+  { name: "reset-password-form", path: "/reset-password#token=parity-fake-token", template: "templates/reset_password.html (with token)" },
 ];
 
 export const VIEWPORTS = [
