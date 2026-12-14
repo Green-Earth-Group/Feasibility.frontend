@@ -1,6 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { StartClosedPage } from "@/components/pages/StartClosedPage";
-import { fetchStartContext, servedHere, type OrderIntakeContext, type StartContext } from "@/lib/api/startContext";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fetchStartContext, readStartPage, servedHere, type OrderIntakeContext, type StartContext } from "@/lib/api/startContext";
 import { OrderSteps } from "./OrderSteps";
 
 const STEPS = ["Your project", "Choose your study", "Your details", "Pay", "Confirm your email"];
@@ -71,13 +73,29 @@ describe("start context", () => {
     expect(servedHere(start("submit_project", false))).toBe(false);
   });
 
-  it("asks the backend with the visitor's query and cookie, never cached", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify(start("order_intake", false)), { status: 200 }));
-    await fetchStartContext("?study=x", "fe_order=abc", fetcher as unknown as typeof fetch);
+  it("asks the backend's own GET / with the visitor's query and cookie, never cached", async () => {
+    const html = readFileSync(join(__dirname, "__fixtures__/start-closed.html"), "utf8");
+    const fetcher = vi.fn(async () => new Response(html, { status: 200 }));
+    const got = await fetchStartContext("?study=x", "fe_order=abc", fetcher as unknown as typeof fetch);
     const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
-    expect(url).toMatch(/\/api\/intake\/start-context\?study=x$/);
+    expect(url).toMatch(/:\/\/[^/]+\/\?study=x$/);
     expect((init.headers as Record<string, string>).Cookie).toBe("fe_order=abc");
     expect(init.cache).toBe("no-store");
+    expect(init.redirect).toBe("manual");
+    expect(got.page).toBe("order_intake");
+  });
+
+  it("reads the closed page's values from its HTML", () => {
+    const { page, context } = readStartPage(readFileSync(join(__dirname, "__fixtures__/start-closed.html"), "utf8"));
+    expect(page).toBe("order_intake");
+    expect(context.orders_open).toBe(false);
+    expect(context.header_link).toEqual(["/login", "Already have an account?", "Sign in"]);
+    expect(context.support).toBe("info@feasibility.earth");
+    expect(context.rfp_url).toBe("https://www.green.earth/projects/rfp");
+  });
+
+  it("reads the free submission page as submit_project", () => {
+    expect(readStartPage('<main><form id="submitForm"></form></main>').page).toBe("submit_project");
   });
 
   it("throws when the backend does not answer 200", async () => {

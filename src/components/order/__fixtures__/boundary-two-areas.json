@@ -1,0 +1,67 @@
+{
+ "ok": true,
+ "polygons": 2,
+ "hectares": 1107.53,
+ "largest_used": false,
+ "zones": {
+  "boundary_model": "envelope_v1",
+  "view_box": "0 0 1000 1000",
+  "parts": [
+   {
+    "index": 0,
+    "hash": "ddb1f4fd157c6e12",
+    "number": 1,
+    "name": "Outline",
+    "polygons": 1,
+    "hectares": 1107.53,
+    "inside_of": null,
+    "suggested_role": "outline",
+    "unit_hectares": null,
+    "given_up": [],
+    "path": "M20.1 20 L979.9 20 L979.9 980 L20.1 980 L20.1 20 Z",
+    "label_x": 500.0,
+    "label_y": 500.0
+   },
+   {
+    "index": 1,
+    "hash": "ad5c5d4d9a62fc32",
+    "number": 2,
+    "name": "Planting",
+    "polygons": 1,
+    "hectares": 123.06,
+    "inside_of": 0,
+    "suggested_role": "intervention",
+    "unit_hectares": 123.06,
+    "given_up": [],
+    "path": "M340 340 L660 340 L660 660 L340 660 L340 340 Z",
+    "label_x": 500.0,
+    "label_y": 500.0
+   }
+  ],
+  "overlaps": [
+   {
+    "a": 0,
+    "b": 1,
+    "hectares": 123.06
+   }
+  ],
+  "roles": [
+   {
+    "value": "outline",
+    "label": "Outline only (no planting)"
+   },
+   {
+    "value": "intervention",
+    "label": "Intervention area"
+   },
+   {
+    "value": "no_planting",
+    "label": "No planting (preservation)"
+   },
+   {
+    "value": "reference",
+    "label": "Reference (not analysed)"
+   }
+  ]
+ }
+}

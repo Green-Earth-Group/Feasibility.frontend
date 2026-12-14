@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+
+
+
+
+<html lang="en">
+<head>
+
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#E04020" />
+  <title>Start your feasibility study · Feasibility.Earth</title>
+
+
+  <link rel="icon" href="http://localhost:8000/static/favicon-32.png?v=orange20261105" type="image/png" sizes="32x32" />
+  <link rel="icon" href="http://localhost:8000/static/favicon.svg?v=orange20261105" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="http://localhost:8000/static/apple-touch-icon.png?v=orange20261105" sizes="180x180" />
+
+  <link rel="preload" href="http://localhost:8000/static/fonts/raleway/raleway-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="http://localhost:8000/static/css/fonts.css?v=fonts4" />
+  <link rel="stylesheet" href="http://localhost:8000/static/css/brand.css?v=orange20261105" />
+
+  <link rel="stylesheet" href="http://localhost:8000/static/css/order.css?v=split3-orange20261105" />
+
+  
+</head>
+<body>
+<a class="fe-skip-link" href="#main">Skip to the form</a>
+
+
+<header class="fe-header">
+  <div class="fe-header-inner">
+    <a class="fe-logo" href="https://www.feasibility.earth">
+      
+<span class="fe-mark" aria-hidden="true">
+  <svg width="34" height="28" viewBox="0 0 32 26" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <polygon points="0,0 32,0 32,7 0,8" fill="#E04020"/>
+    <polygon points="0,9 32,8 32,15 0,16" fill="#E87020"/>
+    <polygon points="0,17 32,16 32,23 0,24" fill="#E8A020"/>
+  </svg>
+</span>
+      <span class="fe-wordmark">feasibility<span>.earth</span></span>
+      <span class="fe-visually-hidden">(Feasibility.Earth home)</span>
+    </a>
+    
+    <p class="fe-header-cta"><span class="fe-long">Already have an account?</span><a class="fe-btn-nav" href="/login">Sign in</a></p>
+    
+  </div>
+</header>
+
+<section class="fe-hero" aria-labelledby="pageTitle">
+  <div class="fe-hero-inner">
+    <p class="fe-eyebrow">Step 1 of 5</p>
+    <h1 id="pageTitle">Start your feasibility study.</h1>
+    <p class="fe-lede">Tell us about the project and upload its boundary. In the next step we tell you which method fits; then you add your organisation&#39;s details, choose an Eligibility Check or a Full Feasibility Study and pay securely through Stripe.</p>
+  </div>
+</section>
+
+<main id="main" class="fe-main">
+
+  <div class="order-column">
+    <ol class="order-steps is-five" aria-label="Order progress">
+  
+  <li class="order-step is-current" aria-current="step">
+    <span class="order-step-dot" aria-hidden="true">1</span>
+    <span class="order-step-label"><span class="fe-visually-hidden">Step 1: </span>Your project</span>
+  </li>
+  
+  <li class="order-step">
+    <span class="order-step-dot" aria-hidden="true">2</span>
+    <span class="order-step-label"><span class="fe-visually-hidden">Step 2: </span>Method</span>
+  </li>
+  
+  <li class="order-step">
+    <span class="order-step-dot" aria-hidden="true">3</span>
+    <span class="order-step-label"><span class="fe-visually-hidden">Step 3: </span>Your details</span>
+  </li>
+  
+  <li class="order-step">
+    <span class="order-step-dot" aria-hidden="true">4</span>
+    <span class="order-step-label"><span class="fe-visually-hidden">Step 4: </span>Study and payment</span>
+  </li>
+  
+  <li class="order-step">
+    <span class="order-step-dot" aria-hidden="true">5</span>
+    <span class="order-step-label"><span class="fe-visually-hidden">Step 5: </span>Confirm your email</span>
+  </li>
+  
+</ol>
+
+    <p class="order-strip" id="studyStrip">You choose your study after the method check: Eligibility Check $500 · Full Feasibility Study $7,500</p>
+
+    <form id="orderForm" class="fe-card order-form" action="/api/intake/submit" method="post" enctype="multipart/form-data" novalidate data-edit="" data-part="project">
+      <div class="fe-alert fe-alert-error" id="formAlert" role="alert" tabindex="-1" hidden></div>
+      <p class="order-note order-form-note">All questions are required unless marked optional.</p>
+      <fieldset class="order-section">
+        <legend><h2>Your project</h2></legend>
+        <div class="fe-field" data-field="project_title" data-msg="Enter the name of the project.">
+  <label for="project_title">Project name</label>
+  
+  <input class="fe-input" type="text" id="project_title" name="project_title" maxlength="200" required autocomplete="off" aria-describedby="project_title-error" />
+  <p class="fe-field-error" id="project_title-error" hidden></p>
+</div>
+        <div class="fe-field" data-field="type_of_project" data-msg="Choose the type of project.">
+  <label for="type_of_project">Project type</label>
+  
+  <select class="fe-input" id="type_of_project" name="type_of_project" required aria-describedby="type_of_project-error type_of_project-scope">
+    <option value="">Choose a project type</option>
+    <option value="I don&#39;t know">I don&#39;t know — I&#39;ll describe my project below and approve the suggested methodology</option>
+    <option value="Afforestation" data-land>Afforestation</option>
+    <option value="Reforestation" data-land>Reforestation</option>
+    <option value="Agriculture" data-land>Agriculture / agroforestry</option>
+    <option value="REDD+ (Reducing Emissions from Deforestation and Forest Degradation)" data-scope-hint data-land>REDD+</option>
+    <option value="Blue Carbon (Mangroves, Seagrass, Kelp etc)" data-scope-hint data-land>Blue carbon — mangroves, seagrass</option>
+    <option value="Other, please specify below." data-scope-hint>Other</option>
+    
+  </select>
+  <p class="fe-field-error" id="type_of_project-error" hidden></p>
+  <p class="order-hint order-type-scope" id="type_of_project-scope" aria-live="polite" data-text="Feasibility.Earth studies tree planting (ARR) on land without forest today. Continue and we will check your project."></p>
+</div>
+        
+        <div class="fe-field" data-field="project_type__other" data-msg="Describe your project in one or two sentences.">
+          <label for="project_type__other">Describe your project in one or two sentences</label>
+          <p class="order-hint" id="project_type__other-hint">What will happen on the land? We use this to check which method fits.</p>
+          <input class="fe-input" type="text" id="project_type__other" name="project_type__other" maxlength="200" required autocomplete="off" aria-describedby="project_type__other-hint project_type__other-error" />
+          <p class="fe-field-error" id="project_type__other-error" hidden></p>
+        </div>
+        
+        <div class="fe-field" data-field="country_detail_for_carbon_credit" data-msg="Choose the country the project is in.">
+  <label for="country_detail_for_carbon_credit">Country of the project</label>
+  
+  <select class="fe-input" id="country_detail_for_carbon_credit" name="country_detail_for_carbon_credit" required aria-describedby="country_detail_for_carbon_credit-error">
+    <option value="">Choose a country</option>
+    <option value="Afghanistan">Afghanistan</option>
+    <option value="Åland Islands">Åland Islands</option>
+    <option value="Albania">Albania</option>
+    <option value="Algeria">Algeria</option>
+    <option value="American Samoa">American Samoa</option>
+    <option value="Andorra">Andorra</option>
+    <option value="Angola">Angola</option>
+    <option value="Anguilla">Anguilla</option>
+    <option value="Antarctica">Antarctica</option>
+    <option value="Antigua and Barbuda">Antigua and Barbuda</option>
+    <option value="Argentina">Argentina</option>
+    <option value="Armenia">Armenia</option>
+    <option value="Aruba">Aruba</option>
+    <option value="Australia">Australia</option>
+    <option value="Austria">Austria</option>
+    <option value="Azerbaijan">Azerbaijan</option>
+    <option value="Bahamas">Bahamas</option>
+    <option value="Bahrain">Bahrain</option>
+    <option value="Bangladesh">Bangladesh</option>
+    <option value="Barbados">Barbados</option>
+    <option value="Belarus">Belarus</option>
+    <option value="Belgium">Belgium</option>
+    <option value="Belize">Belize</option>
+    <option value="Benin">Benin</option>
+    <option value="Bermuda">Bermuda</option>
+    <option value="Bhutan">Bhutan</option>
+    <option value="Bolivia">Bolivia</option>
+    <option value="Bosnia and Herzegovina">Bosnia and Herzegovina</option>
+    <option value="Botswana">Botswana</option>
+    <option value="Bouvet Island">Bouvet Island</option>
+    <option value="Brazil">Brazil</option>
+    <option value="British Indian Ocean Territory">British Indian Ocean Territory</option>
+    <option value="British Virgin Islands">British Virgin Islands</option>
+    <option value="Brunei">Brunei</option>
+    <option value="Bulgaria">Bulgaria</option>
+    <option value="Burkina Faso">Burkina Faso</option>
+    <option value="Burundi">Burundi</option>
+    <option value="Cambodia">Cambodia</option>
+    <option value="Cameroon">Cameroon</option>
+    <option value="Canada">Canada</option>
+    <option value="Canary Islands">Canary Islands</option>
+    <option value="Cape Verde">Cape Verde</option>
+    <option value="Caribbean Netherlands">Caribbean Netherlands</option>
+    <option value="Cayman Islands">Cayman Islands</option>
+    <option value="Central African Republic">Central African Republic</option>
+    <option value="Chad">Chad</option>
+    <option value="Chile">Chile</option>
+    <option value="China">China</option>
+    <option value="Christmas Island">Christmas Island</option>
+    <option value="Cocos (Keeling) Islands">Cocos (Keeling) Islands</option>
+    <option value="Colombia">Colombia</option>
+    <option value="Comoros">Comoros</option>
+    <option value="Congo">Congo</option>
+    <option value="Cook Islands">Cook Islands</option>
+    <option value="Costa Rica">Costa Rica</option>
+    <option value="Cote d&#39;Ivoire">Cote d&#39;Ivoire</option>
+    <option value="Croatia">Croatia</option>
+    <option value="Cuba">Cuba</option>
+    <option value="Curaçao">Curaçao</option>
+    <option value="Cyprus">Cyprus</option>
+    <option value="Czech Republic">Czech Republic</option>
+    <option value="Democratic Republic of the Congo">Democratic Republic of the Congo</option>
+    <option value="Denmark">Denmark</option>
+    <option value="Djibouti">Djibouti</option>
+    <option value="Dominica">Dominica</option>
+    <option value="Dominican Republic">Dominican Republic</option>
+    <option value="East Timor">East Timor</option>
+    <option value="Ecuador">Ecuador</option>
+    <option value="Egypt">Egypt</option>
+    <option value="El Salvador">El Salvador</option>
+    <option value="Equatorial Guinea">Equatorial Guinea</option>
+    <option value="Eritrea">Eritrea</option>
+    <option value="Estonia">Estonia</option>
+    <option value="Ethiopia">Ethiopia</option>
+    <option value="Falkland Islands">Falkland Islands</option>
+    <option value="Faroe Islands">Faroe Islands</option>
+    <option value="Fiji">Fiji</option>
+    <option value="Finland">Finland</option>
+    <option value="France">France</option>
+    <option value="French Guiana">French Guiana</option>
+    <option value="French Polynesia">French Polynesia</option>
+    <option value="French Southern and Antarctic Lands">French Southern and Antarctic Lands</option>
+    <option value="Gabon">Gabon</option>
+    <option value="Gambia">Gambia</option>
+    <option value="Georgia">Georgia</option>
+    <option value="Germany">Germany</option>
+    <option value="Ghana">Ghana</option>
+    <option value="Gibraltar">Gibraltar</option>
+    <option value="Greece">Greece</option>
+    <option value="Greenland">Greenland</option>
+    <option value="Grenada">Grenada</option>
+    <option value="Guadeloupe">Guadeloupe</option>
+    <option value="Guam">Guam</option>
+    <option value="Guatemala">Guatemala</option>
+    <option value="Guernsey">Guernsey</option>
+    <option value="Guinea">Guinea</option>
+    <option value="Guinea-Bissau">Guinea-Bissau</option>
+    <option value="Guyana">Guyana</option>
+    <option value="Haiti">Haiti</option>
+    <option value="Heard Island and McDonald Islands">Heard Island and McDonald Islands</option>
+    <option value="Honduras">Honduras</option>
+    <option value="Hong Kong">Hong Kong</option>
+    <option value="Hungary">Hungary</option>
+    <option value="Iceland">Iceland</option>
+    <option value="India">India</option>
+    <option value="Indonesia">Indonesia</option>
+    <option value="Iran">Iran</option>
+    <option value="Iraq">Iraq</option>
+    <option value="Ireland">Ireland</option>
+    <option value="Isle of Man">Isle of Man</option>
+    <option value="Israel">Israel</option>
+    <option value="Italy">Italy</option>
+    <option value="Jamaica">Jamaica</option>
+    <option value="Japan">Japan</option>
+    <option value="Jersey">Jersey</option>
+    <option value="Jordan">Jordan</option>
+    <option value="Kazakhstan">Kazakhstan</option>
+    <option value="Kenya">Kenya</option>
+    <option value="Kiribati">Kiribati</option>
+    <option value="Kosovo">Kosovo</option>
+    <option value="Kuwait">Kuwait</option>
+    <option value="Kyrgyzstan">Kyrgyzstan</option>
+    <option value="Laos">Laos</option>
+    <option value="Latvia">Latvia</option>
+    <option value="Lebanon">Lebanon</option>
+    <option value="Lesotho">Lesotho</option>
+    <option value="Liberia">Liberia</option>
+    <option value="Libya">Libya</option>
+    <option value="Liechtenstein">Liechtenstein</option>
+    <option value="Lithuania">Lithuania</option>
+    <option value="Luxembourg">Luxembourg</option>
+    <option value="Macau">Macau</option>
+    <option value="Madagascar">Madagascar</option>
+    <option value="Malawi">Malawi</option>
+    <option value="Malaysia">Malaysia</option>
+    <option value="Maldives">Maldives</option>
+    <option value="Mali">Mali</option>
+    <option value="Malta">Malta</option>
+    <option value="Marshall Islands">Marshall Islands</option>
+    <option value="Martinique">Martinique</option>
+    <option value="Mauritania">Mauritania</option>
+    <option value="Mauritius">Mauritius</option>
+    <option value="Mayotte">Mayotte</option>
+    <option value="Mexico">Mexico</option>
+    <option value="Micronesia">Micronesia</option>
+    <option value="Moldova">Moldova</option>
+    <option value="Monaco">Monaco</option>
+    <option value="Mongolia">Mongolia</option>
+    <option value="Montenegro">Montenegro</option>
+    <option value="Montserrat">Montserrat</option>
+    <option value="Morocco">Morocco</option>
+    <option value="Mozambique">Mozambique</option>
+    <option value="Myanmar (Burma)">Myanmar (Burma)</option>
+    <option value="Namibia">Namibia</option>
+    <option value="Nauru">Nauru</option>
+    <option value="Nepal">Nepal</option>
+    <option value="Netherlands">Netherlands</option>
+    <option value="Netherlands Antilles">Netherlands Antilles</option>
+    <option value="New Caledonia">New Caledonia</option>
+    <option value="New Zealand">New Zealand</option>
+    <option value="Nicaragua">Nicaragua</option>
+    <option value="Niger">Niger</option>
+    <option value="Nigeria">Nigeria</option>
+    <option value="Niue">Niue</option>
+    <option value="Norfolk Island">Norfolk Island</option>
+    <option value="North Korea">North Korea</option>
+    <option value="North Macedonia">North Macedonia</option>
+    <option value="Northern Mariana Islands">Northern Mariana Islands</option>
+    <option value="Norway">Norway</option>
+    <option value="Oman">Oman</option>
+    <option value="Pakistan">Pakistan</option>
+    <option value="Palau">Palau</option>
+    <option value="Palestine">Palestine</option>
+    <option value="Panama">Panama</option>
+    <option value="Papua New Guinea">Papua New Guinea</option>
+    <option value="Paraguay">Paraguay</option>
+    <option value="Peru">Peru</option>
+    <option value="Philippines">Philippines</option>
+    <option value="Pitcairn Islands">Pitcairn Islands</option>
+    <option value="Poland">Poland</option>
+    <option value="Portugal">Portugal</option>
+    <option value="Puerto Rico">Puerto Rico</option>
+    <option value="Qatar">Qatar</option>
+    <option value="Réunion">Réunion</option>
+    <option value="Romania">Romania</option>
+    <option value="Russia">Russia</option>
+    <option value="Rwanda">Rwanda</option>
+    <option value="Saint Barthélemy">Saint Barthélemy</option>
+    <option value="Saint Helena">Saint Helena</option>
+    <option value="Saint Kitts and Nevis">Saint Kitts and Nevis</option>
+    <option value="Saint Lucia">Saint Lucia</option>
+    <option value="Saint Martin">Saint Martin</option>
+    <option value="Saint Pierre and Miquelon">Saint Pierre and Miquelon</option>
+    <option value="Saint Vincent and the Grenadines">Saint Vincent and the Grenadines</option>
+    <option value="Samoa">Samoa</option>
+    <option value="San Marino">San Marino</option>
+    <option value="Sao Tome and Principe">Sao Tome and Principe</option>
+    <option value="Saudi Arabia">Saudi Arabia</option>
+    <option value="Senegal">Senegal</option>
+    <option value="Serbia">Serbia</option>
+    <option value="Seychelles">Seychelles</option>
+    <option value="Sierra Leone">Sierra Leone</option>
+    <option value="Singapore">Singapore</option>
+    <option value="Sint Maarten">Sint Maarten</option>
+    <option value="Slovakia">Slovakia</option>
+    <option value="Slovenia">Slovenia</option>
+    <option value="Solomon Islands">Solomon Islands</option>
+    <option value="Somalia">Somalia</option>
+    <option value="South Africa">South Africa</option>
+    <option value="South Georgia and the South Sandwich Islands">South Georgia and the South Sandwich Islands</option>
+    <option value="South Korea">South Korea</option>
+    <option value="South Sudan">South Sudan</option>
+    <option value="Spain">Spain</option>
+    <option value="Sri Lanka">Sri Lanka</option>
+    <option value="Sudan">Sudan</option>
+    <option value="Suriname">Suriname</option>
+    <option value="Svalbard and Jan Mayen">Svalbard and Jan Mayen</option>
+    <option value="Swaziland">Swaziland</option>
+    <option value="Sweden">Sweden</option>
+    <option value="Switzerland">Switzerland</option>
+    <option value="Syria">Syria</option>
+    <option value="Taiwan">Taiwan</option>
+    <option value="Tajikistan">Tajikistan</option>
+    <option value="Tanzania">Tanzania</option>
+    <option value="Thailand">Thailand</option>
+    <option value="Togo">Togo</option>
+    <option value="Tokelau">Tokelau</option>
+    <option value="Tonga">Tonga</option>
+    <option value="Trinidad and Tobago">Trinidad and Tobago</option>
+    <option value="Tunisia">Tunisia</option>
+    <option value="Türkiye">Türkiye</option>
+    <option value="Turkmenistan">Turkmenistan</option>
+    <option value="Turks and Caicos Islands">Turks and Caicos Islands</option>
+    <option value="Tuvalu">Tuvalu</option>
+    <option value="U.S. Virgin Islands">U.S. Virgin Islands</option>
+    <option value="Uganda">Uganda</option>
+    <option value="Ukraine">Ukraine</option>
+    <option value="United Arab Emirates">United Arab Emirates</option>
+    <option value="United Kingdom">United Kingdom</option>
+    <option value="United States">United States</option>
+    <option value="United States Minor Outlying Islands">United States Minor Outlying Islands</option>
+    <option value="Uruguay">Uruguay</option>
+    <option value="Uzbekistan">Uzbekistan</option>
+    <option value="Vanuatu">Vanuatu</option>
+    <option value="Vatican City">Vatican City</option>
+    <option value="Venezuela">Venezuela</option>
+    <option value="Vietnam">Vietnam</option>
+    <option value="Wallis and Futuna">Wallis and Futuna</option>
+    <option value="Western Sahara">Western Sahara</option>
+    <option value="Yemen">Yemen</option>
+    <option value="Zambia">Zambia</option>
+    <option value="Zimbabwe">Zimbabwe</option>
+    
+  </select>
+  <p class="fe-field-error" id="country_detail_for_carbon_credit-error" hidden></p>
+</div>
+
+        <div class="fe-field" data-field="kml_file" data-msg="Upload the project boundary as a .kml or .kmz file." data-msg-extension="Only .kml and .kmz files are accepted." data-msg-size="The file is larger than 5 MB. Export the boundary as KMZ, which is compressed, or simplify it." data-server-decides>
+          <label for="kml_file">Project boundary (KML or KMZ)</label>
+          <p class="order-hint" id="kml_file-hint">One polygon around the project, or an outline with the areas inside it (planting, agroforestry, preservation …). Export it from Google Earth, QGIS or ArcGIS. A .kml or .kmz file of up to 5 MB. Not a project on a piece of land? Continue without a file.</p>
+          <div class="order-drop" id="kmlDrop">
+            <input type="file" id="kml_file" name="kml_file" class="fe-visually-hidden" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" required tabindex="-1" data-max-bytes="5000000" aria-describedby="kml_file-hint kmlStatus kmlCheck kml_file-error" />
+            <svg class="order-drop-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" aria-hidden="true" focusable="false"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="order-drop-text">Drag the file here, or</p>
+            <button type="button" class="fe-btn fe-btn-outline" id="kmlChoose" aria-describedby="kml_file-hint kmlStatus kmlCheck kml_file-error">Choose file</button>
+            <p class="order-file" id="kmlStatus"></p>
+            <p class="order-check" id="kmlCheck" aria-live="polite"></p>
+          </div>
+          <p class="fe-field-error" id="kml_file-error" hidden></p>
+        </div>
+
+        <div class="fe-field order-zones" data-field="zones" id="zonesBox" data-options="{&#34;roles&#34;:[{&#34;value&#34;:&#34;outline&#34;,&#34;label&#34;:&#34;Outline only (no planting)&#34;,&#34;hint&#34;:&#34;The site&#39;s outline: described with the site, no carbon of its own.&#34;},{&#34;value&#34;:&#34;intervention&#34;,&#34;label&#34;:&#34;Intervention area&#34;,&#34;hint&#34;:&#34;Land you will plant, regenerate or restore: give its treatment.&#34;},{&#34;value&#34;:&#34;no_planting&#34;,&#34;label&#34;:&#34;No planting (preservation)&#34;,&#34;hint&#34;:&#34;Land that stays as it is: no carbon is projected for it.&#34;},{&#34;value&#34;:&#34;reference&#34;,&#34;label&#34;:&#34;Reference (not analysed)&#34;,&#34;hint&#34;:&#34;A shape for reference or context only: it is not analysed.&#34;}],&#34;treatments&#34;:[{&#34;value&#34;:&#34;restoration&#34;,&#34;label&#34;:&#34;Restoration planting or seeding&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[],&#34;system_required&#34;:false,&#34;default_system&#34;:null},{&#34;value&#34;:&#34;anr&#34;,&#34;label&#34;:&#34;Assisted natural regeneration&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[],&#34;system_required&#34;:false,&#34;default_system&#34;:null},{&#34;value&#34;:&#34;agroforestry&#34;,&#34;label&#34;:&#34;Agroforestry on cropland&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[&#34;parkland&#34;,&#34;silvoarable&#34;,&#34;alley_cropping&#34;,&#34;multistrata&#34;,&#34;shaded_perennial&#34;,&#34;fallow&#34;,&#34;hedgerow&#34;],&#34;system_required&#34;:true,&#34;default_system&#34;:null},{&#34;value&#34;:&#34;silvopasture&#34;,&#34;label&#34;:&#34;Trees on pasture (silvopasture)&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[&#34;silvopasture&#34;],&#34;system_required&#34;:false,&#34;default_system&#34;:&#34;silvopasture&#34;},{&#34;value&#34;:&#34;scattered&#34;,&#34;label&#34;:&#34;Scattered or boundary trees&#34;,&#34;hint&#34;:&#34;Scattered, village or boundary planting&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[&#34;parkland&#34;,&#34;silvoarable&#34;,&#34;alley_cropping&#34;,&#34;multistrata&#34;,&#34;shaded_perennial&#34;,&#34;fallow&#34;,&#34;hedgerow&#34;,&#34;silvopasture&#34;],&#34;system_required&#34;:false,&#34;default_system&#34;:&#34;parkland&#34;},{&#34;value&#34;:&#34;woodlot&#34;,&#34;label&#34;:&#34;Woodlot or plantation&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[],&#34;system_required&#34;:false,&#34;default_system&#34;:null},{&#34;value&#34;:&#34;pasture_no_trees&#34;,&#34;label&#34;:&#34;Pasture, no tree planting&#34;,&#34;hint&#34;:&#34;Pasture or grassland restoration without tree planting&#34;,&#34;trees&#34;:false,&#34;systems&#34;:[],&#34;system_required&#34;:false,&#34;default_system&#34;:null},{&#34;value&#34;:&#34;unknown&#34;,&#34;label&#34;:&#34;I don&#39;t know&#34;,&#34;hint&#34;:&#34;&#34;,&#34;trees&#34;:true,&#34;systems&#34;:[],&#34;system_required&#34;:false,&#34;default_system&#34;:null}],&#34;systems&#34;:{&#34;parkland&#34;:&#34;Parkland (scattered trees)&#34;,&#34;silvoarable&#34;:&#34;Silvoarable (trees in crops)&#34;,&#34;alley_cropping&#34;:&#34;Alley cropping (shrub rows)&#34;,&#34;multistrata&#34;:&#34;Multistrata (home gardens)&#34;,&#34;shaded_perennial&#34;:&#34;Shaded cacao or coffee&#34;,&#34;fallow&#34;:&#34;Improved fallow&#34;,&#34;hedgerow&#34;:&#34;Hedgerow or live fence (km)&#34;,&#34;silvopasture&#34;:&#34;Silvopasture (grazed land)&#34;},&#34;system_hints&#34;:{&#34;parkland&#34;:&#34;Parkland (crops or grazing under scattered mature trees)&#34;,&#34;silvoarable&#34;:&#34;Silvoarable (tree rows with an annual crop)&#34;,&#34;alley_cropping&#34;:&#34;Alley cropping (pruned shrub rows in crop fields)&#34;,&#34;multistrata&#34;:&#34;Multistrata (home gardens, agroforests)&#34;,&#34;shaded_perennial&#34;:&#34;Shaded perennial crop (cacao or coffee under shade trees)&#34;,&#34;hedgerow&#34;:&#34;Hedgerow, shelterbelt or live fence (length in km)&#34;,&#34;silvopasture&#34;:&#34;Silvopasture (trees on grazed grassland)&#34;},&#34;planting_methods&#34;:[{&#34;value&#34;:&#34;direct_planting&#34;,&#34;label&#34;:&#34;Direct planting&#34;},{&#34;value&#34;:&#34;seeding&#34;,&#34;label&#34;:&#34;Seeding&#34;},{&#34;value&#34;:&#34;anr&#34;,&#34;label&#34;:&#34;Assisted natural regeneration&#34;}],&#34;land_uses&#34;:[{&#34;value&#34;:&#34;continuous_cropping&#34;,&#34;label&#34;:&#34;Continuous cropping&#34;},{&#34;value&#34;:&#34;fallow&#34;,&#34;label&#34;:&#34;Fallow&#34;},{&#34;value&#34;:&#34;grazing&#34;,&#34;label&#34;:&#34;Grazing&#34;},{&#34;value&#34;:&#34;shrub_savanna&#34;,&#34;label&#34;:&#34;Shrub or savanna&#34;},{&#34;value&#34;:&#34;degraded_forest&#34;,&#34;label&#34;:&#34;Degraded forest&#34;},{&#34;value&#34;:&#34;settlement&#34;,&#34;label&#34;:&#34;Settlement&#34;},{&#34;value&#34;:&#34;other&#34;,&#34;label&#34;:&#34;Other&#34;}],&#34;standards&#34;:[{&#34;value&#34;:&#34;vcs&#34;,&#34;label&#34;:&#34;VCS (Verra)&#34;},{&#34;value&#34;:&#34;gold_standard&#34;,&#34;label&#34;:&#34;Gold Standard&#34;},{&#34;value&#34;:&#34;plan_vivo&#34;,&#34;label&#34;:&#34;Plan Vivo&#34;},{&#34;value&#34;:&#34;other&#34;,&#34;label&#34;:&#34;Other&#34;},{&#34;value&#34;:&#34;not_decided&#34;,&#34;label&#34;:&#34;Not decided yet&#34;}],&#34;yes_no&#34;:[{&#34;value&#34;:&#34;yes&#34;,&#34;label&#34;:&#34;Yes&#34;},{&#34;value&#34;:&#34;no&#34;,&#34;label&#34;:&#34;No&#34;}],&#34;max_rows&#34;:5,&#34;field&#34;:&#34;zones_json&#34;,&#34;messages&#34;:{&#34;summary&#34;:&#34;Some areas of your file need an answer. They are marked in the list of areas.&#34;,&#34;role&#34;:&#34;Choose what this area is.&#34;,&#34;treatment&#34;:&#34;Choose a treatment, or “I don&#39;t know”.&#34;,&#34;system&#34;:&#34;Choose the agroforestry system.&#34;,&#34;trees&#34;:&#34;Enter the trees per hectare, or tick “I don&#39;t know”.&#34;,&#34;trees_invalid&#34;:&#34;Enter a whole number of trees per hectare, from 1 to 100,000.&#34;,&#34;area&#34;:&#34;Enter the hectares of this treatment as a number above 0, or leave it blank for the whole area.&#34;,&#34;area_several&#34;:&#34;Enter the hectares of each treatment when an area has more than one.&#34;,&#34;km&#34;:&#34;Enter the hedgerow&#39;s length in km.&#34;,&#34;year&#34;:&#34;Enter a year between 1950 and 2100.&#34;,&#34;share&#34;:&#34;Enter a share from 0 to 100%.&#34;,&#34;envelope&#34;:&#34;At least one area must be part of the project, not only reference or context shapes.&#34;,&#34;nothing_left&#34;:&#34;Nothing of this area is left to plant: area {other} covers it and keeps the overlap (an area without planting, or the smaller area, keeps it). Change the role of this area or of area {other}.&#34;,&#34;merged&#34;:&#34;Your file has more than 200 polygons, so the separate ones are answered together as one area: give the hectares of each treatment in it. Every polygon is analysed.&#34;,&#34;no_list&#34;:&#34;We could not list the areas of this file. Choose the file again so we can check it.&#34;}}" hidden>
+          <h3 class="order-zones-title" id="zonesTitle" tabindex="-1">The areas in your file</h3>
+          <p class="order-hint" id="zones-hint">Tell us what each area of your file is and, for each intervention area, its treatment and how many trees per hectare you plan. “I don&#39;t know” is fine: that area&#39;s carbon figure is then shown as an upper bound. The numbers on the outline match the list.</p>
+          <p class="order-hint order-zones-private">The names of your areas are shown here, to you only. We keep each area&#39;s number and outline, never its name.</p>
+          <p class="fe-field-error" id="zones-error" hidden></p>
+          <div class="order-zones-layout">
+            <figure class="order-zones-map">
+              <svg id="zonesMap" viewBox="0 0 1000 1000" role="img" aria-labelledby="zonesMapCaption" focusable="false"></svg>
+              <figcaption id="zonesMapCaption">Outline of your file (not a map): numbered as in the list.</figcaption>
+            </figure>
+            <ol class="order-zones-list" id="zonesList" aria-labelledby="zonesTitle"></ol>
+          </div>
+          <div class="order-zones-standard">
+            <label for="zonesStandard">Standard you intend to use <span class="order-optional">(optional)</span></label>
+            <select class="fe-input" id="zonesStandard" data-zone-standard>
+              <option value="vcs">VCS (Verra)</option>
+              <option value="gold_standard">Gold Standard</option>
+              <option value="plan_vivo">Plan Vivo</option>
+              <option value="other">Other</option>
+              <option value="not_decided" selected>Not decided yet</option>
+              
+            </select>
+          </div>
+          <input type="hidden" name="zones_json" id="zones_json" value="" />
+        </div>
+      </fieldset>
+
+      <fieldset class="order-section order-about">
+        <legend><h2>About you</h2></legend>
+        <div class="order-row">
+          <div class="fe-field" data-field="firstname" data-msg="Enter your first name.">
+  <label for="firstname">First name</label>
+  
+  <input class="fe-input" type="text" id="firstname" name="firstname" maxlength="100" required autocomplete="given-name" aria-describedby="firstname-error" />
+  <p class="fe-field-error" id="firstname-error" hidden></p>
+</div>
+          <div class="fe-field" data-field="lastname" data-msg="Enter your last name.">
+  <label for="lastname">Last name</label>
+  
+  <input class="fe-input" type="text" id="lastname" name="lastname" maxlength="100" required autocomplete="family-name" aria-describedby="lastname-error" />
+  <p class="fe-field-error" id="lastname-error" hidden></p>
+</div>
+        </div>
+        <div class="fe-field" data-field="organisation_name" data-msg="Enter the name of your organisation.">
+  <label for="organisation_name">Company or organisation name</label>
+  
+  <input class="fe-input" type="text" id="organisation_name" name="organisation_name" maxlength="200" required autocomplete="organization" aria-describedby="organisation_name-error" />
+  <p class="fe-field-error" id="organisation_name-error" hidden></p>
+</div>
+        
+        <div class="fe-field" data-field="email" data-msg="Enter a valid email address, like name@example.org.">
+  <label for="email">Email</label>
+  <p class="order-hint" id="email-hint">We send your confirmation and your report to this address.</p>
+  <input class="fe-input" type="email" id="email" name="email" maxlength="254" required autocomplete="email" inputmode="email" spellcheck="false" aria-describedby="email-hint email-error" />
+  <p class="fe-field-error" id="email-error" hidden></p>
+</div>
+        
+      </fieldset>
+
+      <fieldset class="order-section">
+        <legend><h2>Your privacy</h2></legend>
+        <p class="order-legal">We keep your name, company, email and, once you give it, your phone number with your project as soon as you continue, also if you do not finish, so that we can contact you about it and recognise your later submissions. Ask us to delete them at any time. We also use your details to create your Feasibility.Earth account, email you a confirmation link, take payment through Stripe, analyse your project boundary, keep your organisation&#39;s details for invoicing and, once you confirm your email, record your enquiry in our customer system. To suggest which study method fits, an AI model from Anthropic may read your project title, your project description, your other answers about the project and figures from its boundary. It is not sent the answers that hold your name, contact or business details, and we remove email addresses, phone numbers and links from your texts first; please leave names of people out of your project texts. Spam protection on this page is provided by Cloudflare. Green Earth Group NV is the controller. See our <a href="https://www.feasibility.earth/privacy" target="_blank" rel="noopener">Privacy Policy<span class="fe-visually-hidden"> (opens in a new tab)</span></a>.</p>
+        
+      </fieldset>
+
+      <div class="order-hp" aria-hidden="true">
+        <label for="website_url">Leave this field empty</label>
+        <input type="text" id="website_url" name="website_url" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      </div>
+      <input type="hidden" name="study" id="study" value="" />
+      <input type="hidden" name="code" id="code" value="" />
+      <input type="hidden" name="utm_source" value="" data-attribution />
+      <input type="hidden" name="utm_medium" value="" data-attribution />
+      <input type="hidden" name="utm_campaign" value="" data-attribution />
+      <input type="hidden" name="utm_term" value="" data-attribution />
+      <input type="hidden" name="utm_content" value="" data-attribution />
+      <input type="hidden" name="gclid" value="" data-attribution />
+      <input type="hidden" name="cta" value="" data-attribution />
+      
+      <input type="hidden" name="order" id="editOrder" value="" />
+      <input type="hidden" name="form_part" value="project" />
+
+      <div class="order-submit">
+        <button type="submit" class="fe-btn fe-btn-amber order-cta" id="submitBtn">
+          <span class="order-spinner" id="submitSpinner" aria-hidden="true" hidden></span>
+          <span id="submitLabel">Continue: check my project</span>
+          <svg class="fe-btn-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="order-note" id="submitNote" aria-live="polite"></p>
+      </div>
+    </form>
+    <p class="order-note order-help">Questions? Write to <a href="mailto:info@feasibility.earth">info@feasibility.earth</a>.</p>
+  </div>
+
+</main>
+
+
+
+<footer class="fe-footer">
+  <div class="fe-footer-inner">
+    <div class="fe-footer-top">
+      <a class="fe-logo" href="https://www.feasibility.earth">
+        
+<span class="fe-mark" aria-hidden="true">
+  <svg width="34" height="28" viewBox="0 0 32 26" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <polygon points="0,0 32,0 32,7 0,8" fill="#E04020"/>
+    <polygon points="0,9 32,8 32,15 0,16" fill="#E87020"/>
+    <polygon points="0,17 32,16 32,23 0,24" fill="#E8A020"/>
+  </svg>
+</span>
+        <span class="fe-wordmark">feasibility<span>.earth</span></span>
+        <span class="fe-visually-hidden">(Feasibility.Earth home)</span>
+      </a>
+      <nav aria-label="Legal and contact">
+        <ul class="fe-footer-links">
+          <li><a href="https://www.feasibility.earth/privacy">Privacy</a></li>
+          <li><a href="https://www.feasibility.earth/terms">Terms</a></li>
+          <li><a href="mailto:info@feasibility.earth">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+    <p class="fe-footer-legal"><span>© 2026 Feasibility.Earth</span><span>A Green Earth Group NV platform</span></p>
+  </div>
+</footer>
+
+<script src="http://localhost:8000/static/js/order_intake.js?v=split2"></script>
+
+</body>
+</html>
