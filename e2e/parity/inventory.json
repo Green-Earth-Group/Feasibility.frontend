@@ -1,30 +1,157 @@
 {
   "about": "Every page the FastAPI app (feasibility-earth-app) renders from templates/, and where it stands in this app. 'next' is the Next.js route that replaces it; null while the backend still serves it through the fallback rewrite.",
   "pages": [
-    { "template": "login.html", "url": "/login", "audience": "public", "next": "/login", "component": "src/components/pages/LoginPage.tsx" },
-    { "template": "forgot_password.html", "url": "/forgot-password", "audience": "public", "next": null },
-    { "template": "reset_password.html", "url": "/reset-password", "audience": "public", "next": null },
-    { "template": "link.html", "url": "/link", "audience": "public", "next": null },
-    { "template": "submit_project.html", "url": "/", "audience": "public", "next": null },
-    { "template": "order_intake.html", "url": "/ (order intake)", "audience": "public", "next": null },
-    { "template": "order_notice.html", "url": "(order notices)", "audience": "public", "next": null },
-    { "template": "order_choose.html", "url": "/order/{public_id}", "audience": "public", "next": null },
-    { "template": "order_complete.html", "url": "/order/{public_id}/complete", "audience": "public", "next": null },
-    { "template": "account.html", "url": "/account", "audience": "customer", "next": null },
-    { "template": "customer_order.html", "url": "/account/orders/{public_id}", "audience": "customer", "next": null },
-    { "template": "dashboard.html", "url": "/dashboard", "audience": "workspace", "next": null },
-    { "template": "projects.html", "url": "/projects", "audience": "workspace", "next": null },
-    { "template": "project_list.html", "url": "/projects-list", "audience": "workspace", "next": null },
-    { "template": "project.html", "url": "/project/{project_id}", "audience": "workspace", "next": null },
-    { "template": "report_print.html", "url": "/project/{project_id}/print", "audience": "workspace", "next": null },
-    { "template": "reports.html", "url": "/reports", "audience": "workspace", "next": null },
-    { "template": "methodology.html", "url": "/methodology", "audience": "workspace", "next": null },
-    { "template": "admin_orders.html", "url": "/admin/orders", "audience": "admin", "next": null },
-    { "template": "admin_order.html", "url": "/admin/orders/{order_id}", "audience": "admin", "next": null },
-    { "template": "admin_lead.html", "url": "/admin/leads/{lead_id}", "audience": "admin", "next": null },
-    { "template": "admin_reviews.html", "url": "/admin/reviews", "audience": "admin", "next": null },
-    { "template": "admin_review.html", "url": "/admin/projects/{project_id}/review", "audience": "admin", "next": null },
-    { "template": "admin_species_catalog.html", "url": "/species-catalog", "audience": "admin", "next": null },
-    { "template": "stripe_stub.html", "url": "/_stub/{session_id}", "audience": "staging only", "next": null }
+    {
+      "template": "login.html",
+      "url": "/login",
+      "audience": "public",
+      "next": "/login",
+      "component": "src/components/pages/LoginPage.tsx"
+    },
+    {
+      "template": "forgot_password.html",
+      "url": "/forgot-password",
+      "audience": "public",
+      "next": "/forgot-password",
+      "component": "src/components/pages/ForgotPasswordPage.tsx"
+    },
+    {
+      "template": "reset_password.html",
+      "url": "/reset-password",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "link.html",
+      "url": "/link",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "submit_project.html",
+      "url": "/",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "order_intake.html",
+      "url": "/ (order intake)",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "order_notice.html",
+      "url": "(order notices)",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "order_choose.html",
+      "url": "/order/{public_id}",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "order_complete.html",
+      "url": "/order/{public_id}/complete",
+      "audience": "public",
+      "next": null
+    },
+    {
+      "template": "account.html",
+      "url": "/account",
+      "audience": "customer",
+      "next": null
+    },
+    {
+      "template": "customer_order.html",
+      "url": "/account/orders/{public_id}",
+      "audience": "customer",
+      "next": null
+    },
+    {
+      "template": "dashboard.html",
+      "url": "/dashboard",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "projects.html",
+      "url": "/projects",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "project_list.html",
+      "url": "/projects-list",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "project.html",
+      "url": "/project/{project_id}",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "report_print.html",
+      "url": "/project/{project_id}/print",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "reports.html",
+      "url": "/reports",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "methodology.html",
+      "url": "/methodology",
+      "audience": "workspace",
+      "next": null
+    },
+    {
+      "template": "admin_orders.html",
+      "url": "/admin/orders",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "admin_order.html",
+      "url": "/admin/orders/{order_id}",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "admin_lead.html",
+      "url": "/admin/leads/{lead_id}",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "admin_reviews.html",
+      "url": "/admin/reviews",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "admin_review.html",
+      "url": "/admin/projects/{project_id}/review",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "admin_species_catalog.html",
+      "url": "/species-catalog",
+      "audience": "admin",
+      "next": null
+    },
+    {
+      "template": "stripe_stub.html",
+      "url": "/_stub/{session_id}",
+      "audience": "staging only",
+      "next": null
+    }
   ]
 }

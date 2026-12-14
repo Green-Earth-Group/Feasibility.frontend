@@ -17,6 +17,7 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "login", path: "/login", template: "templates/login.html" },
   { name: "login-staff-notice", path: "/login?notice=staff", template: "templates/login.html (notice=staff)" },
   { name: "login-signed-out", path: "/login?notice=signed_out", template: "templates/login.html (notice=signed_out)" },
+  { name: "forgot-password", path: "/forgot-password", template: "templates/forgot_password.html" },
 ];
 
 export const VIEWPORTS = [
