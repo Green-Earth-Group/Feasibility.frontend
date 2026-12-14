@@ -11,23 +11,23 @@ import { NO_STORE_PATHS, PAGE_HEADERS, STATIC_HEADERS, contentSecurityPolicy, ma
  * GET /: this app renders only the start page states it has ported (src/lib/api/startContext.ts servedHere). Every
  * other state, and any failure to ask, is the backend's own page, served on this origin as before.
  */
-async function startPageElsewhere(request: NextRequest): Promise<NextResponse | null> {
-  if (request.nextUrl.pathname !== "/") return null;
+async function startPage(request: NextRequest): Promise<{ elsewhere: NextResponse | null; turnstile: boolean }> {
+  if (request.nextUrl.pathname !== "/") return { elsewhere: null, turnstile: false };
   try {
     const start = await fetchStartContext(request.nextUrl.search, request.headers.get("cookie"));
-    if (servedHere(start)) return null;
+    if (servedHere(start)) return { elsewhere: null, turnstile: !!start.context.turnstile_site_key };
   } catch {
     /* the backend's own page answers */
   }
-  return NextResponse.rewrite(new URL(`${backendUrl()}/${request.nextUrl.search}`));
+  return { elsewhere: NextResponse.rewrite(new URL(`${backendUrl()}/${request.nextUrl.search}`)), turnstile: false };
 }
 
 export async function middleware(request: NextRequest) {
-  const elsewhere = await startPageElsewhere(request);
+  const { elsewhere, turnstile } = await startPage(request);
   if (elsewhere) return elsewhere;
 
   const nonce = makeNonce();
-  const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development" });
+  const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development", turnstile });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
