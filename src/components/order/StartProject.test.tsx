@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { ProjectStepForm } from "@/components/forms/ProjectStepForm";
 import { StartProjectPage } from "@/components/pages/StartProjectPage";
 import { isProjectStep, servedHere, type OrderIntakeContext, type StartContext } from "@/lib/api/startContext";
-import fixture from "./__fixtures__/start-project.json";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readStartPage } from "@/lib/api/startContext";
 
-const start = fixture as unknown as StartContext;
+const start: StartContext = readStartPage(readFileSync(join(__dirname, "__fixtures__/start-project.html"), "utf8"));
 const ctx = start.context as OrderIntakeContext;
 
 function json(status: number, body: unknown) {
@@ -144,6 +146,30 @@ describe("ProjectStepForm sending", () => {
     await waitFor(() => expect(container.querySelector("#kmlCheck")).toHaveTextContent("Boundary OK: one area, about 1,240 ha."));
     expect(container.querySelector("#kmlStatus")).toHaveTextContent("site.kml · 6 bytes");
     expect(screen.getByRole("button", { name: "Choose another file" })).toBeInTheDocument();
+  });
+});
+
+describe("reading the backend's short step 1", () => {
+  it("reads the form's values from its HTML", () => {
+    expect(start.page).toBe("order_intake");
+    expect(ctx.orders_open).toBe(true);
+    expect(ctx.part).toBe("project");
+    expect(ctx.method_check).toBe(true);
+    expect(ctx.steps).toEqual(["Your project", "Method", "Your details", "Study and payment", "Confirm your email"]);
+    expect(ctx.step_current).toBe(1);
+    expect(ctx.eyebrow).toBe("Step 1 of 5");
+    expect(ctx.cta).toBe("Continue: check my project");
+    expect(ctx.options.type_of_project[0]).toEqual({ value: "I don't know", label: expect.stringMatching(/^I don't know — /) });
+    expect(ctx.options.country_detail_for_carbon_credit.length).toBeGreaterThan(200);
+    expect(ctx.messages.project_title).toBe("Enter the name of the project.");
+    expect(ctx.land_types).toContain("Reforestation");
+    expect(Object.keys(ctx.scope_hints)).toHaveLength(3);
+    expect(JSON.parse(ctx.zones!.options).field).toBe("zones_json");
+    expect(ctx.zones!.standards.at(-1)).toEqual({ value: "not_decided", label: "Not decided yet" });
+    expect(ctx.privacy_notice).toMatch(/^We keep your name.*is the controller\.$/);
+    expect(ctx.privacy_url).toBe("https://www.feasibility.earth/privacy");
+    expect(Object.keys(ctx.attribution)).toEqual(["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "cta"]);
+    expect(ctx.signed_in_email).toBe("");
   });
 });
 

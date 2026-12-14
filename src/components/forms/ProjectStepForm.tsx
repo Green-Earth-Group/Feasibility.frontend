@@ -217,7 +217,6 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
     }
   }
 
-  const kmlHint = `${c.zones ? c.zones.kml_hint : `One polygon around the project; export it from Google Earth, QGIS or ArcGIS. A .kml or .kmz file of up to ${c.kml.limit}.`}${c.kml_optional_hint}`;
 
   return (
     <form
@@ -287,7 +286,7 @@ export function ProjectStepForm({ context: c, fetcher = fetch }: { context: Orde
         />
         <BoundaryDrop
           label="Project boundary (KML or KMZ)"
-          hint={kmlHint}
+          hint={c.kml.hint}
           msg={c.kml.missing}
           msgExtension={c.kml.extension}
           msgSize={c.kml.too_large}

@@ -21,7 +21,6 @@ export const KML_EXTENSIONS = ["kml", "kmz"];
 
 export interface KmlMessages {
   max_bytes: number;
-  limit: string;
   missing: string;
   extension: string;
   too_large: string;
