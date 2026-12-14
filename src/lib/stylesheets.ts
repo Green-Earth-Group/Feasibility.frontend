@@ -28,6 +28,9 @@ export const STYLESHEETS = {
   projectListPorted: "/static/css/ported/project_list.css",
   projectsInline: "/static/css/inline/projects-1.css",
   projectsPorted: "/static/css/ported/projects.css",
+  projectInline: "/static/css/inline/project-1.css",
+  projectPorted: "/static/css/ported/project.css",
+  carbonCompareInline: "/static/css/inline/project_detail_carbon_compare-1.css",
 } as const;
 
 export type StylesheetName = keyof typeof STYLESHEETS;
