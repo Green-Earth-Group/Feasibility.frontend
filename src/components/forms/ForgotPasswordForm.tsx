@@ -67,7 +67,7 @@ export function ForgotPasswordForm() {
         {error}
       </Alert>
       <form id="forgotForm" noValidate onSubmit={onSubmit} hidden={sent !== null}>
-        <Field label="Email address" id="email" error={emailError}>
+        <Field label="Email address" id="email" error={emailError} linked={false}>
           {(p) => (
             <TextInput
               {...p}

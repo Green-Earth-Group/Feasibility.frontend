@@ -15,7 +15,7 @@ describe("ForgotPasswordForm", () => {
     render(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText("Email address"), "no-at-sign");
     await userEvent.click(screen.getByRole("button", { name: "Email me a reset link" }));
-    expect(screen.getByLabelText("Email address")).toHaveAccessibleDescription(FORGOT_MESSAGES.emailInvalid);
+    expect(document.getElementById("emailError")).toHaveTextContent(FORGOT_MESSAGES.emailInvalid);
     expect(screen.getByLabelText("Email address")).toHaveFocus();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -41,7 +41,11 @@ describe("ForgotPasswordForm", () => {
     render(<ForgotPasswordForm />);
     await userEvent.type(screen.getByLabelText("Email address"), "a@b");
     await userEvent.click(screen.getByRole("button", { name: "Email me a reset link" }));
-    await waitFor(() => expect(screen.getByLabelText("Email address")).toHaveAttribute("aria-invalid", "true"));
+    // The message shows under the field; like forgot_password.html, the input carries no aria-invalid/-describedby.
+    await waitFor(() => expect(document.getElementById("emailError")).not.toHaveAttribute("hidden"));
+    expect(document.getElementById("emailError")!.textContent).not.toBe("");
+    expect(screen.getByLabelText("Email address")).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText("Email address")).not.toHaveAttribute("aria-describedby");
   });
 
   it("shows the backend's message, or its own, in a focused banner", async () => {

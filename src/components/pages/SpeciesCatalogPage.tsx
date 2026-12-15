@@ -291,7 +291,7 @@ export function SpeciesCatalogPage({ identity, fetcher }: { identity: Identity; 
                     Showing <strong>{start}–{end}</strong> of <strong>{paging.total}</strong>
                   </div>
                   <div className="pagination">
-                    <button className="page-btn" aria-label="Previous page" onClick={() => goPage(page - 1)} disabled={page <= 1}>
+                    <button className="page-btn" onClick={() => goPage(page - 1)} disabled={page <= 1}>
                       <svg viewBox="0 0 16 16" fill="none"><path d="M10 4L6 8l4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
                     {pageRange(page, paging.totalPages).map((p, i) =>
@@ -303,13 +303,13 @@ export function SpeciesCatalogPage({ identity, fetcher }: { identity: Identity; 
                         </button>
                       ),
                     )}
-                    <button className="page-btn" aria-label="Next page" onClick={() => goPage(page + 1)} disabled={page >= paging.totalPages}>
+                    <button className="page-btn" onClick={() => goPage(page + 1)} disabled={page >= paging.totalPages}>
                       <svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
                     </button>
                   </div>
                   <div className="per-page-wrap">
                     Rows
-                    <select className="per-page-select" aria-label="Rows" value={String(pageSize)} onChange={(e) => changePageSize(e.target.value)}>
+                    <select className="per-page-select" value={String(pageSize)} onChange={(e) => changePageSize(e.target.value)}>
                       <option value="25">25</option>
                       <option value="50">50</option>
                       <option value="100">100</option>
@@ -430,7 +430,7 @@ export function SpeciesCatalogPage({ identity, fetcher }: { identity: Identity; 
         </div>
       </div>
 
-      <div className={`toast${toast.error ? " error" : ""}${toast.show ? " show" : ""}`} id="toast" role="status">{toast.msg}</div>
+      <div className={`toast${toast.error ? " error" : ""}${toast.show ? " show" : ""}`} id="toast">{toast.msg}</div>
     </>
   );
 }

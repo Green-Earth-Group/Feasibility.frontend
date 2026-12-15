@@ -121,8 +121,6 @@ export function ResetPasswordForm() {
             required
             value={first}
             onChange={(e) => setFirst(e.target.value)}
-            aria-invalid={fieldError ? true : undefined}
-            aria-describedby="fieldError"
           />
         </div>
         <div className="fe-field">
@@ -138,7 +136,6 @@ export function ResetPasswordForm() {
             required
             value={second}
             onChange={(e) => setSecond(e.target.value)}
-            aria-describedby="fieldError"
           />
           <p className="fe-field-error" id="fieldError" hidden={!fieldError}>
             {fieldError}
