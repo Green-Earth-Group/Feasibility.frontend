@@ -226,7 +226,8 @@ export function isProjectStep(start: StartContext): boolean {
  * The start page states this app renders itself; the others are still the backend's (src/middleware.ts).
  * The short step 1 only with START_FORM_HERE=1, until it is checked against a backend with Turnstile on.
  */
-export function servedHere(start: StartContext, formHere = process.env.START_FORM_HERE === "1"): boolean {
+export function servedHere(start: StartContext, formHere = process.env.START_FORM_HERE === "1", submitHere = process.env.SUBMIT_PAGE_HERE !== "0"): boolean {
+  if (start.page === "submit_project") return submitHere;
   if (start.page !== "order_intake") return false;
   if (!start.context.orders_open) return true;
   return formHere && isProjectStep(start);

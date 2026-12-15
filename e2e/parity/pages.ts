@@ -30,6 +30,14 @@ export const PARITY_PAGES: ParityPage[] = [
   { name: "reports", path: "/reports", template: "templates/reports.html", auth: "admin" },
   { name: "account-empty", path: "/account", template: "templates/account.html (no orders)", auth: "customer" },
   { name: "reset-password-form", path: "/reset-password#token=parity-fake-token", template: "templates/reset_password.html (with token)" },
+  { name: "species-catalog", path: "/species-catalog", template: "templates/admin_species_catalog.html", auth: "admin" },
+  { name: "admin-orders", path: "/admin/orders", template: "templates/admin_orders.html", auth: "admin" },
+  { name: "admin-orders-kept", path: "/admin/orders?tab=kept", template: "templates/admin_orders.html (kept leads)", auth: "admin" },
+  { name: "admin-orders-leads", path: "/admin/orders?tab=leads", template: "templates/admin_orders.html (not supported / clarify)", auth: "admin" },
+  { name: "admin-reviews", path: "/admin/reviews", template: "templates/admin_reviews.html", auth: "admin" },
+  { name: "order-complete-generic", path: "/order/ord_parity_unknown/complete?session_id=cs_test_fake", template: "templates/order_complete.html (generic)" },
+  { name: "order-notice", path: "/order/AbCdEfGhIjKlMnOpQrStUv", template: "templates/order_notice.html (orders closed / not found)" },
+  { name: "account-order-missing", path: "/account/orders/AbCdEfGhIjKlMnOpQrStUv", template: "templates/order_notice.html (account_missing)", auth: "customer" },
 ];
 
 export const VIEWPORTS = [
