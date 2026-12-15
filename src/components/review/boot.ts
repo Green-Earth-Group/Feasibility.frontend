@@ -1,3 +1,4 @@
+import { parsePyJson } from "@/lib/pyjson";
 import type { HTMLElement } from "node-html-parser";
 import { text } from "@/lib/api/backendPage";
 
@@ -40,7 +41,7 @@ export function readReview(root: HTMLElement): ReviewPageData | null {
   if (!el) return null;
   let raw: Record<string, unknown>;
   try {
-    raw = JSON.parse(el.textContent || "{}");
+    raw = parsePyJson(el.textContent || "{}");
   } catch {
     return null;
   }

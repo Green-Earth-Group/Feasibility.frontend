@@ -274,6 +274,7 @@ export function LoginForm({
           <div className="fe-field">
             <label htmlFor="password">Password</label>
             <PasswordInput
+              eyeId="eyeBtn"
               ref={passwordRef}
               id="password"
               name="password"

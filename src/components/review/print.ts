@@ -1,3 +1,4 @@
+import { parsePyJson } from "@/lib/pyjson";
 import type { HTMLElement as ParsedElement } from "node-html-parser";
 import { readProjectData, type ProjectData } from "@/components/project/data";
 import { bodyHtml, collectMd } from "@/lib/report/render";
@@ -33,7 +34,7 @@ function readWindowValue(root: ParsedElement, name: string): unknown {
     const m = re.exec(s.textContent);
     if (m) {
       try {
-        return JSON.parse(m[1]);
+        return parsePyJson(m[1]);
       } catch {
         return undefined;
       }
