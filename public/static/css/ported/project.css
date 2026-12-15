@@ -10,3 +10,8 @@
 .pd-processing { font-size: 0.73rem; color: #c47f00; }
 .pd-study-note { font-size: 0.73rem; color: var(--text-muted); }
 .pd-running-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; }
+
+/* templates/project.html and run_analysis_modal.html: the dialog head icons' style attributes. */
+.pd-modal-icon { background: rgba(224,64,32,0.1); }
+.pd-sage { color: var(--forest-sage); display: contents; }
+.pd-no-renderer { padding: 1rem; color: var(--text-muted); }
