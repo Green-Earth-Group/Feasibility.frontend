@@ -138,7 +138,7 @@ export function SoilResults({ d }: { d: AnalysisDoc }) {
                   {c.label}
                 </span>
                 <span>
-                  <strong>{c.pct.toFixed(2)}%</strong>
+                  <strong>{c.pct.toFixed(2)}%</strong>{" "}
                   <span style={{ color: "var(--text-muted)", fontSize: "0.75rem", marginLeft: 4 }}>{fmtHa(c.area_ha)}</span>
                 </span>
               </div>

@@ -20,7 +20,7 @@ function ClassBar({ c, dp, small }: { c: Rec; dp: number; small?: boolean }) {
           {c.label}
         </span>
         <span>
-          <strong>{(c.pct || 0).toFixed(dp)}%</strong>
+          <strong>{(c.pct || 0).toFixed(dp)}%</strong>{" "}
           <span style={{ color: "var(--text-muted)", fontSize: small ? "0.75rem" : "0.76rem", marginLeft: 4 }}>{fmtHa(c.area_ha)}</span>
         </span>
       </div>

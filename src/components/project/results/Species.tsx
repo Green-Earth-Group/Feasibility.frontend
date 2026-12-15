@@ -339,7 +339,7 @@ export function SpeciesResults({ d, project }: { d: AnalysisDoc; admin?: boolean
           LLM parametric knowledge — not auditable
         </div>
         <div style={{ marginTop: "0.5rem", fontSize: "0.72rem", color: "var(--text-muted)" }}>
-          <span style={{ fontWeight: 500, marginRight: 4 }}>Growth confidence:</span>
+          <span style={{ fontWeight: 500, marginRight: 4 }}>Growth confidence:</span>{" "}
           ● explicit &nbsp; ◐ inferred &nbsp; ○ unknown
         </div>
       </Section>
