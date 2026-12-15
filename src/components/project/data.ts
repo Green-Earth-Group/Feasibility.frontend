@@ -1,3 +1,4 @@
+import { parsePyJson } from "@/lib/pyjson";
 import type { HTMLElement } from "node-html-parser";
 
 /**
@@ -32,7 +33,7 @@ export function readProjectData(root: HTMLElement): ProjectData | null {
     const m = /window\.PROJECT_DATA\s*=\s*([\s\S]*?);\s*$/.exec(s.textContent.trim());
     if (m) {
       try {
-        return JSON.parse(m[1]);
+        return parsePyJson(m[1]);
       } catch {
         return null;
       }

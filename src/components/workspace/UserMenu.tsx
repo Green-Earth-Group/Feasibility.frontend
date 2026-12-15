@@ -1,15 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Identity } from "./identity";
 import { menuSignOut } from "./session";
 
 /** The top-right account menu (templates/components/user_menu.html): avatar, dropdown, Sign out. */
 export function UserMenu({ identity }: { identity: Identity }) {
   const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const close = () => setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    // React's own listener sits on document in this app, so stopPropagation cannot keep a click on the avatar from
+    // reaching this one: a click inside the menu is ignored here instead (user_menu.html closes on clicks outside).
+    const close = (e: MouseEvent) => {
+      if (wrap.current && e.target instanceof Node && wrap.current.contains(e.target)) return;
+      setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     document.addEventListener("click", close);
     document.addEventListener("keydown", esc);
     return () => {
@@ -18,7 +24,7 @@ export function UserMenu({ identity }: { identity: Identity }) {
     };
   }, []);
   return (
-    <div className="um-wrap">
+    <div className="um-wrap" ref={wrap}>
       <button
         className="um-avatar"
         id="umAvatar"
