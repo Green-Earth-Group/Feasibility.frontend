@@ -37,6 +37,19 @@ describe("run dialog", () => {
   });
 });
 
+describe("run dialog title", () => {
+  const carbon = BASE_CARDS.find((c) => c.key === "CarbonSequestration")!;
+  const noop = (async () => json({})) as unknown as typeof fetch;
+  it("says Run <analysis> from a card", () => {
+    render(<RunModal cfg={carbon} project={P} hasDoc={false} onClose={() => {}} fetcher={noop} onQueued={() => {}} />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(`Run ${carbon.title}`);
+  });
+  it("says New carbon study when the comparison opens it (carbon_compare.js)", () => {
+    render(<RunModal cfg={carbon} project={P} hasDoc studyMode onClose={() => {}} fetcher={noop} onQueued={() => {}} />);
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("New carbon study");
+  });
+});
+
 describe("report runs", () => {
   it("follows a 202 run to its end", async () => {
     const answers = [json({ run: { status: "Queued" } }), json({ run: { status: "Completed" }, data: { intro_report_md: "x" } })];

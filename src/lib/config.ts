@@ -4,7 +4,6 @@
  */
 export const SITE = {
   /** The backend can email sign-in links (its EMAIL_ENABLED on and templates approved). */
-  signInLinks: process.env.NEXT_PUBLIC_SIGNIN_LINKS === "1",
   support: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "info@feasibility.earth",
   /** Feasibility.Earth's own policy, as the order form and the footer link to (ORDER_PRIVACY_URL). */
   privacyUrl: process.env.NEXT_PUBLIC_PRIVACY_URL || "https://www.feasibility.earth/privacy",

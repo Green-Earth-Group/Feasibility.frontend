@@ -136,7 +136,8 @@ export function RunModal({ cfg, project, hasDoc, carbonForm, studyMode = false, 
             <div className="modal-head-icon pd-modal-icon" id="runModalIcon"><span className="pd-sage"><Play /></span></div>
             <div>
               <div className="modal-eyebrow">Initialize Analysis</div>
-              <h2 id="runModalTitle">Run {cfg.title}</h2>
+              {/* carbon_compare.js retitles the run dialog it opens for a new study. */}
+              <h2 id="runModalTitle">{isCarbon && studyMode ? "New carbon study" : `Run ${cfg.title}`}</h2>
             </div>
           </div>
           <button className="modal-close" aria-label="Close" onClick={onClose}><Close /></button>
