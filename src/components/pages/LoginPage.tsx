@@ -22,9 +22,11 @@ export interface LoginPageProps {
   linkNext: string;
   support: string;
   privacyUrl: string;
+  turnstileSiteKey?: string;
+  nonce?: string;
 }
 
-export function LoginPage({ linksOn, notice, linkError, nextPath, linkNext, support, privacyUrl }: LoginPageProps) {
+export function LoginPage({ linksOn, notice, linkError, nextPath, linkNext, support, privacyUrl, turnstileSiteKey, nonce }: LoginPageProps) {
   return (
     <PublicPage
       sheets={["login"]}
@@ -42,7 +44,7 @@ export function LoginPage({ linksOn, notice, linkError, nextPath, linkNext, supp
           </Alert>
         )}
 
-        <LoginForm linksOn={linksOn} notice={notice} linkError={linkError} nextPath={nextPath} linkNext={linkNext} />
+        <LoginForm linksOn={linksOn} notice={notice} linkError={linkError} nextPath={nextPath} linkNext={linkNext} turnstileSiteKey={turnstileSiteKey} nonce={nonce} />
 
         <div className="auth-footnote">
           <p>
