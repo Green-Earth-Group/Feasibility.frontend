@@ -144,7 +144,7 @@ export function GenerateReportDialog({ project, board, configs, generated, carbo
               <div className="gen-toolbar">
                 <span className="gen-toolbar-lbl">Analyses</span>
                 <div>
-                  <button className="gen-linkbtn" onClick={() => all(true)}>Select all</button>
+                  <button className="gen-linkbtn" onClick={() => all(true)}>Select all</button>{" "}
                   <button className="gen-linkbtn" onClick={() => all(false)}>Clear</button>
                 </div>
               </div>
