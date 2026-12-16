@@ -752,3 +752,15 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 @media (prefers-reduced-motion: reduce) {
   .dash-method-dot.is-running { animation: none; }
 }
+
+/* ── Feasibility reports: the status filters, the row's action and the range ── */
+.dash-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.dash-filter { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 12px; border: 1px solid var(--dash-line); border-radius: 999px; background: #FFFFFF; color: var(--fe-muted); font: 600 12.5px/1 var(--dash-font); cursor: pointer; }
+.dash-filter:hover { border-color: #D4CDC2; color: var(--fe-ink); }
+.dash-filter[aria-pressed="true"] { background: var(--dash-teal); border-color: var(--dash-teal); color: #FFFFFF; }
+.dash-filter:focus-visible { outline: 2px solid var(--fe-action); outline-offset: 2px; }
+.dash-filter-n { font-variant-numeric: tabular-nums; opacity: 0.75; }
+.dash-row-action { display: inline-grid; justify-items: end; gap: 4px; }
+.dash-row-action .dash-form-error { margin: 0; font-size: 12px; white-space: nowrap; }
+.dash-table.is-reports td.is-actions { white-space: nowrap; padding-right: 12px; }
+.dash-range { margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
