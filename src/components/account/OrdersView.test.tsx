@@ -30,18 +30,40 @@ const view = (fetcher: typeof fetch, role: "client" | "customer" = "client") =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("OrdersView", () => {
-  it("lists the account's orders, each with where it stands and its next step", async () => {
+  it("sums up the orders, then lists each with where it stands and its next step", async () => {
     view(api(() => json(200, ORDERS)));
-    const list = await screen.findByRole("list", { name: "Orders" });
-    const [first, second] = within(list).getAllByRole("listitem", { name: "" }).filter((li) => li.classList.contains("dash-order"));
-    expect(first).toHaveTextContent("River Plot");
-    expect(first).toHaveTextContent("Awaiting payment");
-    expect(within(first).getByRole("link", { name: /Continue to payment/ })).toHaveAttribute("href", `/order/${UNPAID}`);
-    expect(second).toHaveTextContent("Full Feasibility Study · ordered 12 October 2026 · €1,500 · FE-2026-0042");
-    expect(within(second).getByRole("link", { name: /View order/ })).toHaveAttribute("href", `/account/orders/${PAID}`);
-    expect(within(second).getByRole("list", { name: "Step 3 of 4" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("One order needs you.");
+    const table = await screen.findByRole("table");
+    const band = screen.getByText("Needs you", { selector: "dt" }).closest("dl")!;
+    expect(band).toHaveTextContent("Needs you1");
+    expect(band).toHaveTextContent("In progress1");
+    expect(band).toHaveTextContent("Reports ready0");
+    const [river, hills] = within(table).getAllByRole("row").slice(1);
+    expect(river).toHaveTextContent("River Plot");
+    expect(river).toHaveTextContent("Awaiting payment");
+    expect(river).toHaveClass("is-attention");
+    expect(within(river).getByRole("link", { name: /Continue to payment/ })).toHaveAttribute("href", `/order/${UNPAID}`);
+    expect(hills).toHaveTextContent("Test HillsFE-2026-0042");
+    expect(hills).toHaveTextContent("Full Feasibility Study");
+    expect(hills).toHaveTextContent("12 Oct 2026");
+    expect(hills).toHaveTextContent("€1,500");
+    expect(hills).toHaveTextContent("Expert review");
+    expect(hills).toHaveTextContent("Step 3 of 4");
+    expect(within(hills).getByRole("link", { name: /View order/ })).toHaveAttribute("href", `/account/orders/${PAID}`);
     expect(await screen.findByText("Signed in as jay@example.org")).toBeInTheDocument();
+  });
+
+  it("filters the orders by group, and offers Refunded only when there are some", async () => {
+    view(api(() => json(200, [...ORDERS, { public_id: "ReadyReadyReady12345", ref: "FE-2026-0040", project_name: "Old Field", tier: "Eligibility Check", amount_label: "€250", placed_at: "2026-09-01", stage: "released" }])));
+    const user = userEvent.setup();
+    await screen.findByRole("table");
+    expect(screen.queryByRole("button", { name: /Refunded/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Reports ready/ }));
+    expect(screen.getByRole("button", { name: /Reports ready/ })).toHaveAttribute("aria-pressed", "true");
+    const rows = within(screen.getByRole("table")).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(1);
+    expect(within(rows[0]).getByRole("link", { name: /Get the report/ })).toHaveAttribute("href", "/account/orders/ReadyReadyReady12345");
+    await user.click(screen.getByRole("button", { name: /^All/ }));
+    expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(4);
   });
 
   it("offers a first study when there are no orders", async () => {
@@ -61,7 +83,7 @@ describe("OrdersView", () => {
     let calls = 0;
     view(api(() => (++calls === 1 ? json(500, {}) : json(200, ORDERS))));
     await userEvent.click(await screen.findByRole("button", { name: "Try again" }));
-    expect(await screen.findByRole("list", { name: "Orders" })).toBeInTheDocument();
+    expect(await screen.findByRole("table")).toBeInTheDocument();
   });
 
   it("gives a customer the orders menu, not the client workspace", async () => {
