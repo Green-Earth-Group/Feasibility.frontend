@@ -40,8 +40,8 @@ export function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(STATIC_HEADERS)) response.headers.set(k, v);
   const path = request.nextUrl.pathname;
-  if (NO_STORE_PATHS.includes(path) || PROJECT_PAGE.test(path) || ORDER_STEP.test(path) || startsOrder) response.headers.set("Cache-Control", "no-store");
-  if (NO_REFERRER_PATHS.includes(path)) response.headers.set("Referrer-Policy", "no-referrer");
+  if (NO_STORE_PATHS.includes(path) || PROJECT_PAGE.test(path) || ORDER_STEP.test(path) || ORDER_COMPLETE.test(path) || startsOrder) response.headers.set("Cache-Control", "no-store");
+  if (NO_REFERRER_PATHS.includes(path) || ORDER_COMPLETE.test(path)) response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
 
@@ -61,8 +61,12 @@ export function isClassicProjectView(pathname: string, params: URLSearchParams):
   return PROJECT_PAGE.test(pathname) && params.has("view");
 }
 
-/** Step 2 of an order, /order/{id} (one segment; /order/{id}/details and /complete stay the backend's). */
+/** Step 2 of an order, /order/{id} (one segment; /order/{id}/details stays the backend's). */
 export const ORDER_STEP = /^\/order\/[^/]+$/;
+
+/** The return from Stripe, /order/{id}/complete?session_id=…: never cached, and the session id never sent on in a
+ * Referer. */
+export const ORDER_COMPLETE = /^\/order\/[^/]+\/complete$/;
 
 /** This app's order page: "/" with ?study= or ?code= is rewritten to it (the address stays "/?study=…"). */
 export const ORDER_PAGE = "/new-study";
@@ -75,5 +79,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/new-study", "/order/:id", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/new-study", "/order/:id", "/order/:id/complete", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };

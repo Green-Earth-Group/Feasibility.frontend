@@ -671,6 +671,11 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-order-cta { justify-self: start; }
 .dash-order-notice { display: grid; gap: 10px; }
 
+/* ── Back from Stripe (/order/{id}/complete) ── */
+.dash-order-lead { margin: 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
+.dash-order-next { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+.dash-order-notice .dash-card-sub { margin: 0; }
+
 .dash-method { display: grid; gap: 12px; }
 .dash-method-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .dash-method-done p { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
