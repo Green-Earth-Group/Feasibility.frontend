@@ -1,0 +1,9 @@
+# Changes to CI and to the automated reviewer are requested from a person, since a PR can edit the review that
+# runs on it (FET-45). Patterns without a leading slash match at any depth: Claude Code reads nested CLAUDE.md
+# files. Only enforced once branch protection on main requires code-owner review.
+/.github/        @geekkims @rahulpandey-greenearth
+.claude/         @geekkims @rahulpandey-greenearth
+CLAUDE.md        @geekkims @rahulpandey-greenearth
+CLAUDE.local.md  @geekkims @rahulpandey-greenearth
+.mcp.json        @geekkims @rahulpandey-greenearth
+REVIEW.md        @geekkims @rahulpandey-greenearth
