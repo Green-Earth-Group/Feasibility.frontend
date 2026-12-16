@@ -654,7 +654,7 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-zone-shape.is-outline { fill: none; stroke: var(--fe-ink); stroke-dasharray: 6 4; }
 .dash-zone-shape.is-reference { fill: none; stroke: var(--dash-not); stroke-dasharray: 2 4; }
 .dash-zone-shape.is-focus { stroke-width: 6; }
-.dash-zone-label { fill: var(--fe-ink); font: 700 34px var(--dash-font); paint-order: stroke; stroke: #FFFFFF; stroke-width: 6px; }
+.dash-zone-label { fill: var(--fe-ink); font: 700 72px var(--dash-font); paint-order: stroke; stroke: #FFFFFF; stroke-width: 12px; }
 .dash-zones-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .dash-zone { display: grid; gap: 10px; padding: 12px 14px; border: 1px solid var(--dash-line); border-radius: 8px; background: #FFFFFF; }
 .dash-zone:focus-within { border-color: var(--dash-teal); }
