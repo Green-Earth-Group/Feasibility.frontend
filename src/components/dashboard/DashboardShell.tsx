@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Mark } from "@/components/layout/Brand";
 import { SkipLink } from "@/components/layout/PublicPage";
 import { apiFetch } from "@/lib/api/client";
-import type { Account } from "@/lib/dashboard";
+import { type Account, readAccount } from "@/lib/dashboard";
 
 /**
  * The signed-in client pages' frame (static/css/dashboard.css), laid out as a console: a full-height sidebar on
@@ -48,7 +48,7 @@ export const NAV: NavGroup[] = [
  * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
  * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
  */
-export const APP_ROUTES: readonly string[] = ["/dashboard"];
+export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new"];
 
 function MenuLink({ href, className, current, children }: { href: string; className: string; current: boolean; children: ReactNode }) {
   const props = { className, "aria-current": current ? ("page" as const) : undefined };
@@ -61,6 +61,21 @@ function MenuLink({ href, className, current, children }: { href: string; classN
       {children}
     </a>
   );
+}
+
+/** The signed-in account for the sidebar and the greeting (GET /api/auth/me); null until it loads, or if it fails. */
+export function useAccount(fetcher?: typeof fetch): Account | null {
+  const [account, setAccount] = useState<Account | null>(null);
+  useEffect(() => {
+    let live = true;
+    apiFetch("/api/auth/me", {}, fetcher)
+      .then((body) => live && setAccount(readAccount(body.data)))
+      .catch(() => live && setAccount(null));
+    return () => {
+      live = false;
+    };
+  }, [fetcher]);
+  return account;
 }
 
 export interface DashboardShellProps {

@@ -85,9 +85,9 @@ export interface DashboardData {
 
 type Json = Record<string, unknown>;
 
-const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
-const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
-const str = (v: unknown, fallback = ""): string => (typeof v === "string" && v.trim() ? v.trim() : fallback);
+export const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
+export const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const str = (v: unknown, fallback = ""): string => (typeof v === "string" && v.trim() ? v.trim() : fallback);
 const orNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 
 function readSteps(v: unknown): Record<StepKey, StepState> {
@@ -99,6 +99,23 @@ function readSteps(v: unknown): Record<StepKey, StepState> {
 
 export function num(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) ? v : 0;
+}
+
+/** One project row, as GET /api/project/stats (recent_projects) and GET /api/project/list send it. */
+export function readProject(p: unknown): RecentProject {
+  const project = obj(p);
+  return {
+    id: str(project._id),
+    name: str(project.project_name, "Untitled project"),
+    type: str(project.project_type, "—"),
+    country: str(project.country, "—"),
+    hectares: num(project.total_hectares),
+    status: str(project.status, "pending"),
+    steps: readSteps(project.steps),
+    eligibleHa: orNull(project.eligible_ha),
+    eligiblePct: orNull(project.eligible_pct),
+    carbon: orNull(project.carbon_tco2e),
+  };
 }
 
 /** The stats answer's `data`, as the page uses it. */
@@ -136,21 +153,7 @@ export function readStats(data: unknown): DashboardData {
       })
       .filter((p) => p.year >= 1)
       .sort((a, b) => a.year - b.year),
-    recent: arr(d.recent_projects).map((p) => {
-      const project = obj(p);
-      return {
-        id: str(project._id),
-        name: str(project.project_name, "Untitled project"),
-        type: str(project.project_type, "—"),
-        country: str(project.country, "—"),
-        hectares: num(project.total_hectares),
-        status: str(project.status, "pending"),
-        steps: readSteps(project.steps),
-        eligibleHa: orNull(project.eligible_ha),
-        eligiblePct: orNull(project.eligible_pct),
-        carbon: orNull(project.carbon_tco2e),
-      };
-    }),
+    recent: arr(d.recent_projects).map(readProject),
     // A step the answer leaves out has not started for any project.
     steps: STEPS.map(({ key, label }) => {
       const row = obj(arr(overview.steps).find((r) => obj(r).step === key));

@@ -3,16 +3,15 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
 import { AreaSplit, CarbonChart, StateKey, StepProgress, StepStrip } from "@/components/dashboard/Charts";
-import { DashboardShell, IconPlus } from "@/components/dashboard/DashboardShell";
+import Link from "next/link";
+import { DashboardShell, IconPlus, useAccount } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import {
-  type Account,
   type CarbonPoint,
   type DashboardData,
   formatNumber,
   formatPct,
   formatTonnes,
-  readAccount,
   readStats,
   statusLabel,
 } from "@/lib/dashboard";
@@ -40,7 +39,7 @@ export const PROJECT_ROWS = 8;
 
 export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewProps) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
-  const [account, setAccount] = useState<Account | null>(null);
+  const account = useAccount(fetcher);
 
   const refresh = useCallback(async () => {
     setLoad({ state: "loading" });
@@ -58,10 +57,7 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
 
   useEffect(() => {
     void refresh();
-    apiFetch("/api/auth/me", {}, fetcher)
-      .then((body) => setAccount(readAccount(body.data)))
-      .catch(() => setAccount(null));
-  }, [refresh, fetcher]);
+  }, [refresh]);
 
   const firstName = account?.name.split(" ")[0];
 
@@ -77,9 +73,9 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
           <a className="dash-btn is-quiet" href={`mailto:${support}?subject=${encodeURIComponent("Question about my feasibility study")}`}>
             Talk to an expert
           </a>
-          <a className="dash-btn is-solid" href="/projects-list">
+          <Link className="dash-btn is-solid" href="/projects/new">
             <IconPlus /> New project
-          </a>
+          </Link>
         </>
       }
     >
@@ -160,9 +156,9 @@ function Projects({ data }: { data: DashboardData }) {
       title="Your projects"
       sub={more > 0 ? `The ${data.recent.length} most recent of ${data.projects}` : undefined}
       action={
-        <a className="dash-link" href="/projects-list">
+        <Link className="dash-link" href="/projects-list">
           View all
-        </a>
+        </Link>
       }
     >
       <div className="dash-table-wrap">
@@ -271,9 +267,9 @@ function Actions({ support }: { support: string }) {
         <span>
           <strong>Screen a new area.</strong> Upload a boundary; we check eligibility, carbon and risk.
         </span>
-        <a className="dash-btn is-solid is-small" href="/projects-list">
+        <Link className="dash-btn is-solid is-small" href="/projects/new">
           New project
-        </a>
+        </Link>
       </li>
       <li>
         <span>
@@ -301,9 +297,9 @@ function Empty({ support }: { support: string }) {
       <div className="dash-card dash-empty">
         <h2 className="dash-card-title">No projects yet</h2>
         <p>Upload your first project boundary. Your overview fills in as the eligibility, land use, soil, climate, species and carbon analyses finish.</p>
-        <a className="dash-btn is-solid" href="/projects-list">
+        <Link className="dash-btn is-solid" href="/projects/new">
           New project
-        </a>
+        </Link>
       </div>
       <Actions support={support} />
     </>
