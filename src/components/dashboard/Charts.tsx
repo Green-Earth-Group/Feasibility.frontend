@@ -1,70 +1,61 @@
 import { useId } from "react";
 import {
   type CarbonPoint,
-  donutSegments,
+  type StepKey,
+  type StepState,
+  type StepSummary,
+  STATE_LABELS,
+  STEPS,
   formatNumber,
   formatPct,
   formatTonnes,
-  niceScale,
   markedYears,
+  niceScale,
 } from "@/lib/dashboard";
 
 /**
- * The dashboard's charts, drawn as SVG with no chart library. Sizes and positions are SVG attributes and colours
- * come from dashboard.css classes: the pages' CSP allows no inline style. Each chart names itself (role="img" and
- * a label), and the figures it draws are also in text beside or below it, so nothing is only in the picture.
+ * The overview's charts, drawn as SVG with no chart library. Sizes and positions are SVG attributes and colours
+ * come from dashboard.css classes: the pages' CSP allows no inline style. Each chart names itself (role="img" with a
+ * label that states its figures), and the figures are also in text beside or below it.
  */
 
-// ── Eligibility by area ───────────────────────────────────────────────────────────────────────────────────────
+// ── Eligibility: one bar split by area ────────────────────────────────────────────────────────────────────────
 
-const R = 52;
-const CIRCUMFERENCE = 2 * Math.PI * R;
-
-export function EligibilityDonut({ eligible, notEligible, notAssessed }: { eligible: number; notEligible: number; notAssessed: number }) {
+export function AreaSplit({ eligible, notEligible, notAssessed }: { eligible: number; notEligible: number; notAssessed: number }) {
   const total = eligible + notEligible + notAssessed;
   const parts = [
     { key: "eligible", label: "Eligible", value: eligible },
     { key: "not-eligible", label: "Not eligible", value: notEligible },
     { key: "not-assessed", label: "Not assessed yet", value: notAssessed },
   ];
-  const segments = donutSegments(
-    parts.map((p) => p.value),
-    CIRCUMFERENCE,
-  );
   const share = total > 0 ? (eligible / total) * 100 : 0;
-
+  const starts = parts.map((_, i) => parts.slice(0, i).reduce((t, p) => t + p.value, 0));
   return (
-    <div className="dash-donut">
-      <svg viewBox="0 0 140 140" className="dash-donut-svg" role="img" aria-label={`${formatPct(share)} of the assessed area is eligible`}>
-        <circle className="dash-donut-track" cx="70" cy="70" r={R} />
+    <div className="dash-split">
+      <p className="dash-split-lead">
+        <span className="dash-split-pct">{formatPct(share)}</span> of {formatNumber(total)} ha screened is eligible
+      </p>
+      <svg
+        viewBox="0 0 300 14"
+        preserveAspectRatio="none"
+        className="dash-split-bar"
+        role="img"
+        aria-label={parts.map((p) => `${p.label}: ${formatNumber(p.value)} ha`).join("; ")}
+      >
+        <rect x="0" y="0" width="300" height="14" className="dash-track" />
         {total > 0 &&
           parts.map((p, i) =>
-            segments[i].dash > 0 ? (
-              <circle
-                key={p.key}
-                className={`dash-donut-seg is-${p.key}`}
-                cx="70"
-                cy="70"
-                r={R}
-                strokeDasharray={`${segments[i].dash} ${segments[i].gap}`}
-                strokeDashoffset={segments[i].offset}
-                transform="rotate(-90 70 70)"
-              />
+            p.value > 0 ? (
+              <rect key={p.key} x={(starts[i] / total) * 300} y="0" width={(p.value / total) * 300} height="14" className={`dash-fill is-${p.key}`} />
             ) : null,
           )}
-        <text x="70" y="68" className="dash-donut-value" textAnchor="middle">
-          {formatPct(share)}
-        </text>
-        <text x="70" y="88" className="dash-donut-caption" textAnchor="middle">
-          eligible
-        </text>
       </svg>
-      <ul className="dash-legend">
+      <ul className="dash-key">
         {parts.map((p) => (
           <li key={p.key}>
             <span className={`dash-swatch is-${p.key}`} aria-hidden="true" />
-            <span className="dash-legend-label">{p.label}</span>
-            <span className="dash-legend-value">{formatNumber(p.value)} ha</span>
+            {p.label}
+            <strong>{formatNumber(p.value)} ha</strong>
           </li>
         ))}
       </ul>
@@ -72,47 +63,85 @@ export function EligibilityDonut({ eligible, notEligible, notAssessed }: { eligi
   );
 }
 
-// ── Projects by country ───────────────────────────────────────────────────────────────────────────────────────
+// ── Study progress across the portfolio: one stacked bar per analysis step ─────────────────────────────────
 
-const ROW = 40;
-const LABEL_W = 132;
-const BAR_W = 400 - LABEL_W - 36;
+const STATE_ORDER: StepState[] = ["done", "running", "failed", "not_started"];
 
-export function CountryBars({ rows }: { rows: { country: string; count: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.count));
-  const height = rows.length * ROW;
+export function StepProgress({ steps, projects }: { steps: StepSummary[]; projects: number }) {
+  const total = Math.max(projects, 1);
   return (
-    <svg
-      viewBox={`0 0 400 ${height}`}
-      className="dash-bars"
-      role="img"
-      aria-label={rows.map((r) => `${r.country}: ${r.count} ${r.count === 1 ? "project" : "projects"}`).join("; ")}
-    >
-      {rows.map((r, i) => {
-        const y = i * ROW;
-        const w = Math.max(4, (r.count / max) * BAR_W);
-        return (
-          <g key={r.country}>
-            <text x={LABEL_W - 12} y={y + 24} className="dash-bars-label" textAnchor="end">
-              {r.country.length > 18 ? `${r.country.slice(0, 17)}…` : r.country}
-            </text>
-            <rect x={LABEL_W} y={y + 8} width={BAR_W} height="24" rx="6" className="dash-bars-track" />
-            <rect x={LABEL_W} y={y + 8} width={w} height="24" rx="6" className="dash-bars-bar" />
-            <text x={LABEL_W + w + 8} y={y + 25} className="dash-bars-value">
-              {r.count}
-            </text>
-          </g>
-        );
-      })}
-    </svg>
+    <div className="dash-steps">
+      <ul className="dash-steps-list">
+        {steps.map((s) => {
+          const counts: Record<StepState, number> = { done: s.done, running: s.running, failed: s.failed, not_started: s.notStarted };
+          const starts = STATE_ORDER.map((_, i) => STATE_ORDER.slice(0, i).reduce((t, st) => t + counts[st], 0));
+          const said = STATE_ORDER.filter((st) => counts[st] > 0).map((st) => `${counts[st]} ${STATE_LABELS[st].toLowerCase()}`);
+          return (
+            <li key={s.key}>
+              <span className="dash-steps-name">{s.label}</span>
+              <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="dash-steps-bar" role="img" aria-label={`${s.label}: ${said.join(", ") || "no projects"}`}>
+                <rect x="0" y="0" width="100" height="8" className="dash-track" />
+                {STATE_ORDER.map((st, i) =>
+                  counts[st] > 0 && st !== "not_started" ? (
+                    <rect key={st} x={(starts[i] / total) * 100} y="0" width={(counts[st] / total) * 100} height="8" className={`dash-fill is-${st}`} />
+                  ) : null,
+                )}
+              </svg>
+              <span className="dash-steps-count">
+                {s.done}/{projects}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <StateKey />
+    </div>
+  );
+}
+
+export function StateKey() {
+  return (
+    <ul className="dash-key is-small">
+      {STATE_ORDER.map((st) => (
+        <li key={st}>
+          <span className={`dash-swatch is-${st}`} aria-hidden="true" />
+          {STATE_LABELS[st]}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// ── One project's study: seven squares ─────────────────────────────────────────────────────────────────────────
+
+export function StepStrip({ steps }: { steps: Record<StepKey, StepState> }) {
+  const done = STEPS.filter((s) => steps[s.key] === "done").length;
+  return (
+    <span className="dash-strip">
+      <svg
+        viewBox={`0 0 ${STEPS.length * 13 - 3} 10`}
+        className="dash-strip-svg"
+        role="img"
+        aria-label={STEPS.map((s) => `${s.label}: ${STATE_LABELS[steps[s.key]].toLowerCase()}`).join("; ")}
+      >
+        {STEPS.map((s, i) => (
+          <rect key={s.key} x={i * 13} y="0" width="10" height="10" rx="2" className={`dash-fill is-${steps[s.key]}`}>
+            <title>{`${s.label}: ${STATE_LABELS[steps[s.key]]}`}</title>
+          </rect>
+        ))}
+      </svg>
+      <span className="dash-strip-count">
+        {done}/{STEPS.length}
+      </span>
+    </span>
   );
 }
 
 // ── Carbon over the crediting period ──────────────────────────────────────────────────────────────────────────
 
-const W = 760;
-const H = 300;
-const PAD = { left: 64, right: 20, top: 16, bottom: 40 };
+const W = 640;
+const H = 220;
+const PAD = { left: 52, right: 14, top: 12, bottom: 30 };
 
 export function CarbonChart({ points }: { points: CarbonPoint[] }) {
   const titleId = useId();
@@ -122,89 +151,38 @@ export function CarbonChart({ points }: { points: CarbonPoint[] }) {
   const span = Math.max(lastYear - firstYear, 1);
   const x = (year: number) => PAD.left + ((year - firstYear) / span) * (W - PAD.left - PAD.right);
   const y = (t: number) => H - PAD.bottom - (t / top) * (H - PAD.top - PAD.bottom);
-
-  const line = points.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p.avg).toFixed(1)}`).join(" ");
-  const band =
-    points.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p.high).toFixed(1)}`).join(" ") +
-    " " +
-    [...points]
-      .reverse()
-      .map((p) => `L${x(p.year).toFixed(1)},${y(p.low).toFixed(1)}`)
-      .join(" ") +
-    " Z";
+  const path = (key: "low" | "avg" | "high") => points.map((p, i) => `${i ? "L" : "M"}${x(p.year).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
+  const band = `${path("high")} ${[...points]
+    .reverse()
+    .map((p) => `L${x(p.year).toFixed(1)},${y(p.low).toFixed(1)}`)
+    .join(" ")} Z`;
   const ticks = Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step);
   const marked = markedYears(points, 8);
-  const listed = markedYears(points, 5);
   const last = points[points.length - 1];
 
   return (
-    <figure className="dash-carbon">
-      <svg viewBox={`0 0 ${W} ${H}`} className="dash-carbon-svg" role="img" aria-labelledby={titleId}>
-        <title id={titleId}>
-          {`Cumulative carbon removal, from ${formatTonnes(points[0]?.avg ?? 0)} tCO2e in year ${firstYear} to ${formatTonnes(last?.avg ?? 0)} tCO2e in year ${lastYear} (range ${formatTonnes(last?.low ?? 0)} to ${formatTonnes(last?.high ?? 0)}).`}
-        </title>
-        {ticks.map((t) => (
-          <g key={t}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="dash-gridline" />
-            <text x={PAD.left - 10} y={y(t) + 4} className="dash-axis" textAnchor="end">
-              {formatTonnes(t)}
-            </text>
-          </g>
-        ))}
-        {marked.map((p) => (
-          <text key={p.year} x={x(p.year)} y={H - PAD.bottom + 24} className="dash-axis" textAnchor="middle">
-            {`Yr ${p.year}`}
+    <svg viewBox={`0 0 ${W} ${H}`} className="dash-carbon-svg" role="img" aria-labelledby={titleId}>
+      <title id={titleId}>
+        {`Cumulative carbon removal: ${formatTonnes(last?.avg ?? 0)} tCO2e expected by year ${lastYear}, range ${formatTonnes(last?.low ?? 0)} to ${formatTonnes(last?.high ?? 0)}.`}
+      </title>
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className="dash-gridline" />
+          <text x={PAD.left - 8} y={y(t) + 4} className="dash-axis" textAnchor="end">
+            {formatTonnes(t)}
           </text>
-        ))}
-        <path d={band} className="dash-carbon-band" />
-        <path d={line} className="dash-carbon-line" />
-        {marked.map((p) => (
-          <circle key={p.year} cx={x(p.year)} cy={y(p.avg)} r="4.5" className="dash-carbon-dot" />
-        ))}
-      </svg>
-      <figcaption className="dash-legend is-inline">
-        <span>
-          <span className="dash-swatch is-line" aria-hidden="true" /> Expected (average)
-        </span>
-        <span>
-          <span className="dash-swatch is-band" aria-hidden="true" /> Low to high estimate
-        </span>
-      </figcaption>
-      <div className="dash-table-wrap">
-        <table className="dash-table is-years">
-          <caption className="fe-visually-hidden">Cumulative carbon removal by project year, in tonnes CO2e</caption>
-          <thead>
-            <tr>
-              <th scope="col">Project year</th>
-              {listed.map((p) => (
-                <th key={p.year} scope="col">
-                  {p.year}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">
-                <span className="dash-swatch is-line" aria-hidden="true" /> Expected
-              </th>
-              {listed.map((p) => (
-                <td key={p.year}>{formatTonnes(p.avg)}</td>
-              ))}
-            </tr>
-            <tr>
-              <th scope="row">
-                <span className="dash-swatch is-band" aria-hidden="true" /> Range
-              </th>
-              {listed.map((p) => (
-                <td key={p.year}>
-                  {formatTonnes(p.low)}–{formatTonnes(p.high)}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </figure>
+        </g>
+      ))}
+      {marked.map((p) => (
+        <text key={p.year} x={x(p.year)} y={H - 8} className="dash-axis" textAnchor="middle">
+          {`Yr ${p.year}`}
+        </text>
+      ))}
+      <path d={band} className="dash-carbon-band" />
+      <path d={path("low")} className="dash-carbon-edge" />
+      <path d={path("high")} className="dash-carbon-edge" />
+      <path d={path("avg")} className="dash-carbon-line" />
+      {last && <circle cx={x(last.year)} cy={y(last.avg)} r="4" className="dash-carbon-dot" />}
+    </svg>
   );
 }

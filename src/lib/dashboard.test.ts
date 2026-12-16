@@ -4,7 +4,6 @@
  * GDPR Art. 5(1)(c): the account read keeps display fields only.
  */
 import {
-  donutSegments,
   formatNumber,
   formatTonnes,
   markedYears,
@@ -49,7 +48,21 @@ describe("readStats", () => {
       { country: "Unknown", count: 1 },
     ]);
     expect(d.carbonByYear.map((p) => p.year)).toEqual([1, 2]);
-    expect(d.recent[1]).toEqual({ id: "p2", name: "Untitled project", type: "—", country: "—", hectares: 0, status: "running" });
+    expect(d.recent[1]).toMatchObject({ id: "p2", name: "Untitled project", type: "—", country: "—", hectares: 0, status: "running", carbon: null });
+  });
+
+  it("reads study progress, counting a step the answer leaves out as not started", () => {
+    const d = readStats({ ...STATS, overview: { ...STATS.overview, steps: [{ step: "Eligibility", done: 1, running: 1, failed: 0, not_started: 0 }] } });
+    expect(d.steps.map((s) => s.key)).toEqual(["Eligibility", "LULC", "Topography", "Soil", "Climatology", "Species", "CarbonSequestration"]);
+    expect(d.steps[0]).toMatchObject({ done: 1, running: 1, notStarted: 0 });
+    expect(d.steps[6]).toMatchObject({ label: "Carbon", done: 0, notStarted: 2 });
+  });
+
+  it("reads each project's steps, unknown states as not started, and missing figures as pending", () => {
+    const d = readStats({ ...STATS, recent_projects: [{ _id: "p9", steps: { Soil: "done", Species: "exploded" } }] });
+    expect(d.recent[0].steps.Soil).toBe("done");
+    expect(d.recent[0].steps.Species).toBe("not_started");
+    expect(d.recent[0]).toMatchObject({ eligibleHa: null, eligiblePct: null, carbon: null });
   });
 
   it("never shows the platform's account count", () => {
@@ -114,13 +127,6 @@ describe("chart geometry", () => {
     expect(niceScale(79300)).toEqual({ top: 80000, step: 20000 });
     expect(niceScale(0)).toEqual({ top: 1, step: 0.25 });
     expect(niceScale(7)).toEqual({ top: 8, step: 2 });
-  });
-
-  it("splits a donut into segments that fill the circle", () => {
-    const segs = donutSegments([165, 109, 26], 300);
-    expect(segs.reduce((t, s) => t + s.dash, 0)).toBeCloseTo(300);
-    expect(segs[1].offset).toBeCloseTo(-165);
-    expect(donutSegments([0, 0], 300).every((s) => s.dash === 0)).toBe(true);
   });
 
   it("marks at most the asked number of years, ending with the last", () => {

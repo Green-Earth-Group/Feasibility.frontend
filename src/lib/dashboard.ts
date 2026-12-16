@@ -14,6 +14,27 @@ export interface Account {
   role: string;
 }
 
+/** The analyses a feasibility study runs, in order (feasibility-earth-app src/engine/dashboard_overview.py STEPS). */
+export const STEPS = [
+  { key: "Eligibility", label: "Eligibility" },
+  { key: "LULC", label: "Land use" },
+  { key: "Topography", label: "Topography" },
+  { key: "Soil", label: "Soil" },
+  { key: "Climatology", label: "Climate" },
+  { key: "Species", label: "Species" },
+  { key: "CarbonSequestration", label: "Carbon" },
+] as const;
+export type StepKey = (typeof STEPS)[number]["key"];
+export type StepState = "done" | "running" | "failed" | "not_started";
+const STATES: readonly string[] = ["done", "running", "failed", "not_started"];
+
+export const STATE_LABELS: Record<StepState, string> = {
+  done: "Done",
+  running: "Running",
+  failed: "Failed",
+  not_started: "Not started",
+};
+
 export interface RecentProject {
   id: string;
   name: string;
@@ -21,6 +42,21 @@ export interface RecentProject {
   country: string;
   hectares: number;
   status: string;
+  /** Each step's state; every step present. */
+  steps: Record<StepKey, StepState>;
+  /** null until the project's eligibility (or carbon) analysis is complete. */
+  eligibleHa: number | null;
+  eligiblePct: number | null;
+  carbon: number | null;
+}
+
+export interface StepSummary {
+  key: StepKey;
+  label: string;
+  done: number;
+  running: number;
+  failed: number;
+  notStarted: number;
 }
 
 export interface CarbonPoint {
@@ -33,6 +69,7 @@ export interface CarbonPoint {
 export interface DashboardData {
   projects: number;
   analyses: number;
+  reportsReady: number;
   assessedHa: number;
   eligibleHa: number;
   notEligibleHa: number;
@@ -43,6 +80,7 @@ export interface DashboardData {
   byCountry: { country: string; count: number }[];
   carbonByYear: CarbonPoint[];
   recent: RecentProject[];
+  steps: StepSummary[];
 }
 
 type Json = Record<string, unknown>;
@@ -50,6 +88,14 @@ type Json = Record<string, unknown>;
 const obj = (v: unknown): Json => (v && typeof v === "object" && !Array.isArray(v) ? (v as Json) : {});
 const arr = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const str = (v: unknown, fallback = ""): string => (typeof v === "string" && v.trim() ? v.trim() : fallback);
+const orNull = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+function readSteps(v: unknown): Record<StepKey, StepState> {
+  const given = obj(v);
+  return Object.fromEntries(
+    STEPS.map(({ key }) => [key, typeof given[key] === "string" && STATES.includes(given[key] as string) ? given[key] : "not_started"]),
+  ) as Record<StepKey, StepState>;
+}
 
 export function num(v: unknown): number {
   return typeof v === "number" && Number.isFinite(v) ? v : 0;
@@ -73,6 +119,7 @@ export function readStats(data: unknown): DashboardData {
   return {
     projects: num(counts.projects),
     analyses: num(counts.analyses),
+    reportsReady: num(counts.reports_ready),
     assessedHa,
     eligibleHa,
     notEligibleHa,
@@ -98,7 +145,18 @@ export function readStats(data: unknown): DashboardData {
         country: str(project.country, "—"),
         hectares: num(project.total_hectares),
         status: str(project.status, "pending"),
+        steps: readSteps(project.steps),
+        eligibleHa: orNull(project.eligible_ha),
+        eligiblePct: orNull(project.eligible_pct),
+        carbon: orNull(project.carbon_tco2e),
       };
+    }),
+    // A step the answer leaves out has not started for any project.
+    steps: STEPS.map(({ key, label }) => {
+      const row = obj(arr(overview.steps).find((r) => obj(r).step === key));
+      const [done, running, failed] = [num(row.done), num(row.running), num(row.failed)];
+      const notStarted = "not_started" in row ? num(row.not_started) : Math.max(num(counts.projects) - done - running - failed, 0);
+      return { key, label, done, running, failed, notStarted };
     }),
   };
 }
@@ -154,18 +212,6 @@ export function niceScale(max: number, ticks = 4): { top: number; step: number }
   const power = 10 ** Math.floor(Math.log10(raw));
   const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((s) => s >= raw) ?? 10 * power;
   return { top: step * Math.ceil(max / step), step };
-}
-
-/** Donut segments as stroke dash values on a circle of circumference `c`: [{dash, offset}] per value. */
-export function donutSegments(values: number[], c: number): { dash: number; gap: number; offset: number }[] {
-  const total = values.reduce((t, v) => t + Math.max(v, 0), 0);
-  let start = 0;
-  return values.map((v) => {
-    const len = total > 0 ? (Math.max(v, 0) / total) * c : 0;
-    const segment = { dash: len, gap: c - len, offset: -start };
-    start += len;
-    return segment;
-  });
 }
 
 /** The years to mark on the carbon chart, or to list in its table: at most `most`, on a step of 5, 10, 15… years,

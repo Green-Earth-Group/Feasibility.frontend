@@ -2,11 +2,12 @@
 
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useState } from "react";
-import { CarbonChart, CountryBars, EligibilityDonut } from "@/components/dashboard/Charts";
+import { AreaSplit, CarbonChart, StateKey, StepProgress, StepStrip } from "@/components/dashboard/Charts";
 import { DashboardShell, IconPlus } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import {
   type Account,
+  type CarbonPoint,
   type DashboardData,
   formatNumber,
   formatPct,
@@ -17,9 +18,13 @@ import {
 } from "@/lib/dashboard";
 
 /**
- * GET /dashboard for a client: the portfolio at a glance. The figures come from GET /api/project/stats (each
- * project's latest completed analysis), the side card's name from GET /api/auth/me, both through this app's own
- * origin with the sign-in cookie. A session that ended while the page was open goes to the sign-in page and back.
+ * GET /dashboard for a client: where their feasibility studies stand. A headline band (projects, hectares screened,
+ * eligible area, expected carbon, reports ready); the projects, each with its eligibility, carbon estimate, the
+ * progress of its seven analyses and its report; the study progress across all projects; the eligibility split by
+ * area; and the carbon outlook over the crediting period.
+ *
+ * The figures come from GET /api/project/stats (each project's latest analyses), the account from GET /api/auth/me,
+ * both through this app's own origin with the sign-in cookie. A session that ended goes to sign-in and back.
  */
 export interface DashboardViewProps {
   support: string;
@@ -30,6 +35,9 @@ export interface DashboardViewProps {
 
 type Load = { state: "loading" } | { state: "error"; message: string } | { state: "ready"; data: DashboardData };
 
+/** How many projects the table lists (the newest first); "View all" opens the full list. */
+export const PROJECT_ROWS = 8;
+
 export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewProps) {
   const [load, setLoad] = useState<Load>({ state: "loading" });
   const [account, setAccount] = useState<Account | null>(null);
@@ -37,7 +45,7 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
   const refresh = useCallback(async () => {
     setLoad({ state: "loading" });
     try {
-      const body = await apiFetch("/api/project/stats", {}, fetcher);
+      const body = await apiFetch(`/api/project/stats?recent_limit=${PROJECT_ROWS}`, {}, fetcher);
       setLoad({ state: "ready", data: readStats(body.data) });
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
@@ -54,6 +62,8 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
       .then((body) => setAccount(readAccount(body.data)))
       .catch(() => setAccount(null));
   }, [refresh, fetcher]);
+
+  const firstName = account?.name.split(" ")[0];
 
   return (
     <DashboardShell
@@ -74,9 +84,10 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
       }
     >
       <div className="dash-head">
-        <h1 className="dash-title">Overview</h1>
-        <p className="dash-sub">Your projects&rsquo; feasibility at a glance</p>
+        <h1 className="dash-title">{firstName ? `Welcome back, ${firstName}` : "Overview"}</h1>
+        <p className="dash-sub">{load.state === "ready" ? summary(load.data) : "Where your feasibility studies stand"}</p>
       </div>
+
       {load.state === "loading" && <Skeleton />}
       {load.state === "error" && (
         <div className="dash-card dash-error" role="alert">
@@ -91,126 +102,192 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
   );
 }
 
+/** The header's one-line summary: "2 projects · 549 ha screened · 60% eligible · 1 report ready". */
+export function summary(d: DashboardData): string {
+  const parts = [`${d.projects} ${d.projects === 1 ? "project" : "projects"}`, `${formatNumber(d.assessedHa)} ha screened`];
+  if (d.eligibleHa + d.notEligibleHa > 0) parts.push(`${formatPct(d.eligiblePct)} eligible`);
+  parts.push(`${d.reportsReady} ${d.reportsReady === 1 ? "report" : "reports"} ready`);
+  return parts.join(" · ");
+}
+
 function Overview({ data, support }: { data: DashboardData; support: string }) {
-  const years = data.carbonByYear.length ? data.carbonByYear[data.carbonByYear.length - 1].year : 0;
+  const perHa = data.eligibleHa > 0 ? data.carbon.avg / data.eligibleHa : 0;
   return (
     <>
-      <ul className="dash-kpis" aria-label="Headline figures">
-        <Kpi icon="projects" value={formatNumber(data.projects)} label={data.projects === 1 ? "Project" : "Projects"} />
-        <Kpi icon="area" value={formatNumber(data.assessedHa)} unit="ha" label="Area assessed" />
-        <Kpi
-          icon="eligible"
+      <dl className="dash-band">
+        <Figure label="Projects" value={formatNumber(data.projects)} note={`${formatNumber(data.analyses)} analyses completed`} />
+        <Figure label="Area screened" value={formatNumber(data.assessedHa)} unit="ha" />
+        <Figure
+          label="Eligible area"
           value={formatNumber(data.eligibleHa)}
           unit="ha"
-          label="Eligible area"
-          note={data.assessedHa > 0 ? `${formatPct(data.eligiblePct)} of assessed` : undefined}
+          note={data.assessedHa > 0 ? `${formatPct(data.eligiblePct)} of screened` : undefined}
+          meter={data.assessedHa > 0 ? Math.min(data.eligiblePct, 100) : undefined}
         />
-        <Kpi
-          icon="carbon"
+        <Figure
+          label="Expected carbon"
           value={formatTonnes(data.carbon.avg)}
           unit="tCO₂e"
-          label="Carbon potential"
-          note={data.carbon.high > 0 ? `${formatTonnes(data.carbon.low)}–${formatTonnes(data.carbon.high)} range` : undefined}
+          note={perHa > 0 ? `${formatNumber(perHa)} t per eligible ha` : "Awaiting carbon analysis"}
         />
-        <Kpi icon="analyses" value={formatNumber(data.analyses)} label="Analyses completed" />
-      </ul>
+        <Figure label="Reports ready" value={formatNumber(data.reportsReady)} unit={`of ${formatNumber(data.projects)}`} />
+      </dl>
 
-      <div className="dash-grid is-two">
-        <Section title="Eligibility by area" sub="From each project's latest eligibility analysis">
-          <EligibilityDonut eligible={data.eligibleHa} notEligible={data.notEligibleHa} notAssessed={data.notAssessedHa} />
-        </Section>
-        <Section title="Projects by country" sub="Where your projects are">
-          {data.byCountry.length ? <CountryBars rows={data.byCountry} /> : <p className="dash-muted">No locations yet.</p>}
-        </Section>
-      </div>
-
-      <Section
-        title="Carbon removal over the crediting period"
-        sub={
-          years
-            ? `Cumulative tonnes CO₂e across your projects, year 1 to ${years} of each project`
-            : "Shown once a carbon analysis is complete"
-        }
-      >
-        {data.carbonByYear.length ? (
-          <CarbonChart points={data.carbonByYear} />
-        ) : (
-          <p className="dash-muted">No carbon estimate yet. It appears here when a project&rsquo;s carbon analysis finishes.</p>
-        )}
-      </Section>
-
-      <Section
-        title="Recent projects"
-        action={
-          <a className="dash-link" href="/projects-list">
-            View all
-          </a>
-        }
-      >
-        <div className="dash-table-wrap">
-          <table className="dash-table">
-            <thead>
-              <tr>
-                <th scope="col">Project</th>
-                <th scope="col">Type</th>
-                <th scope="col">Country</th>
-                <th scope="col" className="is-num">
-                  Area
-                </th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.recent.map((p) => (
-                <tr key={p.id || p.name}>
-                  <td>
-                    {p.id ? (
-                      <a className="dash-link is-strong" href={`/project/${encodeURIComponent(p.id)}`}>
-                        {p.name}
-                      </a>
-                    ) : (
-                      p.name
-                    )}
-                  </td>
-                  <td>{p.type}</td>
-                  <td>{p.country}</td>
-                  <td className="is-num">{formatNumber(p.hectares)} ha</td>
-                  <td>
-                    <span className={`dash-status is-${p.status.toLowerCase()}`}>{statusLabel(p.status)}</span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="dash-grid is-main">
+        <div className="dash-stack">
+          <Projects data={data} />
+          <CarbonOutlook points={data.carbonByYear} />
         </div>
-      </Section>
+        <div className="dash-stack is-side">
+          <Section title="Study progress" sub="Each analysis step, across your projects">
+            <StepProgress steps={data.steps} projects={data.projects} />
+          </Section>
+          <Section title="Eligibility" sub="By area, from each project's latest analysis">
+            <AreaSplit eligible={data.eligibleHa} notEligible={data.notEligibleHa} notAssessed={data.notAssessedHa} />
+          </Section>
+        </div>
+      </div>
 
       <Actions support={support} />
     </>
   );
 }
 
+function Projects({ data }: { data: DashboardData }) {
+  const more = data.projects - data.recent.length;
+  return (
+    <Section
+      title="Your projects"
+      sub={more > 0 ? `The ${data.recent.length} most recent of ${data.projects}` : undefined}
+      action={
+        <a className="dash-link" href="/projects-list">
+          View all
+        </a>
+      }
+    >
+      <div className="dash-table-wrap">
+        <table className="dash-table is-projects">
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col" className="is-num">
+                Area
+              </th>
+              <th scope="col">Eligible</th>
+              <th scope="col" className="is-num">
+                Carbon
+              </th>
+              <th scope="col">Study</th>
+              <th scope="col">Report</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.recent.map((p) => (
+              <tr key={p.id || p.name}>
+                <th scope="row">
+                  {p.id ? (
+                    <a className="dash-project" href={`/project/${encodeURIComponent(p.id)}`}>
+                      {p.name}
+                    </a>
+                  ) : (
+                    <span className="dash-project">{p.name}</span>
+                  )}
+                  <span className="dash-project-meta">
+                    {p.type} · {p.country}
+                  </span>
+                </th>
+                <td className="is-num">{formatNumber(p.hectares)} ha</td>
+                <td>
+                  {p.eligiblePct === null ? (
+                    <span className="dash-muted">Pending</span>
+                  ) : (
+                    <span className="dash-meter-cell">
+                      <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="dash-meter" aria-hidden="true">
+                        <rect x="0" y="0" width="100" height="6" className="dash-track" />
+                        <rect x="0" y="0" width={Math.min(Math.max(p.eligiblePct, 0), 100)} height="6" className="dash-fill is-eligible" />
+                      </svg>
+                      {formatPct(p.eligiblePct)}
+                    </span>
+                  )}
+                </td>
+                <td className="is-num">{p.carbon === null ? <span className="dash-muted">Pending</span> : <>{formatTonnes(p.carbon)} t</>}</td>
+                <td>
+                  <StepStrip steps={p.steps} />
+                </td>
+                <td>
+                  <span className={`dash-status is-${p.status.toLowerCase()}`}>{statusLabel(p.status)}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <StateKey />
+    </Section>
+  );
+}
+
+function CarbonOutlook({ points }: { points: CarbonPoint[] }) {
+  if (!points.length) {
+    return (
+      <Section title="Carbon outlook">
+        <p className="dash-muted">No carbon estimate yet. It appears here when a project&rsquo;s carbon analysis finishes.</p>
+      </Section>
+    );
+  }
+  const last = points[points.length - 1];
+  const milestones = [10, 20]
+    .map((year) => points.find((p) => p.year === year))
+    .filter((p): p is CarbonPoint => p !== undefined && p.year < last.year);
+  return (
+    <Section title="Carbon outlook" sub={`Cumulative removal across your projects, project year 1 to ${last.year}`}>
+      <div className="dash-outlook">
+        <div className="dash-outlook-side">
+          <dl className="dash-outlook-figures">
+            {[...milestones, last].map((p) => (
+              <div key={p.year}>
+                <dt>By year {p.year}</dt>
+                <dd>
+                  {formatTonnes(p.avg)} <span>tCO₂e</span>
+                </dd>
+                <dd className="dash-outlook-range">
+                  range {formatTonnes(p.low)}–{formatTonnes(p.high)}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="dash-outlook-note">Line: expected removal. Band: low to high estimate.</p>
+        </div>
+        <CarbonChart points={points} />
+      </div>
+    </Section>
+  );
+}
+
 function Actions({ support }: { support: string }) {
   return (
-    <ul className="dash-grid is-three dash-actions" aria-label="Next steps">
-      <li className="dash-card dash-action">
-        <h2 className="dash-card-title">Start a feasibility study</h2>
-        <p>Upload a boundary and we screen it for eligibility, carbon potential and risk.</p>
-        <a className="dash-btn is-solid" href="/projects-list">
+    <ul className="dash-actions" aria-label="Next steps">
+      <li>
+        <span>
+          <strong>Screen a new area.</strong> Upload a boundary; we check eligibility, carbon and risk.
+        </span>
+        <a className="dash-btn is-solid is-small" href="/projects-list">
           New project
         </a>
       </li>
-      <li className="dash-card dash-action">
-        <h2 className="dash-card-title">Your reports</h2>
-        <p>Read, download and share the feasibility reports for your projects.</p>
-        <a className="dash-btn" href="/reports">
+      <li>
+        <span>
+          <strong>Your reports.</strong> Read, download and share them.
+        </span>
+        <a className="dash-btn is-small" href="/reports">
           View reports
         </a>
       </li>
-      <li className="dash-card dash-action">
-        <h2 className="dash-card-title">Talk to an expert</h2>
-        <p>Questions about a result or the next step? Our team will help.</p>
-        <a className="dash-btn" href={`mailto:${support}`}>
+      <li>
+        <span>
+          <strong>Questions on a result?</strong> Our team will help.
+        </span>
+        <a className="dash-btn is-small" href={`mailto:${support}`}>
           Email us
         </a>
       </li>
@@ -223,7 +300,7 @@ function Empty({ support }: { support: string }) {
     <>
       <div className="dash-card dash-empty">
         <h2 className="dash-card-title">No projects yet</h2>
-        <p>Start your first feasibility study: upload a project boundary and your overview fills in as the analyses finish.</p>
+        <p>Upload your first project boundary. Your overview fills in as the eligibility, land use, soil, climate, species and carbon analyses finish.</p>
         <a className="dash-btn is-solid" href="/projects-list">
           New project
         </a>
@@ -248,61 +325,24 @@ function Section({ title, sub, action, children }: { title: string; sub?: string
   );
 }
 
-type KpiIcon = "projects" | "area" | "eligible" | "carbon" | "analyses";
-
-function Kpi({ icon, value, unit, label, note }: { icon: KpiIcon; value: string; unit?: string; label: string; note?: string }) {
+function Figure({ label, value, unit, note, meter }: { label: string; value: string; unit?: string; note?: string; meter?: number }) {
   return (
-    <li className="dash-kpi">
-      <KpiGlyph name={icon} />
-      <p className="dash-kpi-value">
+    <div className="dash-figure">
+      <dt>{label}</dt>
+      <dd className="dash-figure-value">
         {value}
-        {unit && <span className="dash-kpi-unit"> {unit}</span>}
-      </p>
-      <p className="dash-kpi-label">{label}</p>
-      {note && <p className="dash-kpi-note">{note}</p>}
-    </li>
-  );
-}
-
-function KpiGlyph({ name }: { name: KpiIcon }) {
-  const paths: Record<KpiIcon, ReactNode> = {
-    projects: (
-      <>
-        <path d="M4 20V9l8-5 8 5v11" />
-        <path d="M9 20v-6h6v6" />
-      </>
-    ),
-    area: (
-      <>
-        <path d="M4 7l5-3 6 3 5-3v13l-5 3-6-3-5 3V7z" />
-        <path d="M9 4v13M15 7v13" />
-      </>
-    ),
-    eligible: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M8.5 12.5l2.5 2.5 4.5-5" />
-      </>
-    ),
-    carbon: (
-      <>
-        <path d="M12 20c-4 0-7-3-7-7 0-5 7-9 7-9s7 4 7 9c0 4-3 7-7 7z" />
-        <path d="M12 20v-8M12 15l-3-2M12 13l3-2" />
-      </>
-    ),
-    analyses: (
-      <>
-        <circle cx="12" cy="12" r="8" />
-        <path d="M12 7.5V12l3 2" />
-      </>
-    ),
-  };
-  return (
-    <span className={`dash-kpi-icon is-${name}`} aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" focusable="false">
-        {paths[name]}
-      </svg>
-    </span>
+        {unit && <span> {unit}</span>}
+      </dd>
+      {meter !== undefined && (
+        <dd className="dash-figure-meter" aria-hidden="true">
+          <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="dash-meter">
+            <rect x="0" y="0" width="100" height="4" className="dash-track" />
+            <rect x="0" y="0" width={meter} height="4" className="dash-fill is-eligible" />
+          </svg>
+        </dd>
+      )}
+      {note && <dd className="dash-figure-note">{note}</dd>}
+    </div>
   );
 }
 
@@ -310,12 +350,8 @@ function Skeleton() {
   return (
     <div className="dash-skeleton" aria-busy="true" aria-live="polite">
       <span className="fe-visually-hidden">Loading your overview…</span>
-      <div className="dash-kpis">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <div key={i} className="dash-kpi is-ghost" />
-        ))}
-      </div>
-      <div className="dash-grid is-two">
+      <div className="dash-band is-ghost" />
+      <div className="dash-grid is-main">
         <div className="dash-card is-ghost" />
         <div className="dash-card is-ghost" />
       </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/layout/Brand";
 import { SkipLink } from "@/components/layout/PublicPage";
@@ -42,6 +43,26 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/**
+ * The pages this app serves itself. A link to one of them changes only the content (Next.js client navigation: the
+ * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
+ * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
+ */
+export const APP_ROUTES: readonly string[] = ["/dashboard"];
+
+function MenuLink({ href, className, current, children }: { href: string; className: string; current: boolean; children: ReactNode }) {
+  const props = { className, "aria-current": current ? ("page" as const) : undefined };
+  return APP_ROUTES.includes(href) ? (
+    <Link href={href} {...props}>
+      {children}
+    </Link>
+  ) : (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  );
+}
+
 export interface DashboardShellProps {
   current: string;
   /** The page's name in the top bar's trail. */
@@ -70,12 +91,12 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
       <SkipLink>Skip to the page</SkipLink>
 
       <aside className="dash-side" id="dash-menu" aria-label="Menu">
-        <a className="dash-logo" href="/dashboard" aria-label="Feasibility.Earth, overview">
+        <Link className="dash-logo" href="/dashboard" aria-label="Feasibility.Earth, overview">
           <Mark />
           <span className="dash-wordmark">
             feasibility<span>.earth</span>
           </span>
-        </a>
+        </Link>
 
         <div className="dash-account">
           <span className="dash-avatar" aria-hidden="true">
@@ -94,10 +115,10 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
               <ul>
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <a className="dash-nav-item" href={item.href} aria-current={item.href === current ? "page" : undefined}>
+                    <MenuLink className="dash-nav-item" href={item.href} current={item.href === current}>
                       {item.icon}
                       <span>{item.label}</span>
-                    </a>
+                    </MenuLink>
                   </li>
                 ))}
               </ul>
