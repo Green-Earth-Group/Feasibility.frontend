@@ -71,64 +71,114 @@ describe("AccountSettingsView: details", () => {
 });
 
 describe("AccountSettingsView: password", () => {
-  async function fill(current: string, next: string, confirm = next) {
+  const VERIFIED = { "POST /api/auth/verify-password": () => json(200, { success: true }) };
+
+  async function enterCurrent(current = OLD) {
     await userEvent.type(await screen.findByLabelText("Current password"), current);
-    await userEvent.type(screen.getByLabelText("New password"), next);
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
+  }
+  async function enterNew(next: string, confirm = next) {
+    await userEvent.type(await screen.findByLabelText("New password"), next);
     await userEvent.type(screen.getByLabelText("New password, again"), confirm);
     await userEvent.click(screen.getByRole("button", { name: "Change password" }));
   }
 
-  it("changes the password with the current one, then clears every field", async () => {
-    const { fetcher, calls } = api({ "POST /api/auth/change-password": () => json(200, { success: true, msg: "ok" }) });
+  it("starts with the current password only", async () => {
+    view(api().fetcher);
+    expect(await screen.findByLabelText("Current password")).toBeInTheDocument();
+    expect(screen.queryByLabelText("New password")).toBeNull();
+  });
+
+  it("checks the current password with the server, then hides it and asks for the new one", async () => {
+    const { fetcher, calls } = api(VERIFIED);
     view(fetcher);
-    await fill(OLD, NEW);
+    await enterCurrent();
+    expect(await screen.findByLabelText("New password")).toHaveFocus();
+    expect(screen.queryByLabelText("Current password")).toBeNull();
+    expect(calls.find((c) => c.path === "/api/auth/verify-password")?.body).toEqual({ current_password: OLD });
+  });
+
+  it("keeps a wrong current password on the first step", async () => {
+    const { fetcher } = api({
+      "POST /api/auth/verify-password": () => json(400, { success: false, code: "CURRENT_PASSWORD_WRONG", msg: "Your current password is not right." }),
+    });
+    view(fetcher);
+    await enterCurrent("not-the-password");
+    expect(await screen.findByText("Your current password is not right.")).toBeVisible();
+    expect(screen.getByLabelText("Current password")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Current password")).toHaveValue("");
+    expect(screen.queryByLabelText("New password")).toBeNull();
+  });
+
+  it("asks for nothing from the server without a current password", async () => {
+    const { fetcher, calls } = api();
+    view(fetcher);
+    await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    expect(screen.getByText("Enter your current password.")).toBeVisible();
+    expect(calls.some((c) => c.method === "POST")).toBe(false);
+  });
+
+  it("changes the password, sending the verified current one again, then starts over with nothing kept", async () => {
+    const { fetcher, calls } = api({ ...VERIFIED, "POST /api/auth/change-password": () => json(200, { success: true }) });
+    view(fetcher);
+    await enterCurrent();
+    await enterNew(NEW);
     expect(await screen.findByText(/Your password was changed/)).toBeInTheDocument();
     expect(calls.find((c) => c.path === "/api/auth/change-password")?.body).toEqual({ current_password: OLD, new_password: NEW });
     expect(screen.getByLabelText("Current password")).toHaveValue("");
-    expect(screen.queryByLabelText("New password")).toBeNull(); // back to the first step, nothing kept
-    expect(calls.filter((c) => c.method !== "GET" && c.path !== "/api/auth/change-password")).toEqual([]);
+    expect(screen.queryByLabelText("New password")).toBeNull();
   });
 
-  it("puts a wrong current password on its own field", async () => {
-    const { fetcher } = api({
-      "POST /api/auth/change-password": () => json(400, { success: false, code: "CURRENT_PASSWORD_WRONG", msg: "Your current password is not right." }),
-    });
+  it("checks the new password's rules in the browser before sending", async () => {
+    const { fetcher, calls } = api(VERIFIED);
     view(fetcher);
-    await fill("not-the-password", NEW);
-    expect(await screen.findByText("Your current password is not right.")).toBeVisible();
-    expect(screen.getByLabelText("Current password")).toHaveAttribute("aria-invalid", "true");
+    await enterCurrent();
+    await enterNew("short", "shorter");
+    expect(screen.getByText("Use at least 12 characters.")).toBeVisible();
+    expect(screen.getByText("The two new passwords are not the same.")).toBeVisible();
+    expect(calls.some((c) => c.path === "/api/auth/change-password")).toBe(false);
   });
 
-  it("shows the throttle's answer", async () => {
+  it("shows the server's policy answer on the new password", async () => {
+    const msg = "The password cannot be your email address.";
+    const { fetcher } = api({ ...VERIFIED, "POST /api/auth/change-password": () => json(422, { success: false, code: "PASSWORD_POLICY", msg }) });
+    view(fetcher);
+    await enterCurrent();
+    await enterNew(NEW);
+    expect(await screen.findByText(msg)).toBeVisible();
+    expect(screen.getByLabelText("New password")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("cancel goes back to the first step and forgets the current password", async () => {
+    view(api(VERIFIED).fetcher);
+    await enterCurrent();
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel" }));
+    expect(screen.getByLabelText("Current password")).toHaveValue("");
+    expect(screen.queryByLabelText("New password")).toBeNull();
+  });
+
+  it("shows the throttle's answer and goes back to the first step", async () => {
     const msg = "Too many attempts. Try again in 15 minutes.";
-    const { fetcher } = api({ "POST /api/auth/change-password": () => json(429, { success: false, code: "SIGNIN_THROTTLED", msg }) });
+    const { fetcher } = api({ "POST /api/auth/verify-password": () => json(429, { success: false, code: "SIGNIN_THROTTLED", msg }) });
     view(fetcher);
-    await fill(OLD, NEW);
+    await enterCurrent();
     expect(await screen.findByRole("alert")).toHaveTextContent(msg);
+    expect(screen.getByLabelText("Current password")).toBeInTheDocument();
   });
 
   it("points an account without a password to setting one", async () => {
-    const { fetcher } = api({ "POST /api/auth/change-password": () => json(409, { success: false, code: "NO_PASSWORD_SET", msg: "x" }) });
+    const { fetcher } = api({ "POST /api/auth/verify-password": () => json(409, { success: false, code: "NO_PASSWORD_SET", msg: "x" }) });
     view(fetcher);
-    await fill("anything", NEW);
+    await enterCurrent("anything");
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByRole("link", { name: "Set a password" })).toHaveAttribute("href", "/forgot-password");
-  });
-
-  it("asks for the new password only once the current one is in", async () => {
-    view(api().fetcher);
-    await userEvent.type(await screen.findByLabelText("Current password"), "o");
-    expect(screen.getByLabelText("New password")).toBeInTheDocument();
-    await userEvent.clear(screen.getByLabelText("Current password"));
-    expect(screen.queryByLabelText("New password")).toBeNull();
-    expect(screen.queryByLabelText("New password, again")).toBeNull();
   });
 
   it("shows and hides what was typed with the eye button", async () => {
     view(api().fetcher);
     const box = await screen.findByLabelText("Current password");
     expect(box).toHaveAttribute("type", "password");
-    const [eye] = screen.getAllByRole("button", { name: "Show password" });
+    const eye = screen.getByRole("button", { name: "Show password" });
     await userEvent.click(eye);
     expect(box).toHaveAttribute("type", "text");
     expect(eye).toHaveAttribute("aria-pressed", "true");
@@ -136,21 +186,11 @@ describe("AccountSettingsView: password", () => {
     expect(box).toHaveAttribute("type", "password");
   });
 
-  it("checks the rules in the browser before sending", async () => {
-    const { fetcher, calls } = api();
-    view(fetcher);
-    await fill(OLD, "short", "shorter");
-    expect(screen.getByText("Use at least 12 characters.")).toBeVisible();
-    expect(screen.getByText("The two new passwords are not the same.")).toBeVisible();
-    expect(calls.some((c) => c.path === "/api/auth/change-password")).toBe(false);
-  });
-
   it("sends a session that ended to sign-in and back", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
-    const { fetcher } = api({ "POST /api/auth/change-password": () => json(401, { success: false, code: "UNAUTHORIZED" }) });
-    view(fetcher);
-    await fill(OLD, NEW);
+    view(api({ "POST /api/auth/verify-password": () => json(401, { success: false, code: "UNAUTHORIZED" }) }).fetcher);
+    await enterCurrent();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount"));
   });
 });

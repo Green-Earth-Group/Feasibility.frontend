@@ -1,15 +1,15 @@
 "use client";
 
 import type { FormEvent, ReactNode } from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { ApiError, GENERIC_ERROR_MESSAGE, apiFetch } from "@/lib/api/client";
 import { type Account, readAccount } from "@/lib/dashboard";
 
 /**
  * GET /account: the signed-in holder's own settings. Their name (PATCH /api/auth/me), their email shown but not
- * editable (it is the sign-in address: support changes it), and their password (POST /api/auth/change-password:
- * the current one first; every other session ends, this browser stays signed in). The backend checks the session,
+ * editable (it is the sign-in address: support changes it), and their password (POST /api/auth/verify-password,
+ * then POST /api/auth/change-password: the current one first; every other session ends, this browser stays signed in). The backend checks the session,
  * the Origin and the password policy again (ISO/IEC 27001:2022 A.5.15, A.5.17, A.8.5); the page never keeps a
  * password after the request (GDPR Art. 32).
  */
@@ -183,6 +183,10 @@ export function passwordErrors(current: string, next: string, confirm: string): 
 }
 
 function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
+  // Two steps: the current password, checked by the server (POST /api/auth/verify-password); then, with that part
+  // hidden, the new one. The current password stays in this form's memory only until the change, a cancel or a
+  // reload, and the change sends it again: passing the first step grants nothing on its own.
+  const [step, setStep] = useState<"current" | "new">("current");
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -190,10 +194,63 @@ function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
   const [alert, setAlert] = useState<ReactNode>("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const firstRender = useRef(true);
 
-  async function submit(e: FormEvent) {
+  // Each step starts with the cursor in its first box (not on the page's first load).
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.getElementById(step === "new" ? "account-new" : "account-current")?.focus();
+  }, [step]);
+
+  function reset(to: "current" | "new" = "current") {
+    if (to === "current") setCurrent("");
+    setNext("");
+    setConfirm("");
+    setStep(to);
+  }
+
+  /** The answers both steps share; true when the error was handled here. */
+  function failed(err: unknown) {
+    if (!(err instanceof ApiError)) return setAlert(GENERIC_ERROR_MESSAGE);
+    if (err.status === 401) return window.location.assign(SIGN_IN_AGAIN);
+    if (err.code === "CURRENT_PASSWORD_WRONG") {
+      reset("current");
+      return setErrors({ current: err.message });
+    }
+    if (err.code === "PASSWORD_POLICY") return setErrors({ next: err.message });
+    if (err.code === "NO_PASSWORD_SET") {
+      return setAlert(
+        <>
+          You sign in with an emailed link, so there is no password to change. <a href="/forgot-password">Set a password</a> instead.
+        </>,
+      );
+    }
+    if (err.status === 429) reset("current");
+    setAlert(err.message);
+  }
+
+  async function verify(e: FormEvent) {
     e.preventDefault();
     setDone(false);
+    setAlert("");
+    if (!current) return setErrors({ current: "Enter your current password." });
+    setErrors({});
+    setBusy(true);
+    try {
+      await apiFetch("/api/auth/verify-password", { method: "POST", json: { current_password: current } }, fetcher);
+      setStep("new");
+    } catch (err) {
+      failed(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function change(e: FormEvent) {
+    e.preventDefault();
     setAlert("");
     const found = passwordErrors(current, next, confirm);
     setErrors(found);
@@ -201,68 +258,68 @@ function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
     setBusy(true);
     try {
       await apiFetch("/api/auth/change-password", { method: "POST", json: { current_password: current, new_password: next } }, fetcher);
-      setCurrent("");
-      setNext("");
-      setConfirm("");
+      reset("current");
       setDone(true);
     } catch (err) {
-      if (!(err instanceof ApiError)) {
-        setAlert(GENERIC_ERROR_MESSAGE);
-      } else if (err.status === 401) {
-        window.location.assign(SIGN_IN_AGAIN);
-        return;
-      } else if (err.code === "CURRENT_PASSWORD_WRONG") {
-        setErrors({ current: err.message });
-      } else if (err.code === "PASSWORD_POLICY") {
-        setErrors({ next: err.message });
-      } else if (err.code === "NO_PASSWORD_SET") {
-        setAlert(
-          <>
-            You sign in with an emailed link, so there is no password to change.{" "}
-            <a href="/forgot-password">Set a password</a> instead.
-          </>,
-        );
-      } else {
-        setAlert(err.message);
-      }
+      failed(err);
     } finally {
       setBusy(false);
     }
   }
 
+  function cancel() {
+    reset("current");
+    setErrors({});
+    setAlert("");
+  }
+
+  const alertBox = alert && (
+    <p className="dash-form-alert" role="alert">
+      {alert}
+    </p>
+  );
+
   return (
-    <form className="dash-card dash-settings-card" onSubmit={submit} noValidate aria-labelledby="account-password-title">
+    <form className="dash-card dash-settings-card" onSubmit={step === "current" ? verify : change} noValidate aria-labelledby="account-password-title">
       <h2 className="dash-card-title" id="account-password-title">
         Password
       </h2>
-      <p className="dash-card-sub">Changing it signs you out on every other device. You stay signed in here.</p>
-      <Field id="account-current" label="Current password" error={errors.current}>
-        {(p) => <PasswordInput {...p} value={current} onChange={setCurrent} autoComplete="current-password" />}
-      </Field>
-      {/* The new password is asked for only once the current one is in: one step at a time. */}
-      {current && (
+      {step === "current" ? (
         <>
+          <p className="dash-card-sub">First, enter your current password.</p>
+          <Field id="account-current" label="Current password" error={errors.current}>
+            {(p) => <PasswordInput {...p} value={current} onChange={setCurrent} autoComplete="current-password" />}
+          </Field>
+          {alertBox}
+          <div className="dash-settings-actions">
+            <p className="dash-form-ok" role="status">
+              {done ? "Your password was changed. You were signed out everywhere else." : ""}
+            </p>
+            <button type="submit" className="dash-btn is-solid" disabled={busy}>
+              {busy ? "Checking…" : "Continue"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="dash-card-sub">Choose a new password. Changing it signs you out on every other device; you stay signed in here.</p>
           <Field id="account-new" label="New password" hint={`At least ${PASSWORD_MIN} characters. Not your email address.`} error={errors.next}>
             {(p) => <PasswordInput {...p} value={next} onChange={setNext} autoComplete="new-password" />}
           </Field>
           <Field id="account-confirm" label="New password, again" error={errors.confirm}>
             {(p) => <PasswordInput {...p} value={confirm} onChange={setConfirm} autoComplete="new-password" />}
           </Field>
+          {alertBox}
+          <div className="dash-settings-actions">
+            <button type="button" className="dash-btn is-quiet" onClick={cancel} disabled={busy}>
+              Cancel
+            </button>
+            <button type="submit" className="dash-btn is-solid" disabled={busy}>
+              {busy ? "Changing…" : "Change password"}
+            </button>
+          </div>
         </>
       )}
-      {alert && (
-        <p className="dash-form-alert" role="alert">
-          {alert}
-        </p>
-      )}
-      <div className="dash-settings-actions">
-        <p className="dash-form-ok" role="status">
-          {done ? "Your password was changed. You were signed out everywhere else." : ""}
-        </p>
-        <button type="submit" className="dash-btn is-solid" disabled={busy}>
-          {busy ? "Changing…" : "Change password"}
-        </button>
-      </div>
     </form>
   );
 }
