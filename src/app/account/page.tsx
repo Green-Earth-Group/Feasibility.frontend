@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { AccountSettingsView } from "@/components/account/AccountSettingsView";
 import { Stylesheets } from "@/components/layout/Stylesheets";
 import { SITE } from "@/lib/config";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Your account · Feasibility.Earth" };
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Your account · Feasibility.Earth" }
 export default async function AccountPage() {
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect(`/login?next=${encodeURIComponent("/account")}`);
-  if (session.role === "admin") redirect(session.home);
+  if (session.role === "admin") redirect(STAFF_PAGE);
   return (
     <>
       <Stylesheets sheets={DASHBOARD_SHEETS} />

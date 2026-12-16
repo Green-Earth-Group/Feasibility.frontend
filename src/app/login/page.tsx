@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { LoginPage } from "@/components/pages/LoginPage";
 import { SITE, loginNotice } from "@/lib/config";
 import { DEFAULT_REDIRECT, signInReturn } from "@/lib/safeRedirect";
-import { signedInHome } from "@/lib/session";
+import { STAFF_PAGE, signedInHome } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Sign in · Feasibility.Earth" };
 
@@ -24,7 +24,8 @@ export default async function Login({ searchParams }: { searchParams: Search }) 
   const linkError = first(q.error) ?? null;
   if (notice === null && !linkError) {
     const home = await signedInHome((await headers()).get("cookie"));
-    if (home) redirect(wanted ?? home);
+    // A staff session goes to STAFF_PAGE whatever `next` asks: never into a client page.
+    if (home) redirect(home === STAFF_PAGE ? home : (wanted ?? home));
   }
   return (
     <LoginPage

@@ -5,7 +5,7 @@ import { ProjectView } from "@/components/projects/ProjectView";
 import { Stylesheets } from "@/components/layout/Stylesheets";
 import { SITE } from "@/lib/config";
 import { isProjectId } from "@/lib/project";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { PROJECT_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Project · Feasibility.Earth" };
@@ -19,6 +19,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect(`/login?next=${encodeURIComponent(isProjectId(id) ? `/project/${id}` : "/projects-list")}`);
+  if (session.role === "admin") redirect(STAFF_PAGE);
   if (session.role === "customer") redirect(session.home);
   if (!isProjectId(id)) redirect("/projects-list");
   return (

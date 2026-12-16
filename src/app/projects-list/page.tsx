@@ -5,7 +5,7 @@ import { ProjectsView } from "@/components/projects/ProjectsView";
 import { Stylesheets } from "@/components/layout/Stylesheets";
 import { SITE } from "@/lib/config";
 import { readQuery, queryString } from "@/lib/projects";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Projects · Feasibility.Earth" };
@@ -21,6 +21,7 @@ export default async function ProjectsList({ searchParams }: { searchParams: Sea
   const query = readQuery(toParams(await searchParams));
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect(`/login?next=${encodeURIComponent(`/projects-list${queryString(query)}`)}`);
+  if (session.role === "admin") redirect(STAFF_PAGE);
   if (session.role === "customer") redirect(session.home);
   return (
     <>

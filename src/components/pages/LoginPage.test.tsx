@@ -66,7 +66,7 @@ describe("LoginPage", () => {
   it("ends with the start link, then the copyright and the privacy policy in a new tab", () => {
     const { container } = render(<LoginPage {...base} />);
     // /start, not "/": "/" now sends everyone to /login, so a link there would loop back to this page.
-    expect(screen.getByRole("link", { name: "Start here" })).toHaveAttribute("href", "/start");
+    expect(screen.getByRole("link", { name: "Start here" })).toHaveAttribute("href", "/?study=");
     expect(container.querySelector(".auth-footnote")).toHaveTextContent("New project? Start here");
     expect(container.querySelector("main .auth-legal")).toHaveTextContent("© 2026 Green Earth Group NV");
     const privacy = screen.getByRole("link", { name: "Privacy Policy" });

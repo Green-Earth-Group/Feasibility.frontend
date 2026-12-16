@@ -3,6 +3,7 @@ import { AuthSplit } from "@/components/layout/AuthSplit";
 import { Alert } from "@/components/ui/Alert";
 import { Card } from "@/components/ui/Card";
 import type { LoginNotice } from "@/lib/config";
+import { NEW_STUDY_HREF } from "@/lib/routes";
 
 /**
  * The whole sign-in page: the framed split layout (AuthSplit), the card with its notices, the form, and
@@ -49,7 +50,7 @@ export function LoginPage({ linksOn, notice, linkError, nextPath, linkNext, supp
         <p className="auth-footnote">
           New project?{" "}
           {/* /start is the backend's order form until it is ported: a full page load, not a client route. */}
-          <a href="/start">Start here</a>
+          <a href={NEW_STUDY_HREF}>Start here</a>
         </p>
       </Card>
     </AuthSplit>

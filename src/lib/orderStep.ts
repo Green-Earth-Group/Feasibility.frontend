@@ -278,11 +278,24 @@ export function dollars(cents: number): string {
 
 const STRIPE = "https://checkout.stripe.com/";
 
-/** Whether the browser may follow a checkout address: Stripe's, or the one the server names (its staging stub). */
-export function followable(url: unknown, serverPrefix: string): url is string {
+/**
+ * Whether the browser may follow a checkout address: Stripe's, or the one the server names (its staging stub) only
+ * when that is on this site's own origin. The stub is served by this site (feasibility-earth-app stripe_stub.py
+ * ``stub_prefix``: the public base), so a prefix naming any other host is never followed, whatever the server sends.
+ */
+export function followable(url: unknown, serverPrefix: string, ownOrigin: string): url is string {
   if (typeof url !== "string") return false;
-  const prefixes = [STRIPE, serverPrefix].filter((p) => /^https:\/\/[^/]+\//.test(p));
+  const prefixes = [STRIPE];
+  if (/^https?:\/\/[^/]+\//.test(serverPrefix) && sameOrigin(serverPrefix, ownOrigin)) prefixes.push(serverPrefix);
   return prefixes.some((p) => url.startsWith(p));
+}
+
+function sameOrigin(prefix: string, ownOrigin: string): boolean {
+  try {
+    return new URL(prefix).origin === new URL(ownOrigin).origin;
+  } catch {
+    return false;
+  }
 }
 
 /** The next read of a running check, in ms (order_method.js: fast for 20 s, then slower; the server may say). */

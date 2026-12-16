@@ -810,7 +810,7 @@ function Study({ step, base, fetcher, locked, lock, titleRef, go, reload }: { st
       setAlert(TEXT.network);
       return;
     }
-    if (answer.status === 200 && followable(answer.data.checkout_url, step.checkoutPrefix)) {
+    if (answer.status === 200 && followable(answer.data.checkout_url, step.checkoutPrefix, window.location.origin)) {
       go(answer.data.checkout_url as string);
       return;
     }

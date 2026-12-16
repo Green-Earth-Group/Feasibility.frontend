@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { DashboardView } from "@/components/dashboard/DashboardView";
 import { Stylesheets } from "@/components/layout/Stylesheets";
 import { SITE } from "@/lib/config";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Overview · Feasibility.Earth" };
@@ -18,6 +18,7 @@ export const metadata: Metadata = { title: "Overview · Feasibility.Earth" };
 export default async function Dashboard() {
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect("/login?next=%2Fdashboard");
+  if (session.role === "admin") redirect(STAFF_PAGE);
   if (session.role === "customer") redirect(session.home);
   return (
     <>

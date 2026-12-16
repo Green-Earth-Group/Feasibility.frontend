@@ -1,5 +1,7 @@
 "use client";
 
+import { NEW_STUDY_HREF } from "@/lib/routes";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -44,7 +46,7 @@ export const NAV: NavGroup[] = [
 ];
 
 /** The order form for a new study (the backend's "/" with ?study=: both studies, as plain "/" now signs in). */
-export const NEW_STUDY_HREF = "/?study=";
+export { NEW_STUDY_HREF } from "@/lib/routes";
 
 /** A customer's menu: they order studies but have no project workspace. */
 export const CUSTOMER_NAV: NavGroup[] = [

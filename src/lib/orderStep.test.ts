@@ -43,14 +43,18 @@ describe("confirmLabel", () => {
 });
 
 describe("followable", () => {
+  const OWN = "https://app.example.org";
   it.each([
     ["https://checkout.stripe.com/c/pay/cs_test_1", "https://checkout.stripe.com/", true],
-    ["https://stub.example.org/checkout/1", "https://stub.example.org/", true],
+    ["https://app.example.org/stub/checkout/1", "https://app.example.org/stub/checkout/", true],
+    // A prefix on another host is never followed, even when the server names it (review of #36).
+    ["https://stub.example.org/checkout/1", "https://stub.example.org/", false],
+    ["https://evil.example/pay", "https://evil.example/", false],
     ["https://evil.example/checkout.stripe.com/", "https://checkout.stripe.com/", false],
     ["javascript:alert(1)", "javascript:", false],
     ["/order/x", "/", false],
     [42, "https://checkout.stripe.com/", false],
-  ])("follows %s with the prefix %s: %s", (url, prefix, ok) => expect(followable(url, prefix)).toBe(ok));
+  ])("follows %s with the prefix %s: %s", (url, prefix, ok) => expect(followable(url, prefix, OWN)).toBe(ok));
 });
 
 describe("helpers", () => {

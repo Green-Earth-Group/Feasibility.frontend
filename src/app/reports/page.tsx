@@ -5,7 +5,7 @@ import { Stylesheets } from "@/components/layout/Stylesheets";
 import { ReportsView } from "@/components/reports/ReportsView";
 import { SITE } from "@/lib/config";
 import { readReportQuery, reportQueryString } from "@/lib/reports";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Reports · Feasibility.Earth" };
@@ -21,6 +21,7 @@ export default async function Reports({ searchParams }: { searchParams: SearchPa
   const query = readReportQuery(toParams(await searchParams));
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect(`/login?next=${encodeURIComponent(`/reports${reportQueryString(query)}`)}`);
+  if (session.role === "admin") redirect(STAFF_PAGE);
   if (session.role === "customer") redirect(session.home);
   return (
     <>

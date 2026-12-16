@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { Stylesheets } from "@/components/layout/Stylesheets";
 import { MethodologyView } from "@/components/methodology/MethodologyView";
 import { SITE } from "@/lib/config";
-import { sessionState } from "@/lib/session";
+import { STAFF_PAGE, sessionState } from "@/lib/session";
 import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "VM0047 methodology · Feasibility.Earth" };
@@ -16,6 +16,7 @@ export const metadata: Metadata = { title: "VM0047 methodology · Feasibility.Ea
 export default async function Methodology() {
   const session = await sessionState((await headers()).get("cookie"));
   if (!session) redirect(`/login?next=${encodeURIComponent("/methodology")}`);
+  if (session.role === "admin") redirect(STAFF_PAGE);
   if (session.role === "customer") redirect(session.home);
   return (
     <>

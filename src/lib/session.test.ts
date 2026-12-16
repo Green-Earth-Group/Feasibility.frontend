@@ -47,10 +47,14 @@ describe("signedInHome", () => {
 });
 
 describe("signedInHome, whoever is signed in", () => {
-  it("sends on every signed-in visitor, staff included: the sign-in pages are only for visitors without a session", async () => {
-    for (const [role, home] of [["admin", "/dashboard"], ["client", "/dashboard"], ["customer", "/account"]]) {
+  it("sends every signed-in client or customer to their home: the sign-in pages are only for visitors without a session", async () => {
+    for (const [role, home] of [["client", "/dashboard"], ["customer", "/account"]]) {
       expect(await signedInHome("access_token=x", answer(200, { signed_in: true, role, home }))).toBe(home);
     }
+  });
+
+  it("sends a staff session to the staff page, never into the client app", async () => {
+    expect(await signedInHome("access_token=x", answer(200, { signed_in: true, role: "admin", home: "/dashboard" }))).toBe("/staff");
   });
 });
 

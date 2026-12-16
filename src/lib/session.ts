@@ -47,9 +47,14 @@ export async function sessionState(cookieHeader: string | null, fetcher: typeof 
   }
 }
 
-/** The signed-in visitor's own home page (a path on this site), or null. */
+/** Where a staff session goes in this app (it serves clients and customers; staff use the admin app). */
+export const STAFF_PAGE = "/staff";
+
+/** The signed-in visitor's own page in this app (a path on this site), or null: a staff session's is STAFF_PAGE. */
 export async function signedInHome(cookieHeader: string | null, fetcher: typeof fetch = fetch): Promise<string | null> {
-  return (await sessionState(cookieHeader, fetcher))?.home ?? null;
+  const session = await sessionState(cookieHeader, fetcher);
+  if (!session) return null;
+  return session.role === "admin" ? STAFF_PAGE : session.home;
 }
 
 function hasCookie(header: string, name: string): boolean {
