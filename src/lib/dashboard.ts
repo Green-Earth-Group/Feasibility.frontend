@@ -9,6 +9,9 @@
 
 export interface Account {
   name: string;
+  /** The name's two parts, for the account page's form ("" from a backend that does not send them yet). */
+  firstName: string;
+  lastName: string;
   initials: string;
   email: string;
   role: string;
@@ -169,7 +172,14 @@ export function readAccount(data: unknown): Account | null {
   const d = obj(data);
   const name = str(d.name);
   if (!name) return null;
-  return { name, initials: str(d.initials, name.slice(0, 2).toUpperCase()), email: str(d.email), role: str(d.role) };
+  return {
+    name,
+    firstName: str(d.first_name),
+    lastName: str(d.last_name),
+    initials: str(d.initials, name.slice(0, 2).toUpperCase()),
+    email: str(d.email),
+    role: str(d.role),
+  };
 }
 
 // ── Formats ────────────────────────────────────────────────────────────────────────────────────────────────────

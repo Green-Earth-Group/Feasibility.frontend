@@ -89,12 +89,17 @@ describe("readStats", () => {
 
 describe("readAccount", () => {
   it("keeps the display fields", () => {
-    expect(readAccount({ name: "Jay Ndungu", initials: "JN", email: "jay@example.org", role: "Client", role_key: "client", id: "x" })).toEqual({
+    expect(readAccount({ name: "Jay Ndungu", first_name: "Jay", last_name: "Ndungu", initials: "JN", email: "jay@example.org", role: "Client", role_key: "client", id: "x" })).toEqual({
       name: "Jay Ndungu",
+      firstName: "Jay",
+      lastName: "Ndungu",
       initials: "JN",
       email: "jay@example.org",
       role: "Client",
     });
+  });
+  it("reads a missing first or last name as empty (an older backend)", () => {
+    expect(readAccount({ name: "Jay" })).toMatchObject({ firstName: "", lastName: "" });
   });
   it("is null without a name", () => {
     expect(readAccount({})).toBeNull();

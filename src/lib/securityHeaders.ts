@@ -21,7 +21,7 @@ export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: bo
 }
 
 /** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
-export const NO_STORE_PATHS = ["/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new"];
+export const NO_STORE_PATHS = ["/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/account", "/account/orders"];
 
 /** Pages whose address may carry a secret (the reset token): the address is never sent on as a Referer. */
 export const NO_REFERRER_PATHS = ["/reset-password"];

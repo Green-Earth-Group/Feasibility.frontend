@@ -150,9 +150,11 @@ describe("the menu", () => {
     for (const item of NAV.flatMap((g) => g.items)) {
       const link = screen.getByRole("link", { name: item.label });
       expect(link).toHaveAttribute("href", item.href);
-      expect(APP_ROUTES.includes(item.href)).toBe(["/dashboard", "/projects-list"].includes(item.href));
+      expect(APP_ROUTES.includes(item.href)).toBe(["/dashboard", "/projects-list", "/account/orders"].includes(item.href));
     }
     expect(APP_ROUTES).toContain("/projects/new");
+    expect(APP_ROUTES).toContain("/account");
+    expect(screen.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account");
   });
 
   it("opens the new-project page from the top bar", async () => {

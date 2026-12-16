@@ -55,7 +55,7 @@ describe("the front door", () => {
   });
 
   it("runs on /", () => expect(config.matcher).toContain("/"));
-  it.each(["/projects-list", "/projects/new"])("runs on %s, so the projects pages get this app's CSP and are never cached", (path) => {
+  it.each(["/projects-list", "/projects/new", "/account", "/account/orders"])("runs on %s, so the signed-in pages get this app's CSP and are never cached", (path) => {
     expect(config.matcher).toContain(path);
     expect(NO_STORE_PATHS).toContain(path);
   });
