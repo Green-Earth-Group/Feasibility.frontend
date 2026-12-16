@@ -5,7 +5,7 @@ import { NO_STORE_PATHS } from "@/lib/securityHeaders";
  * every request itself. GDPR Art. 25: staff views of every customer's data are not reachable through this app.
  */
 import { NextRequest } from "next/server";
-import { config, isStaffOnly, middleware } from "./middleware";
+import { config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
 
 describe("isStaffOnly", () => {
   it.each(["/admin", "/admin/orders", "/admin/projects/abc/review", "/api/admin/orders", "/api/docs", "/api/docs/openapi.json", "/api/internal/metrics", "/ADMIN/orders", "//admin/orders"])(
@@ -58,6 +58,13 @@ describe("the front door", () => {
   it.each(["/projects-list", "/projects/new"])("runs on %s, so the projects pages get this app's CSP and are never cached", (path) => {
     expect(config.matcher).toContain(path);
     expect(NO_STORE_PATHS).toContain(path);
+  });
+
+  it("runs on /project/{id}, and leaves /project/{id}?view=… to the backend's page and headers", () => {
+    expect(config.matcher).toContain("/project/:id");
+    expect(isClassicProjectView("/project/6b12c0609434c670b1286937", new URLSearchParams("view=report"))).toBe(true);
+    expect(isClassicProjectView("/project/6b12c0609434c670b1286937", new URLSearchParams())).toBe(false);
+    expect(isClassicProjectView("/project/6b12c0609434c670b1286937/print", new URLSearchParams("view=x"))).toBe(false);
   });
 
   it("runs on /dashboard, so the overview gets this app's CSP and is never cached", () => {

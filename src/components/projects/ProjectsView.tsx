@@ -248,9 +248,9 @@ function ProjectTable({ rows, onDelete }: { rows: ProjectRow[]; onDelete: (p: Pr
             <tr key={p.id || p.name}>
               <th scope="row">
                 {p.id ? (
-                  <a className="dash-project" href={`/project/${encodeURIComponent(p.id)}`}>
+                  <Link className="dash-project" href={`/project/${encodeURIComponent(p.id)}`}>
                     {p.name}
-                  </a>
+                  </Link>
                 ) : (
                   <span className="dash-project">{p.name}</span>
                 )}
