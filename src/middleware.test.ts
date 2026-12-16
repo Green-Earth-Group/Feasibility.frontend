@@ -5,7 +5,7 @@ import { NO_STORE_PATHS } from "@/lib/securityHeaders";
  * every request itself. GDPR Art. 25: staff views of every customer's data are not reachable through this app.
  */
 import { NextRequest } from "next/server";
-import { config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
+import { ORDER_PAGE, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
 
 describe("isStaffOnly", () => {
   it.each(["/admin", "/admin/orders", "/admin/projects/abc/review", "/api/admin/orders", "/api/docs", "/api/docs/openapi.json", "/api/internal/metrics", "/ADMIN/orders", "//admin/orders"])(
@@ -47,11 +47,33 @@ describe("the front door", () => {
     expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/login");
   });
 
-  it.each(["/?code=SPRING", "/?study=full", "/?edit=abc"])("leaves an order-form link %s to the backend", (url) => {
-    const response = middleware(new NextRequest(`http://localhost:3000${url}`));
+  it("leaves the order form's \"Edit details\" link (?edit=) to the backend, with its own headers", () => {
+    const response = middleware(new NextRequest("http://localhost:3000/?edit=abc"));
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.get("Content-Security-Policy")).toBeNull();
+  });
+
+  it.each(["/?code=SPRING", "/?study=full", "/?study=&utm_source=mail"])("shows this app's order page for %s, at the same address, never cached", (url) => {
+    const response = middleware(new NextRequest(`http://localhost:3000${url}`));
+    expect(response.headers.get("location")).toBeNull();
+    const target = new URL(response.headers.get("x-middleware-rewrite") ?? "");
+    expect(target.pathname).toBe(ORDER_PAGE);
+    expect(target.search).toBe(new URL(`http://localhost:3000${url}`).search);
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+    // The order page alone may frame the spam check.
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-src https://challenges.cloudflare.com");
+  });
+
+  it("allows the spam check on the order page only", () => {
+    expect(config.matcher).toContain(ORDER_PAGE);
+    expect(middleware(new NextRequest(`http://localhost:3000${ORDER_PAGE}`)).headers.get("Content-Security-Policy")).toContain("challenges.cloudflare.com");
+    for (const path of ["/login", "/dashboard", "/account"]) {
+      const csp = middleware(new NextRequest(`http://localhost:3000${path}`)).headers.get("Content-Security-Policy") ?? "";
+      expect(csp).toContain("frame-src 'none'");
+      expect(csp).not.toContain("challenges.cloudflare.com");
+    }
   });
 
   it("runs on /", () => expect(config.matcher).toContain("/"));

@@ -4,11 +4,11 @@
  * carry a per-request nonce ('strict-dynamic' lets them load the chunks they import). No inline style is allowed,
  * as before: stylesheets are files.
  */
-export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: boolean } = {}): string {
+export function contentSecurityPolicy(nonce: string, { dev = false, turnstile = false }: { dev?: boolean; turnstile?: boolean } = {}): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    "frame-src 'none'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${turnstile ? ` ${TURNSTILE}` : ""}${dev ? " 'unsafe-eval'" : ""}`,
+    `frame-src ${turnstile ? TURNSTILE : "'none'"}`,
     "style-src 'self'",
     "img-src 'self' data:",
     "font-src 'self'",
@@ -19,6 +19,10 @@ export function contentSecurityPolicy(nonce: string, { dev = false }: { dev?: bo
     "frame-ancestors 'none'",
   ].join("; ");
 }
+
+/** Cloudflare Turnstile, the spam check of the order page only (the backend's _TURNSTILE). Under 'strict-dynamic' its
+ * script is loaded by the page's own nonced script; the host is listed for browsers without 'strict-dynamic'. */
+export const TURNSTILE = "https://challenges.cloudflare.com";
 
 /** Pages whose answer depends on who asks, or that take credentials: never stored by a cache. */
 export const NO_STORE_PATHS = ["/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/account", "/account/orders"];
