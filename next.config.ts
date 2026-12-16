@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   // This folder is the project root (a lockfile further up the disk is not ours).
   outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
   poweredByHeader: false,
+  // No dev-tools badge: it styles itself with inline <style> tags, which the pages' CSP (style-src 'self',
+  // src/lib/securityHeaders.ts) blocks, so it showed as a bare grey box in the corner. Build errors still show in
+  // the terminal. Production never had the badge.
+  devIndicators: false,
   async rewrites() {
     return {
       beforeFiles: [],

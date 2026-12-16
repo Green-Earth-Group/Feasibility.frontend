@@ -1,0 +1,237 @@
+/* The sign-in pages (owner request 2026-12-16): one framed panel on a dark backdrop, in Feasibility.Earth's own
+   colours and type. On the left, on white: the logo, the title in Bricolage Grotesque, the form, the start link,
+   then the copyright and the privacy link on the bottom edge. On the right: the picture panel, with topographic
+   contour lines fading down over it, the logo mark's three bands as the seam between the two halves, and a caption
+   band. Below 900px the picture panel is dropped and the form fills the screen.
+
+   The picture is --auth-photo (unset until a photo is chosen; then the panel shows the brand's dark ink and orange
+   glow). This file is this app's own. login.css stays a byte-for-byte copy of the backend's, and everything here is
+   scoped to .auth-split, so no other page changes. Colours are brand.css tokens. Sizes and spacing are the tokens
+   below; the rules use only these tokens. */
+
+.auth-split {
+  --auth-photo: none;
+  --auth-glow: radial-gradient(120% 80% at 85% 10%, rgba(232, 112, 32, 0.5), transparent 60%),
+    radial-gradient(90% 70% at 10% 95%, rgba(224, 64, 32, 0.3), transparent 65%);
+  --auth-contours: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27700%27 height=%27640%27 viewBox=%270 0 700 640%27 preserveAspectRatio=%27xMidYMid slice%27 fill=%27none%27 stroke=%27white%27 stroke-opacity=%270.2%27 stroke-width=%271.1%27%3E%3Cpath d=%27M-20 60C80 42 160 78 260 60S440 34 520 64 640 78 720 60%27/%3E%3Cpath d=%27M-20 116C80 92 160 140 260 116S440 84 520 120 640 140 720 116%27/%3E%3Cpath d=%27M-20 172C80 142 160 202 260 172S440 134 520 176 640 202 720 172%27/%3E%3Cpath d=%27M-20 228C80 210 160 246 260 228S440 202 520 232 640 246 720 228%27/%3E%3Cpath d=%27M-20 284C80 260 160 308 260 284S440 252 520 288 640 308 720 284%27/%3E%3Cpath d=%27M-20 340C80 310 160 370 260 340S440 302 520 344 640 370 720 340%27/%3E%3Cpath d=%27M-20 396C80 378 160 414 260 396S440 370 520 400 640 414 720 396%27/%3E%3Cpath d=%27M-20 452C80 428 160 476 260 452S440 420 520 456 640 476 720 452%27/%3E%3Cpath d=%27M-20 508C80 478 160 538 260 508S440 470 520 512 640 538 720 508%27/%3E%3Cpath d=%27M-20 564C80 546 160 582 260 564S440 538 520 568 640 582 720 564%27/%3E%3Cellipse cx=%27470%27 cy=%27150%27 rx=%2770%27 ry=%2734%27/%3E%3Cellipse cx=%27470%27 cy=%27150%27 rx=%2740%27 ry=%2718%27/%3E%3Cellipse cx=%27470%27 cy=%27150%27 rx=%2714%27 ry=%276%27/%3E%3Cellipse cx=%27150%27 cy=%27420%27 rx=%2760%27 ry=%2726%27/%3E%3Cellipse cx=%27150%27 cy=%27420%27 rx=%2728%27 ry=%2711%27/%3E%3C/svg%3E");
+  --auth-band-1: #E04020;
+  --auth-band-2: #E87020;
+  --auth-band-3: #E8A020;
+  --auth-caption-bg: rgba(26, 26, 24, 0.6);
+  --auth-ring: rgba(200, 56, 26, 0.22);
+  --auth-frame-inset: clamp(16px, 4vh, 40px);
+  --auth-seam: 6px;
+  --auth-field-radius: 10px;
+  --auth-font: 'Work Sans', Helvetica, Arial, sans-serif;
+  --auth-font-display: 'Bricolage Grotesque', 'Work Sans', sans-serif;
+  --auth-space-1: 8px;
+  --auth-space-2: 12px;
+  --auth-space-3: 16px;
+  --auth-space-4: 24px;
+  --auth-space-5: 32px;
+  --auth-space-6: 56px;
+
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: var(--auth-frame-inset);
+  background: var(--auth-glow), var(--fe-ink);
+  color: var(--fe-ink);
+  font-family: var(--auth-font);
+}
+
+.auth-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: var(--fe-radius-card);
+  background: var(--fe-surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Left: the form. */
+.auth-panel {
+  display: flex;
+  flex-direction: column;
+  padding: var(--auth-space-4) var(--auth-space-6) var(--auth-space-3);
+}
+.auth-panel-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.auth-panel .fe-logo { align-self: flex-start; margin-bottom: var(--auth-space-3); }
+.auth-panel h1 {
+  margin: 0;
+  color: var(--fe-ink);
+  font-family: var(--auth-font-display);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+.auth-intro { margin: var(--auth-space-1) 0 var(--auth-space-3); color: var(--fe-muted); font-size: 17px; }
+
+.auth-split .auth-card {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.auth-split .auth-card > .fe-alert { margin-bottom: var(--auth-space-2); }
+
+.auth-split .fe-field { margin-top: var(--auth-space-3); }
+.auth-split .fe-field label,
+.auth-split .fe-check {
+  color: var(--fe-ink);
+  font-family: var(--auth-font);
+  font-size: 14px;
+  font-weight: 600;
+}
+.auth-split .fe-input {
+  border: 1.5px solid var(--fe-border);
+  border-radius: var(--auth-field-radius);
+  background: var(--fe-surface);
+  color: var(--fe-ink);
+  font-family: var(--auth-font);
+}
+.auth-split .fe-input:hover { border-color: var(--fe-field-border); }
+.auth-split .fe-input:focus {
+  border-color: var(--fe-action);
+  outline: 0;
+  box-shadow: 0 0 0 4px var(--auth-ring);
+}
+.auth-split .fe-check input { accent-color: var(--fe-action); }
+.auth-split .auth-eye:hover { color: var(--fe-action); }
+
+.auth-split .auth-hint { margin-top: var(--auth-space-1); color: var(--fe-muted); font-size: 14px; }
+.auth-split .auth-password > .auth-hint:last-child { text-align: center; }
+.auth-split .auth-actions { margin-top: var(--auth-space-3); }
+.auth-split .fe-btn {
+  padding: 14px 24px;
+  border-radius: var(--auth-field-radius);
+  font-family: var(--auth-font);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.auth-split .fe-btn-primary:hover,
+.auth-split .fe-btn-amber:hover { box-shadow: 0 0 0 4px var(--auth-ring); transform: none; }
+
+.auth-split a { color: var(--fe-action); font-weight: 600; text-decoration: none; }
+.auth-split a:hover { color: var(--fe-action-hover); text-decoration: underline; }
+.auth-split .fe-alert a { text-decoration: underline; }
+
+.auth-split .auth-footnote {
+  margin: var(--auth-space-3) 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--fe-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.auth-legal {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--auth-space-3);
+  margin: var(--auth-space-3) 0 0;
+  color: var(--fe-muted);
+  font-size: 14px;
+}
+.auth-split .auth-legal a { color: var(--fe-muted); font-weight: 400; }
+
+/* Right: the picture, the contour lines over it, the logo bands as the seam, and the caption band. */
+.auth-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--auth-photo) center / cover no-repeat, var(--auth-glow), var(--fe-ink);
+  color: var(--fe-on-dark);
+}
+.auth-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--auth-contours) center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(#000 20%, transparent 85%);
+  mask-image: linear-gradient(#000 20%, transparent 85%);
+}
+.auth-visual::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--auth-seam) * 3);
+  background: linear-gradient(
+    90deg,
+    var(--auth-band-1) 0 33.3%,
+    var(--auth-band-2) 33.3% 66.6%,
+    var(--auth-band-3) 66.6% 100%
+  );
+}
+.auth-caption {
+  position: relative;
+  padding: var(--auth-space-5) var(--auth-space-5) var(--auth-space-5) calc(var(--auth-space-5) + var(--auth-seam) * 3);
+  background: var(--auth-caption-bg);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.auth-caption-eyebrow {
+  margin: 0 0 var(--auth-space-2);
+  color: var(--fe-orange-light);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.auth-caption-title {
+  max-width: 18em;
+  margin: 0;
+  color: var(--fe-on-dark);
+  font-family: var(--auth-font-display);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.auth-caption-meta {
+  margin: var(--auth-space-3) 0 0;
+  color: var(--fe-on-dark-muted);
+  font-size: 14px;
+}
+
+/* Tablets and phones: the form alone. */
+@media (max-width: 900px) {
+  .auth-split { --auth-frame-inset: 0px; }
+  .auth-frame { grid-template-columns: minmax(0, 1fr); border-radius: 0; box-shadow: none; }
+  .auth-visual { display: none; }
+  .auth-panel { padding: var(--auth-space-4) var(--auth-space-3); }
+}
+
+/* Short windows (a 1280x720 laptop): a smaller title and closer spacing, so the form still fits without scrolling. */
+@media (min-width: 901px) and (max-height: 760px) {
+  .auth-panel h1 { font-size: 32px; }
+  .auth-panel .fe-logo { margin-bottom: var(--auth-space-2); }
+  .auth-intro { margin-bottom: var(--auth-space-2); font-size: 16px; }
+  .auth-split .fe-field { margin-top: var(--auth-space-2); }
+  .auth-legal { margin-top: var(--auth-space-2); }
+}
+
+/* The honeypot (src/components/ui/Honeypot.tsx): off-screen, not display:none, so a bot sees an ordinary field. */
+.auth-hp {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

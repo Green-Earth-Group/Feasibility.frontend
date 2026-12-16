@@ -6,6 +6,8 @@ export const STYLESHEETS = {
   fonts: "/static/css/fonts.css",
   brand: "/static/css/brand.css",
   login: "/static/css/login.css",
+  /** This app's own (not a backend copy): the co2.expert look of the sign-in pages, scoped to .auth-split. */
+  auth: "/static/css/auth.css",
   order: "/static/css/order.css",
   orderAdmin: "/static/css/order_admin.css",
   main: "/static/css/main.css",
