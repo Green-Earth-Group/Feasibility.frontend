@@ -3,7 +3,7 @@
  * The app never reads the token: it forwards the visitor's own Cookie header to the backend and trusts only a home
  * path on this site. GDPR Art. 5(1)(c): the answer it uses holds no personal data.
  */
-import { signedInHome } from "./session";
+import { sessionState, signedInHome } from "./session";
 
 const answer = (status: number, body: unknown) =>
   vi.fn(async () => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }));
@@ -51,5 +51,26 @@ describe("signedInHome, whoever is signed in", () => {
     for (const [role, home] of [["admin", "/dashboard"], ["client", "/dashboard"], ["customer", "/account"]]) {
       expect(await signedInHome("access_token=x", answer(200, { signed_in: true, role, home }))).toBe(home);
     }
+  });
+});
+
+describe("sessionState", () => {
+  it("gives the role and home of a signed-in visitor", async () => {
+    expect(await sessionState("access_token=x", answer(200, { signed_in: true, role: "client", home: "/dashboard" }))).toEqual({
+      role: "client",
+      home: "/dashboard",
+    });
+  });
+
+  it("reads a missing or unknown role as customer, as the backend's access control does", async () => {
+    for (const role of [undefined, "Admin ", "superuser", 7]) {
+      const state = await sessionState("access_token=x", answer(200, { signed_in: true, role, home: "/account" }));
+      expect(state?.role).toBe("customer");
+    }
+  });
+
+  it("is null when signed out", async () => {
+    expect(await sessionState("access_token=x", answer(200, { signed_in: false }))).toBeNull();
+    expect(await sessionState(null, answer(200, { signed_in: true, role: "client" }))).toBeNull();
   });
 });

@@ -16,8 +16,17 @@ export function backendUrl(): string {
   return (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/+$/, "");
 }
 
-/** The signed-in visitor's own home page (a path on this site), or null. */
-export async function signedInHome(cookieHeader: string | null, fetcher: typeof fetch = fetch): Promise<string | null> {
+export type Role = "admin" | "client" | "customer";
+const ROLES: readonly string[] = ["admin", "client", "customer"];
+
+/** A signed-in visitor as the backend sees them: their role and their own home page (a path on this site). */
+export interface SessionState {
+  role: Role;
+  home: string;
+}
+
+/** The visitor's session, or null when signed out (or when the backend cannot say: see above). */
+export async function sessionState(cookieHeader: string | null, fetcher: typeof fetch = fetch): Promise<SessionState | null> {
   if (!cookieHeader || !hasCookie(cookieHeader, SESSION_COOKIE)) return null;
   try {
     const response = await fetcher(`${backendUrl()}/api/auth/session`, {
@@ -29,10 +38,18 @@ export async function signedInHome(cookieHeader: string | null, fetcher: typeof 
     if (!response.ok) return null;
     const body: unknown = await response.json();
     if (!body || typeof body !== "object" || (body as { signed_in?: unknown }).signed_in !== true) return null;
-    return safeRedirectPath((body as { home?: unknown }).home);
+    const { role, home } = body as { role?: unknown; home?: unknown };
+    // An unknown role is a customer, as the backend's own access control reads it (src/utils/roles.py).
+    const known = typeof role === "string" && ROLES.includes(role) ? (role as Role) : "customer";
+    return { role: known, home: safeRedirectPath(home) };
   } catch {
     return null;
   }
+}
+
+/** The signed-in visitor's own home page (a path on this site), or null. */
+export async function signedInHome(cookieHeader: string | null, fetcher: typeof fetch = fetch): Promise<string | null> {
+  return (await sessionState(cookieHeader, fetcher))?.home ?? null;
 }
 
 function hasCookie(header: string, name: string): boolean {

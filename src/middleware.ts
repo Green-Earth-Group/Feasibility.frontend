@@ -52,5 +52,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/dashboard", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };

@@ -1,3 +1,4 @@
+import { NO_STORE_PATHS } from "@/lib/securityHeaders";
 /**
  * The client app serves clients and customers; staff pages and APIs are not passed on to the backend from here
  * (ISO/IEC 27001:2022 A.8.22 segregation of networks/services, A.5.15 access control). The backend still checks
@@ -54,4 +55,8 @@ describe("the front door", () => {
   });
 
   it("runs on /", () => expect(config.matcher).toContain("/"));
+  it("runs on /dashboard, so the overview gets this app's CSP and is never cached", () => {
+    expect(config.matcher).toContain("/dashboard");
+    expect(NO_STORE_PATHS).toContain("/dashboard");
+  });
 });
