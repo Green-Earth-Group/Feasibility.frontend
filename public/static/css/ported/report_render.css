@@ -1,0 +1,38 @@
+/* The inline styles static/js/report_render.js writes into report HTML, as classes (this app's CSP refuses style
+   attributes in injected markup). Same declarations. */
+.rr-figure { margin: 16px 0; text-align: center; }
+.rr-figure-img { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid rgba(0,0,0,0.08); }
+.rr-caption { font-size: 0.76rem; color: #6b7e74; margin-top: 6px; }
+.rr-figure-url { margin: 12px 0; }
+.rr-figure-url-img { max-width: 100%; border-radius: 6px; }
+.rr-caption-url { font-size: 0.76rem; color: #6b7e74; margin-top: 4px; }
+.rr-formula { text-align: center; font-variant-numeric: tabular-nums; margin: 14px 0; }
+.rr-image-missing { margin: 12px 0; padding: 10px 12px; border: 1px dashed rgba(0,0,0,0.15); border-radius: 6px; color: #6b7e74; font-size: 0.82rem; text-align: center; }
+.rr-hr { border: none; border-top: 1px solid rgba(0,0,0,0.1); margin: 24px 0; }
+.rr-table-wrap { overflow-x: auto; margin: 14px 0; }
+.rr-al-center { text-align: center; }
+.rr-al-right { text-align: right; }
+
+/* The report preview (project_detail_project_overall.js _parseReportMd). */
+.rpv-img { max-width: 100%; border-radius: 6px; border: 1px solid rgba(0,0,0,0.08); }
+.rpv-h4 { font-size: 0.88rem; font-weight: 600; margin: 20px 0 6px; color: inherit; }
+.rpv-h3 { font-size: 0.95rem; font-weight: 600; margin: 22px 0 8px; color: inherit; }
+.rpv-h2 { font-size: 1.05rem; font-weight: 600; margin: 28px 0 10px; color: inherit; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.08); }
+.rpv-h1 { font-size: 1.2rem; font-weight: 600; margin: 32px 0 12px; color: inherit; }
+.rpv-code { font-variant-numeric: tabular-nums; font-size: 0.92em; background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 3px; }
+.rpv-table-wrap { overflow-x: auto; margin: 16px 0; }
+.rpv-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+.rpv-th { padding: 8px 10px; text-align: left; font-weight: 600; background: rgba(0,0,0,0.04); border-bottom: 2px solid rgba(0,0,0,0.1); }
+.rpv-td { padding: 7px 10px; border-bottom: 1px solid rgba(0,0,0,0.06); }
+.rpv-list { margin: 10px 0 10px 20px; padding: 0; font-size: 0.88rem; }
+.rpv-li { margin-bottom: 4px; }
+.rpv-p { margin: 0 0 12px; font-size: 0.88rem; line-height: 1.7; }
+.rpv-empty { padding: 40px; text-align: center; color: var(--text-muted,#6b7e74); font-size: 0.88rem; }
+.rpv-figcaption-muted { color: var(--text-muted,#6b7e74); }
+.report-preview-content .rr-caption, .report-preview-content .rr-caption-url { color: var(--text-muted,#6b7e74); }
+/* The report dialogs' style attributes (templates/components/project_detail_project_overall.html). */
+.gen-modal { max-width: 560px; }
+.preview-modal { max-width: 820px; max-height: 90vh; }
+.preview-body { overflow-y: auto; max-height: calc(90vh - 140px); }
+.gen-intro { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin: 0 0 14px; }
+.gen-status-text { font-size: 0.88rem; color: var(--text-muted); }

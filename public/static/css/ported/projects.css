@@ -1,0 +1,4 @@
+/* The inline style="" attributes of templates/projects.html, as classes: this app's CSP allows no inline style. */
+.pj-msg { text-align: center; padding: 3rem; color: var(--text-muted); }
+.pj-muted { color: var(--text-muted); font-size: 0.82rem; }
+.pane-placeholder[hidden] { display: none; }

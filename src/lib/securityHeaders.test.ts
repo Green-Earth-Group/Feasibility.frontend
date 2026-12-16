@@ -43,3 +43,13 @@ describe("makeNonce", () => {
     expect(atob(a)).toHaveLength(16);
   });
 });
+
+describe("Turnstile in the CSP", () => {
+  it("allows Cloudflare's frame only on a page with the widget, as the backend does", () => {
+    expect(contentSecurityPolicy("n")).toContain("frame-src 'none'");
+    const csp = contentSecurityPolicy("n", { turnstile: true });
+    expect(csp).toContain("frame-src https://challenges.cloudflare.com");
+    expect(csp).toContain("script-src 'self' 'nonce-n' 'strict-dynamic'");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+});

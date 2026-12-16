@@ -82,3 +82,34 @@ export async function apiFetch<T = unknown>(
   }
   return body;
 }
+
+/**
+ * A same-origin JSON POST that returns the status and whatever JSON came back, success or not. For the endpoints
+ * whose answers carry fields outside the envelope (/api/auth/link/*: state, purpose, redirect…). Throws an
+ * ApiError(0, "NETWORK_ERROR") only when no answer came at all.
+ */
+export async function postJson<T = Record<string, unknown>>(
+  path: string,
+  json: unknown,
+  fetcher: Fetcher = fetch,
+): Promise<{ status: number; ok: boolean; body: T }> {
+  if (!path.startsWith("/")) throw new Error(`postJson wants a same-origin path, got ${path}`);
+  let response: Response;
+  try {
+    response = await fetcher(path, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(json),
+    });
+  } catch {
+    throw new ApiError(0, "NETWORK_ERROR", NETWORK_ERROR_MESSAGE);
+  }
+  let body = {} as T;
+  try {
+    body = (await response.json()) as T;
+  } catch {
+    /* no JSON: an empty body */
+  }
+  return { status: response.status, ok: response.ok, body };
+}

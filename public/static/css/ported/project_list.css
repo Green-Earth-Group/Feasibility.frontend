@@ -1,0 +1,16 @@
+/* The inline style="" attributes of templates/project_list.html, as classes: this app's CSP allows no inline style. */
+.pl-toggle { margin-left: auto; }
+.pl-grid-pager { background: #fff; border: 1px solid var(--line); border-radius: 14px; margin-top: 1rem; }
+.pl-delete-modal { max-width: 440px; }
+.pl-delete-text { font-size: 0.9rem; line-height: 1.6; color: var(--text-muted, #5a7a68); margin: 0; }
+.pl-delete-name { color: var(--forest-deep, #1A1A18); }
+.pl-delete-btn { background: #c0392b; }
+.pl-new { margin: 0 auto; }
+.pl-country { color: var(--text-muted); font-size: 0.82rem; }
+.pl-ha { color: var(--text-muted); font-size: 0.82rem; font-weight: 500; }
+.pl-size { color: var(--text-muted); font-size: 0.78rem; max-width: 160px; }
+.pl-date { color: var(--text-muted); font-size: 0.8rem; white-space: nowrap; }
+.pl-grid-empty { grid-column: 1 / -1; }
+.pl-grid-empty-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+/* This app's own: the message when the list cannot load (the original showed made-up projects instead). */
+.pl-msg { text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.84rem; }

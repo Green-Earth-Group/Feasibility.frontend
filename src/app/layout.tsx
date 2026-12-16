@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 /** As components/favicon.html and the shared heads: the SVG favicon, a 32px PNG fallback, the home-screen icon. */
 export const metadata: Metadata = {
-  title: "Feasibility.Earth",
+  // No default title: every page sets its own (the /link page renders it, as it follows the link's state).
   referrer: "strict-origin-when-cross-origin",
   robots: { index: false, follow: false },
   icons: {

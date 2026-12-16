@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { TextInput } from "@/components/ui/TextInput";
+import { Turnstile, type TurnstileHandle } from "@/components/ui/Turnstile";
 import { ApiError, NETWORK_ERROR_MESSAGE, apiFetch } from "@/lib/api/client";
 
 /**
@@ -64,6 +65,10 @@ export interface LoginFormProps {
   nextPath: string;
   /** The `next` a sign-in link carries, when one was asked for. */
   linkNext?: string;
+  /** The spam check's site key, when the backend's login page shows one (only with sign-in links on). */
+  turnstileSiteKey?: string;
+  /** The page's CSP nonce, for the spam check's script. */
+  nonce?: string;
   /** Leaves the page after a sign-in; replaceable in tests. */
   navigate?: (path: string) => void;
 }
@@ -87,8 +92,17 @@ export function LoginForm({
   linkError,
   nextPath,
   linkNext,
+  turnstileSiteKey = "",
+  nonce,
   navigate = (p) => window.location.assign(p),
 }: LoginFormProps) {
+  const turnstile = useRef<TurnstileHandle>(null);
+  const [token, setToken] = useState("");
+  // login.js resets the widget after a refused request, on "Use another address" and when the link mode shows again.
+  const resetTurnstile = () => {
+    setToken("");
+    turnstile.current?.reset();
+  };
   const [passwordMode, setPasswordMode] = useState(!linksOn || notice === "staff");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -170,7 +184,7 @@ export function LoginForm({
     try {
       const out = await apiFetch<unknown>("/api/auth/magic-link/request", {
         method: "POST",
-        json: { email: address, turnstile: "", ...(linkNext ? { next: linkNext } : {}) },
+        json: { email: address, turnstile: token, ...(linkNext ? { next: linkNext } : {}) },
       });
       setSent(out.msg ?? "");
     } catch (err) {
@@ -181,6 +195,7 @@ export function LoginForm({
         showError(NETWORK_ERROR_MESSAGE);
       } else {
         showError((err instanceof ApiError && err.serverMessage) || MESSAGES.linkFailed);
+        resetTurnstile();
       }
     } finally {
       setBusy(false);
@@ -229,6 +244,7 @@ export function LoginForm({
     const next = !passwordMode;
     clearErrors();
     setPasswordMode(next);
+    if (!next) resetTurnstile();
     requestAnimationFrame(() => (next && email.trim() ? passwordRef.current : emailRef.current)?.focus());
   }
 
@@ -259,6 +275,18 @@ export function LoginForm({
         </Field>
 
         <div id="linkPanel" hidden={showPassword}>
+          {turnstileSiteKey && linksOn && (
+            <Turnstile
+              ref={turnstile}
+              className="auth-turnstile"
+              siteKey={turnstileSiteKey}
+              action="signin"
+              nonce={nonce}
+              onToken={setToken}
+              onExpired={() => setToken("")}
+              onError={() => setToken("")}
+            />
+          )}
           <div className="auth-actions">
             <Button type="submit" variant="amber" block id="linkBtn" disabled={busy && !showPassword}>
               {busy && !showPassword ? "Sending…" : "Email me a sign-in link"}
@@ -274,6 +302,7 @@ export function LoginForm({
           <div className="fe-field">
             <label htmlFor="password">Password</label>
             <PasswordInput
+              eyeId="eyeBtn"
               ref={passwordRef}
               id="password"
               name="password"
@@ -325,6 +354,7 @@ export function LoginForm({
             id="againBtn"
             onClick={() => {
               setSent(null);
+              resetTurnstile();
               requestAnimationFrame(() => emailRef.current?.focus());
             }}
           >

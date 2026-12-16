@@ -27,6 +27,14 @@ describe("Field + TextInput", () => {
     expect(screen.getByText("Enter a valid email address.")).toHaveClass("fe-field-error");
   });
 
+  it("can leave the control untied to its error, as some original pages do", () => {
+    render(<Field label="Mail" error="Bad" linked={false}>{(p) => <TextInput {...p} />}</Field>);
+    const input = screen.getByLabelText("Mail");
+    expect(input).not.toHaveAttribute("aria-describedby");
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByText("Bad")).toBeVisible();
+  });
+
   it("makes up a stable id when none is given", () => {
     render(<Field label="Name">{(p) => <TextInput {...p} />}</Field>);
     const input = screen.getByLabelText("Name");

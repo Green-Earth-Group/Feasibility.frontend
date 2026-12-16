@@ -1,0 +1,17 @@
+/* The inline style="" attributes of templates/project.html, its components and project_detail.js, as classes:
+   this app's CSP allows no inline style. */
+.pd-topbar-right { margin-left: auto; }
+.pd-section-actions { display: flex; align-items: center; gap: 0.75rem; }
+.pd-desc { font-weight: 300; line-height: 1.55; }
+.pd-contact-body { padding: 0.5rem 1.25rem; }
+.pd-contact-mail { background: rgba(200, 164, 110, 0.12); color: #8a6030; }
+.pd-contact-phone { background: rgba(20, 100, 120, 0.1); color: #146478; }
+.pd-contact-icon { width: 13px; height: 13px; }
+.pd-processing { font-size: 0.73rem; color: #c47f00; }
+.pd-study-note { font-size: 0.73rem; color: var(--text-muted); }
+.pd-running-note { font-size: 0.78rem; color: var(--text-muted); margin-top: 8px; }
+
+/* templates/project.html and run_analysis_modal.html: the dialog head icons' style attributes. */
+.pd-modal-icon { background: rgba(224,64,32,0.1); }
+.pd-sage { color: var(--forest-sage); display: contents; }
+.pd-no-renderer { padding: 1rem; color: var(--text-muted); }

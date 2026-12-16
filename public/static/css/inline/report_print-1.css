@@ -1,0 +1,197 @@
+/* From templates/report_print.html, inline <style> block 1, unchanged except its Jinja font loop, written out as the
+   template renders it (three weights; url_for → /static/...). */
+
+    /* Feasibility.Earth report fonts, served by this app (no font service): Raleway, the brand kit's face (Selwyn,
+       01-11-2026), under the SIL Open Font License 1.1 (static/fonts/raleway/OFL.txt). font-display: block, and the
+       renderer waits for document.fonts.ready, so a PDF is never captured in a fallback face.
+
+       One static file per weight (scripts/build_report_fonts.py builds them from the variable font): Chromium's PDF
+       engine embeds a variable font as nameless Type 3 glyphs, a static one as a named Type 0 font. A new build takes
+       new file names (-v2, -v3 ...): /static/fonts is cached for a year as immutable.
+
+       The digits are the lining figures themselves (Raleway's own are old-style), and the files keep no ligature or
+       contextual alternate whose glyph has no code point: the PDF engine gives such a glyph no text. Nothing here
+       asks for a font feature.
+
+       Each weight is one set of faces with the same descriptors (Chromium only joins faces of identical weight into
+       one font). Its first face is Work Sans cut to the symbols Raleway lacks (sub- and superscripts, arrows, ≤ ≥ ∞
+       and other operators), so no character falls back to a system font that differs between machines. */
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 400; font-display: block;
+      src: url('/static/fonts/work-sans/static/work-sans-symbols-400-v2.woff2') format('woff2');
+      unicode-range: U+2070-209F, U+2150-218F, U+2190-21FF, U+2200-22FF, U+25A0-25FF; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 400; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-400-v2.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 400; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-ext-400-v2.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 600; font-display: block;
+      src: url('/static/fonts/work-sans/static/work-sans-symbols-700-v2.woff2') format('woff2');
+      unicode-range: U+2070-209F, U+2150-218F, U+2190-21FF, U+2200-22FF, U+25A0-25FF; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 600; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-600-v2.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 600; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-ext-600-v2.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 700; font-display: block;
+      src: url('/static/fonts/work-sans/static/work-sans-symbols-700-v2.woff2') format('woff2');
+      unicode-range: U+2070-209F, U+2150-218F, U+2190-21FF, U+2200-22FF, U+25A0-25FF; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 700; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-700-v2.woff2') format('woff2');
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: 'Raleway'; font-style: normal; font-weight: 700; font-display: block;
+      src: url('/static/fonts/raleway/static/raleway-latin-ext-700-v2.woff2') format('woff2');
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+    /* Feasibility.Earth colours, the cream/orange brand kit, print-safe: no colour carries meaning on its own. */
+    :root {
+      --fe-green: #1A1A18;       /* ink: the cover and the headings (the old name stays so selectors keep working) */
+      --fe-green-mid: #3A3835;
+      --fe-green-light: #5C5C58;
+      --fe-green-pale: #EFEBE4;
+      --fe-green-mist: #FF8B6B;  /* orange tint for text on ink */
+      --fe-amber: #C8381A;       /* kit orange darkened for print text and rules: 5.2:1 with white */
+      --fe-amber-lt: #FF8B6B;
+      --fe-amber-pale: #FCEFEA;
+      --fe-amber-ink: #8F2A12;
+      --fe-text: #1A1A18;
+      --fe-muted: #5C5C58;
+      --fe-border: #E2DDD6;
+      --fe-bg: #F8F5F1;
+      --fe-font-body: 'Raleway', system-ui, sans-serif;
+      --fe-font-display: 'Raleway', system-ui, sans-serif;
+      --fe-font-label: 'Raleway', system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: var(--fe-font-body); font-size: 9.6pt; line-height: 1.6; color: var(--fe-text); margin: 0; padding: 0; background: #fff; }
+
+    /* Cover: the whole first page, edge to edge. */
+    .cover { position: relative; overflow: hidden; display: flex; flex-direction: column; width: 210mm; min-height: 297mm; height: 297mm; padding: 20mm 20mm 18mm; background: var(--fe-green); color: #fff; page-break-after: always; break-after: page; }
+    .cover-contours { position: absolute; right: -40mm; bottom: -30mm; width: 190mm; height: 190mm; pointer-events: none; }
+    .cover-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-tile { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
+    .brand-tile svg { width: 36px; height: 36px; }
+    .brand-word { font-family: var(--fe-font-display); font-weight: 700; font-size: 17pt; letter-spacing: -0.2px; color: #fff; }
+    .brand-word span { color: var(--fe-green-mist); }
+    .cover-badge { font-size: 7.5pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fe-text); background: var(--fe-amber-lt); border-radius: 100px; padding: 5px 11px; }
+    .cover-main { position: relative; margin-top: 58mm; max-width: 150mm; }
+    .cover-eyebrow { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--fe-amber-lt); margin-bottom: 14px; font-family: var(--fe-font-label); }
+    .cover-title { font-family: var(--fe-font-display); font-weight: 700; font-size: 36pt; line-height: 1.04; letter-spacing: -0.6px; color: #fff; overflow-wrap: anywhere; }
+    .cover-sub { margin-top: 14px; font-size: 12pt; color: var(--fe-green-mist); }
+    .cover-meta { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 22px; margin: auto 0 0; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.22); }
+    .cover-meta div { min-width: 0; }
+    .cover-meta dt { font-size: 7pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--fe-green-mist); margin: 0 0 3px; }
+    .cover-meta dd { margin: 0; font-size: 10.5pt; font-weight: 600; color: #fff; overflow-wrap: anywhere; }
+    .cover-foot { position: relative; display: flex; justify-content: space-between; gap: 16px; margin-top: 14mm; font-size: 8pt; color: var(--fe-green-mist); }
+    .cover-foot strong { color: #fff; font-weight: 700; }
+
+    /* Contents */
+    .colophon { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid var(--fe-border); font-size: 7.5pt; color: var(--fe-muted); break-inside: avoid; }
+    .colophon h4 { margin: 0 0 2px; font-size: 7.5pt; letter-spacing: 0.08em; text-transform: uppercase; }
+    .colophon p { margin: 0; overflow-wrap: anywhere; }
+    .rp-front { page-break-after: always; break-after: page; }
+    .rp-legal { page-break-after: always; break-after: page; padding: 1mm 0 0; }
+    .rp-legal h2 { font-family: var(--fe-font-display); font-weight: 700; font-size: 22pt; color: var(--fe-green); margin: 0 0 6mm; }
+    .rp-legal ol { margin: 0; padding-left: 5mm; font-size: 10pt; line-height: 1.5; color: var(--fe-text); }
+    .rp-legal li { margin: 0 0 3.2mm; break-inside: avoid; }
+    .rp-legal li strong { color: var(--fe-green); }
+    .toc { padding: 1mm 0 0; }
+    .toc-title { font-family: var(--fe-font-display); font-weight: 700; font-size: 22pt; color: var(--fe-green); margin: 0 0 3mm; }
+    .toc-note { font-size: 8pt; color: var(--fe-muted); margin: 0 0 6mm; }
+    .toc ol { list-style: none; margin: 0; padding: 0; }
+    .toc li { margin: 0; break-inside: avoid; }
+    /* A main section's entry never ends a page with its subsections on the next. */
+    .toc .toc-l2 { break-after: avoid; page-break-after: avoid; }
+    /* Tight enough that a client's contents (about 44 entries) fit on one page instead of running six lines onto a
+       third; an admin's, with the annex's project pages, still takes two. */
+    .toc a { display: flex; align-items: baseline; gap: 6px; color: inherit; text-decoration: none; padding: 1.2pt 0; }
+    .toc .toc-l2 > a { font-weight: 700; color: var(--fe-green); font-size: 10pt; padding-top: 4pt; }
+    .toc .toc-l3 > a { padding-left: 14pt; font-size: 9pt; color: var(--fe-text); }
+    .toc .toc-l4 > a { padding-left: 28pt; font-size: 8.4pt; color: var(--fe-muted); padding-top: 1.2pt; padding-bottom: 1.2pt; }
+    .toc .toc-annex > a { margin-top: 4pt; }
+    .toc-dots { flex: 1; border-bottom: 1px dotted #b9b3aa; transform: translateY(-3px); min-width: 12px; }
+    .toc-page { min-width: 18px; text-align: right; }
+    .toc a:has(.toc-page:empty) .toc-dots { visibility: hidden; }
+
+    /* Body */
+    .report-body { padding: 0; max-width: 100%; }
+    h1, h2, h3, h4 { font-family: var(--fe-font-display); color: var(--fe-green); page-break-after: avoid; break-after: avoid; }
+    h1 { font-size: 22pt; font-weight: 700; margin: 0 0 12pt; }
+    h2 { font-size: 19pt; font-weight: 700; line-height: 1.15; letter-spacing: -0.2px; margin: 0 0 12pt; padding-top: 10pt; position: relative; }
+    h2::before { content: ''; position: absolute; top: 0; left: 0; width: 26pt; height: 3pt; border-radius: 2pt; background: var(--fe-amber); }
+    h3 { font-size: 12.5pt; font-weight: 700; line-height: 1.25; color: var(--fe-green-mid); margin: 16pt 0 6pt; }
+    h4 { font-family: var(--fe-font-body); font-size: 9.8pt; font-weight: 700; color: var(--fe-green); margin: 12pt 0 5pt; }
+    h4.rp-profile { font-family: var(--fe-font-display); font-size: 15pt; line-height: 1.2; margin: 0 0 6pt; padding-bottom: 5pt; border-bottom: 1.5pt solid var(--fe-green); }
+    .rp-h2-break { page-break-before: always; break-before: page; }
+    .rp-page-break { page-break-before: always; break-before: page; height: 0; }
+    p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+    ul, ol { margin: 4pt 0 9pt 16pt; padding: 0; }
+    li { margin-bottom: 3pt; }
+    strong { font-weight: 700; } em { font-style: italic; }
+    /* CO₂, 10⁻⁴: the script turns Unicode sub- and superscript digits into these, set in Manrope; line height kept. */
+    sub, sup { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+    sup { top: -0.48em; } sub { bottom: -0.2em; }
+    a, a.rp-link { color: var(--fe-green-mid); text-decoration: underline; text-decoration-thickness: 0.5pt; text-underline-offset: 1.5pt; }
+    code { font-family: inherit; font-size: 9pt; background: #f2f0eb; padding: 1px 4px; border-radius: 3px; }
+    hr { display: none; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 8.2pt; line-height: 1.4; margin: 6pt 0 12pt; page-break-inside: avoid; }
+    /* A text column right of a right-aligned number gets room, so "0" and "–" never read as one "0 –". */
+    :is(td, th)[style*="right"] + :is(td, th):not([style]) { padding-left: 10pt; }
+    th { background: var(--fe-green-pale); color: var(--fe-green); font-weight: 700; text-align: left; padding: 5pt 6pt; border-bottom: 1.2pt solid var(--fe-green); vertical-align: bottom; }
+    td { padding: 4pt 6pt; border-bottom: 0.6pt solid var(--fe-border); vertical-align: top; }
+    tbody tr:nth-child(even) td { background: var(--fe-bg); }
+    tr { break-inside: avoid; page-break-inside: avoid; }
+    /* A table and its caption ("Table A.1. ...") travel together: the script below wraps them in .rp-keep. */
+    .rp-keep { page-break-inside: avoid; break-inside: avoid; }
+    /* A long table (the script marks one of 8 or more rows .rp-keep-long) may run over a page break instead of
+       leaving most of a page empty (a table of 8 or more rows is table.rp-long): rows stay whole, the header row repeats (<thead>) and the caption stays with
+       the first rows. */
+    .rp-keep.rp-keep-long, table.rp-long { page-break-inside: auto; break-inside: auto; }
+    .rp-keep-long > :not(div) { break-after: avoid; page-break-after: avoid; }
+    /* A heading and the block after it travel together, so no heading is left alone at the foot of a page. */
+    .rp-keep-head { page-break-inside: avoid; break-inside: avoid; }
+    /* A lead-in and the start of its list travel together; a long list continues as a second list. */
+    .rp-list-head { margin-bottom: 0; } .rp-list-rest { margin-top: 0; }
+    p > strong:first-child { color: var(--fe-green); }
+    /* A wide table (9 or more columns, such as the species shortlist) takes tighter cell padding to fit the page. */
+    .report-body table:has(tr:first-child > :nth-child(9)) :is(th, td) { padding-left: 3.5pt; padding-right: 3.5pt; }
+
+    figure, figure.rp-figure { margin: 9pt 0 12pt !important; page-break-inside: avoid; break-inside: avoid; text-align: center; }
+    figure img { max-width: 100%; border-radius: 3px !important; border: 0.6pt solid var(--fe-border) !important; }
+    /* Maps and charts of the main sections: at most 105 mm high, so two figures with their headings and captions
+       share an A4 page (2 x (105 + about 22) mm within the 264 mm text height) instead of one per page. */
+    .report-body figure:not(.rp-figure) img { max-height: 105mm; width: auto !important; }
+    figcaption { font-size: 8pt !important; line-height: 1.45; color: var(--fe-muted) !important; margin: 5pt auto 0 !important; max-width: 92%; font-style: normal; }
+    figcaption .fig-no, figcaption b { color: var(--fe-green); font-weight: 700; }
+
+    /* Page furniture. Margin boxes don't inherit from body, so each names its font. The project name in the
+       footer is added by the script (a CSS string, escaped). */
+    @page { size: A4; margin: 16mm 15mm 17mm;
+      @bottom-left { content: 'Feasibility.Earth'; font-family: 'Raleway', system-ui, sans-serif; font-size: 7.5pt; color: #5c5c58; }
+      @bottom-right { content: counter(page); font-family: 'Raleway', system-ui, sans-serif; font-size: 7.5pt; font-weight: 700; color: #1A1A18; } }
+    @page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } @top-right { content: none; } }
+
+    /* Screen-only helpers (hidden when printing) */
+    .rp-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: center; padding: 10px; background: var(--fe-green); color: #fff; font-family: var(--fe-font-body); font-size: 0.85rem; }
+    .rp-bar button { font: inherit; font-weight: 700; background: var(--fe-amber); color: var(--fe-text); border: none; border-radius: 8px; padding: 7px 14px; cursor: pointer; }
+    .rp-empty { padding: 80px 24px; text-align: center; font-family: var(--fe-font-body); color: var(--fe-muted); }
+    @media screen {
+      body { background: #e9e6e0; }
+      #rpDoc { max-width: 210mm; margin: 0 auto; }
+      .cover { margin: 16px 0; box-shadow: 0 2px 14px rgba(0,0,0,0.12); }
+      .rp-front, .report-body { background: #fff; padding: 16mm 15mm; margin: 0 0 16px; box-shadow: 0 2px 14px rgba(0,0,0,0.08); }
+    }
+    @media print { .rp-bar { display: none; } }
+
+    /* Admin copy only: says Annex A is not in the client's report. Printed on purpose. */
+    .rp-cmp-banner { margin: 0 0 14pt; padding: 8pt 11pt; border: 1px solid #c8a46e; background: var(--fe-amber-pale); border-radius: 6px; font-size: 8.8pt; line-height: 1.5; color: #5c4320; page-break-inside: avoid; }
+
+    @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } h1, h2, h3, h4 { page-break-after: avoid; } table, figure { page-break-inside: avoid; } .rp-keep { page-break-inside: avoid; break-inside: avoid; }
+      .rp-keep.rp-keep-long, table.rp-long { page-break-inside: auto; break-inside: auto; }
+      /* The renderer's scroll wrapper around each table would clip, on paper, a column wider than the page. */
+      .report-body div[style*="overflow-x"] { overflow: visible !important; } }
+  

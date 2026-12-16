@@ -17,6 +17,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [["list"], ["html", { open: "never" }]],
+  globalSetup: "./e2e/session.ts",
   use: {
     baseURL: WEB_URL,
     trace: "retain-on-failure",

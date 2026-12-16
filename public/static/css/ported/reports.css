@@ -1,0 +1,2 @@
+/* The inline style="" of templates/reports.html's message rows, as a class: this app's CSP allows no inline style. */
+.rp-msg { text-align: center; padding: 2.5rem; color: var(--text-muted); font-size: 0.84rem; }

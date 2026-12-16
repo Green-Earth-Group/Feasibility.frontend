@@ -18,22 +18,27 @@ export interface FieldProps {
   error?: string | null;
   /** The control's id; one is made up when left out. */
   id?: string;
+  /**
+   * Whether the control is tied to its error for screen readers (aria-describedby, aria-invalid). On by default, as
+   * login.html does; off where the original page's input has neither (forgot_password.html).
+   */
+  linked?: boolean;
   className?: string;
   children: (control: FieldControlProps) => ReactElement;
 }
 
-export function Field({ label, error, id, className, children }: FieldProps) {
+export function Field({ label, error, id, className, linked = true, children }: FieldProps) {
   const auto = useId();
   const controlId = id ?? `f${auto.replace(/:/g, "")}`;
   const errorId = `${controlId}Error`;
   return (
     <div className={cx("fe-field", className)}>
       <label htmlFor={controlId}>{label}</label>
-      {children({
-        id: controlId,
-        "aria-describedby": errorId,
-        ...(error ? { "aria-invalid": true as const } : {}),
-      })}
+      {children(
+        linked
+          ? { id: controlId, "aria-describedby": errorId, ...(error ? { "aria-invalid": true as const } : {}) }
+          : { id: controlId },
+      )}
       <p className="fe-field-error" id={errorId} hidden={!error}>
         {error}
       </p>

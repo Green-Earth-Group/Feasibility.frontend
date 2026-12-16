@@ -1,0 +1,7 @@
+/* The style="" attributes of templates/admin_species_catalog.html (markup and script), as classes: this app's CSP allows none. */
+.sc-optional { color: var(--text-muted); font-weight: 400; }
+.sc-hint { color: var(--text-muted); }
+.sc-td-family { color: var(--text-muted); font-size: 0.8rem; }
+.sc-td-strong { font-weight: 500; }
+.sc-td-muted { color: var(--text-muted); }
+.sc-gap { padding: 0 4px; color: var(--text-muted); }

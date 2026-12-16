@@ -1,0 +1,187 @@
+/* From templates/components/project_detail_carbon_compare.html, inline <style> block 1, unchanged. */
+
+  /* Tokens applied to BOTH overlays — the New Study modal is a sibling of
+     #ccOverlay, so it can't inherit variables scoped to #ccOverlay alone. */
+  #ccOverlay, #ccNewOverlay {
+    --cc-bg: #F4F1E9;
+    --cc-surface: #FFFFFF;
+    --cc-surface-2: #FBFAF4;
+    --cc-line: #E6E1D4;
+    --cc-ink: #23271F;
+    --cc-muted: #7C776A;
+    --cc-accent: #2F6F4E;
+    --cc-accent-weak: rgba(47, 111, 78, 0.12);
+    --cc-grid: rgba(35, 39, 31, 0.08);
+    --cc-good: #2E8B57;
+    --cc-warn: #B4791F;
+    --cc-warn-weak: rgba(180, 121, 31, 0.12);
+    --cc-danger: #C0392B;
+    --cc-veil: rgba(255, 255, 255, 0.66);
+    --cc-shadow: 0 1px 2px rgba(35, 39, 31, 0.05), 0 12px 40px rgba(35, 39, 31, 0.12);
+    --cc-s0: #2F6F4E;
+    --cc-s1: #2E6F9E;
+    --cc-s2: #C58A2A;
+    --cc-s3: #8A5CB0;
+  }
+  @media (prefers-color-scheme: dark) {
+    #ccOverlay, #ccNewOverlay {
+      --cc-bg: #191B14; --cc-surface: #22261C; --cc-surface-2: #1C1F17; --cc-line: #343829;
+      --cc-ink: #ECE8DB; --cc-muted: #9A9585; --cc-accent: #6FB58C; --cc-accent-weak: rgba(111,181,140,0.16);
+      --cc-grid: rgba(236,232,219,0.10); --cc-good: #6FB58C; --cc-veil: rgba(34,38,28,0.72);
+      --cc-warn: #E0B15A; --cc-warn-weak: rgba(224,177,90,0.16); --cc-danger: #E07A6F;
+      --cc-s0: #6FB58C; --cc-s1: #6FB2DE; --cc-s2: #E0B15A; --cc-s3: #B58FDA;
+    }
+  }
+
+  #ccOverlay {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    background: rgba(20, 22, 15, 0.5); padding: 2.5vh 1.5rem; overflow-y: auto;
+  }
+  #ccOverlay.open { display: flex; align-items: flex-start; justify-content: center; }
+
+  .cc-panel {
+    background: var(--cc-bg); color: var(--cc-ink);
+    width: 100%; max-width: 1060px; border-radius: 16px; box-shadow: var(--cc-shadow);
+    overflow: hidden; font-family: 'Raleway', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  .cc-head {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.3rem 1.5rem; border-bottom: 1px solid var(--cc-line); background: var(--cc-surface);
+  }
+  .cc-eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cc-accent); font-weight: 600; margin: 0 0 0.3rem; }
+  .cc-title { font-family: 'Raleway', sans-serif; font-weight: 400; font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; }
+  .cc-sub { color: var(--cc-muted); font-size: 0.85rem; margin: 0.3rem 0 0; max-width: 62ch; }
+  .cc-close { border: none; background: transparent; color: var(--cc-muted); cursor: pointer; padding: 6px; border-radius: 8px; flex-shrink: 0; }
+  .cc-close:hover { background: var(--cc-accent-weak); color: var(--cc-ink); }
+  .cc-close svg { width: 18px; height: 18px; }
+
+  .cc-body { padding: 1.3rem 1.5rem 1.6rem; }
+
+  .cc-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; margin-bottom: 1.1rem; }
+  .cc-toolbar .cc-spacer { flex: 1 1 auto; }
+
+  #ccOverlay button, #ccNewOverlay button { font-family: 'Raleway', -apple-system, BlinkMacSystemFont, sans-serif; cursor: pointer; }
+  #ccOverlay button:focus-visible, #ccOverlay .cc-chip:focus-visible, #ccOverlay select:focus-visible, #ccOverlay input:focus-visible,
+  #ccNewOverlay button:focus-visible, #ccNewOverlay select:focus-visible, #ccNewOverlay input:focus-visible {
+    outline: 2px solid var(--cc-accent); outline-offset: 2px;
+  }
+
+  .cc-btn-primary {
+    display: inline-flex; align-items: center; gap: 0.5rem; background: var(--cc-accent); color: #fff;
+    border: none; padding: 0.58rem 1rem; border-radius: 9px; font-size: 0.85rem; font-weight: 600;
+  }
+  .cc-btn-primary svg { width: 15px; height: 15px; }
+  .cc-btn-ghost { background: transparent; border: 1px solid var(--cc-line); color: var(--cc-ink); padding: 0.55rem 0.95rem; border-radius: 9px; font-size: 0.85rem; }
+
+  .cc-toggle { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--cc-muted);
+    background: var(--cc-surface); border: 1px solid var(--cc-line); padding: 0.44rem 0.72rem; border-radius: 9px; user-select: none; }
+  .cc-toggle input { accent-color: var(--cc-accent); width: 15px; height: 15px; }
+
+  .cc-yearseg { display: inline-flex; border: 1px solid var(--cc-line); border-radius: 9px; overflow: hidden; background: var(--cc-surface); }
+  .cc-yearseg button { border: none; background: transparent; color: var(--cc-muted); padding: 0.44rem 0.7rem; font-size: 0.8rem; font-weight: 500; border-right: 1px solid var(--cc-line); }
+  .cc-yearseg button:last-child { border-right: none; }
+  .cc-yearseg button.active { background: var(--cc-accent-weak); color: var(--cc-accent); font-weight: 700; }
+
+  .cc-card { background: var(--cc-surface); border: 1px solid var(--cc-line); border-radius: 14px; padding: 1.15rem 1.3rem; position: relative; }
+  .cc-loading { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0.7rem; background: var(--cc-veil); color: var(--cc-muted); font-size: 0.85rem; border-radius: 14px; z-index: 2; }
+  .cc-loading.show { display: flex; }
+  .cc-spin-lg { width: 26px; height: 26px; border-width: 3px; }
+  .cc-card + .cc-card { margin-top: 1rem; }
+  .cc-card-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 0.5rem; }
+  .cc-card-title { font-family: 'Raleway', sans-serif; font-size: 1.02rem; }
+  .cc-card-unit { font-size: 0.74rem; color: var(--cc-muted); }
+
+  .cc-chart-shell { width: 100%; overflow-x: auto; }
+  #ccChart { width: 100%; height: auto; display: block; min-width: 500px; }
+
+  .cc-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.9rem; }
+  .cc-chip { display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid var(--cc-line); background: var(--cc-surface-2);
+    padding: 0.34rem 0.7rem; border-radius: 999px; font-size: 0.8rem; color: var(--cc-ink); }
+  .cc-chip .cc-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .cc-chip[aria-pressed="false"] { opacity: 0.42; text-decoration: line-through; }
+  .cc-chip .cc-def { font-size: 0.6rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cc-muted); border: 1px solid var(--cc-line); border-radius: 4px; padding: 0 4px; }
+  .cc-chip-run { color: var(--cc-muted); gap: 0.45rem; }
+  .cc-spin { display: inline-block; width: 12px; height: 12px; border: 2px solid var(--cc-line); border-top-color: var(--cc-accent); border-radius: 50%; animation: cc-spin 0.7s linear infinite; }
+  /* delete now lives in its own trailing actions column, revealed on row hover */
+  .cc-del { border: none; background: transparent; color: var(--cc-muted); cursor: pointer; font-size: 0.85rem; width: 26px; height: 26px; border-radius: 6px; opacity: 0; transition: opacity .14s, color .14s, background .14s; }
+  .cc-del:hover { color: var(--cc-danger); background: var(--cc-warn-weak); }
+  .cc-del:focus-visible { opacity: 1; }
+  .cc-table tbody tr:hover .cc-del { opacity: 1; }
+  .cc-del[disabled] { visibility: hidden; }
+  .cc-actions-cell { text-align: right; white-space: nowrap; }
+
+  /* in-report selection control */
+  .cc-in-cell { text-align: center; white-space: nowrap; }
+  .cc-badge-sel { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; color: var(--cc-accent); background: var(--cc-accent-weak); border-radius: 20px; padding: 4px 11px; }
+  .cc-badge-sel svg { width: 12px; height: 12px; }
+  .cc-use-btn { font: inherit; font-size: 0.75rem; font-weight: 600; color: var(--cc-accent); background: transparent; border: 1px solid var(--cc-line); border-radius: 20px; padding: 4px 12px; cursor: pointer; transition: all .14s; }
+  .cc-use-btn:hover { border-color: var(--cc-accent); background: var(--cc-accent-weak); }
+  .cc-in-muted { font-size: 0.75rem; color: var(--cc-muted); }
+
+  .cc-table tr.cc-row-selected td { background: var(--cc-accent-weak); }
+  .cc-table tr.cc-row-selected td.cc-hl { background: var(--cc-accent-weak); }
+
+  /* report-sync bar (footer of the Model comparison card) */
+  .cc-sync-bar { display: flex; align-items: center; gap: 14px; margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--cc-line); }
+  .cc-sync-info { display: flex; align-items: center; gap: 9px; font-size: 0.84rem; flex: 1; min-width: 0; }
+  .cc-sync-info .cc-sync-ico { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .cc-sync-info .cc-sync-ico svg { width: 15px; height: 15px; }
+  .cc-sync-info.stale .cc-sync-ico { background: var(--cc-warn-weak); color: var(--cc-warn); }
+  .cc-sync-info.ok .cc-sync-ico { background: var(--cc-accent-weak); color: var(--cc-accent); }
+  .cc-sync-info .cc-sync-txt { line-height: 1.35; }
+  .cc-sync-info .cc-sync-txt b { font-weight: 700; }
+  .cc-sync-info .cc-sync-txt small { display: block; color: var(--cc-muted); font-size: 0.75rem; }
+  .cc-sync-btn { display: inline-flex; align-items: center; gap: 7px; background: var(--cc-accent); color: #fff; border: none; padding: 0.6rem 1.05rem; border-radius: 9px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; flex-shrink: 0; }
+  .cc-sync-btn:hover { filter: brightness(1.05); }
+  .cc-sync-btn:disabled { opacity: 0.55; cursor: default; filter: none; }
+  .cc-sync-btn svg { width: 15px; height: 15px; }
+  .cc-sync-btn .cc-spin { border-color: rgba(255,255,255,0.4); border-top-color: #fff; }
+
+  .cc-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .cc-table th, .cc-table td { text-align: right; padding: 0.62rem 0.6rem; border-bottom: 1px solid var(--cc-line); font-variant-numeric: tabular-nums; }
+  .cc-table th { color: var(--cc-muted); font-weight: 600; font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .cc-table th:first-child, .cc-table td:first-child { text-align: left; }
+  .cc-table th.cc-in-th { text-align: center; }
+  .cc-table tbody tr:last-child td { border-bottom: none; }
+  .cc-table td.cc-hl, .cc-table th.cc-hl { background: var(--cc-accent-weak); }
+  .cc-study-cell { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 600; }
+  .cc-study-cell .cc-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .cc-model-tag { font-size: 0.77rem; color: var(--cc-muted); }
+  .cc-delta { font-weight: 700; }
+  .cc-delta.up { color: var(--cc-good); }
+  .cc-delta.base { color: var(--cc-muted); font-weight: 500; }
+
+  /* nested new-study modal */
+  #ccNewOverlay { position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center; padding: 1.5rem; background: rgba(20,22,15,0.55);
+    font-family: 'Raleway', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--cc-ink); }
+  #ccNewOverlay.open { display: flex; }
+  .cc-modal { background: var(--cc-surface); border: 1px solid var(--cc-line); border-radius: 16px; width: 100%; max-width: 440px; box-shadow: var(--cc-shadow); overflow: hidden; }
+  .cc-modal-head { padding: 1.05rem 1.3rem 0.8rem; border-bottom: 1px solid var(--cc-line); }
+  .cc-modal-head h3 { font-family: 'Raleway', sans-serif; font-weight: 400; font-size: 1.15rem; margin: 0; }
+  .cc-modal-head p { color: var(--cc-muted); font-size: 0.8rem; margin: 0.25rem 0 0; }
+  .cc-modal-body { padding: 1.05rem 1.3rem; display: grid; gap: 0.85rem; }
+  .cc-field label { display: block; font-size: 0.76rem; color: var(--cc-muted); margin-bottom: 0.32rem; font-weight: 600; }
+  .cc-field select, .cc-field input { width: 100%; padding: 0.54rem 0.7rem; border: 1px solid var(--cc-line); border-radius: 9px; background: var(--cc-surface-2); color: var(--cc-ink); font-size: 0.87rem; font-family: inherit; }
+  .cc-field .cc-hint { font-size: 0.73rem; color: var(--cc-muted); margin-top: 0.3rem; }
+  .cc-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+  .cc-modal-foot { display: flex; justify-content: flex-end; gap: 0.6rem; padding: 0.85rem 1.3rem 1.15rem; }
+
+  /* toast */
+  #ccToast { position: fixed; bottom: 1.4rem; left: 50%; transform: translateX(-50%) translateY(140%);
+    background: #23271F; color: #F4F1E9; padding: 0.68rem 1.05rem; border-radius: 10px; font-size: 0.84rem;
+    z-index: 100; transition: transform 0.35s cubic-bezier(.4,0,.2,1), opacity 0.35s, visibility 0.35s;
+    display: flex; align-items: center; gap: 0.55rem; max-width: 90vw;
+    opacity: 0; visibility: hidden; pointer-events: none; }
+  #ccToast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }
+  #ccToast .cc-spin { width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.35); border-top-color: currentColor; border-radius: 50%; animation: cc-spin 0.7s linear infinite; }
+
+  /* entry button (lives in the Analyses section head) */
+  .cc-open-btn { display: inline-flex; align-items: center; gap: 0.45rem; background: var(--forest-leaf, #C8381A); color: #fff;
+    border: none; padding: 0.5rem 0.85rem; border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .cc-open-btn svg { width: 14px; height: 14px; }
+
+  @keyframes cc-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { #ccOverlay *, #ccToast { transition: none !important; animation: none !important; } }
+  @media (max-width: 560px) { .cc-row2 { grid-template-columns: 1fr; } .cc-title { font-size: 1.25rem; } }

@@ -8,15 +8,16 @@ import { TextInput } from "./TextInput";
  * static/js/login.js): the button says what it will do ("Show password" / "Hide password") and is a toggle
  * (aria-pressed). Needs the login stylesheet.
  */
-export type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+export type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & { eyeId?: string };
 
-export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput(props, ref) {
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(function PasswordInput({ eyeId, ...props }, ref) {
   const [shown, setShown] = useState(false);
   return (
     <div className="auth-password-row">
       <TextInput ref={ref} type={shown ? "text" : "password"} {...props} />
       <button
         type="button"
+        id={eyeId}
         className="auth-eye"
         aria-label={shown ? "Hide password" : "Show password"}
         aria-pressed={shown}
