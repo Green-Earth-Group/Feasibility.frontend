@@ -5,7 +5,7 @@ import { NO_STORE_PATHS } from "@/lib/securityHeaders";
  * every request itself. GDPR Art. 25: staff views of every customer's data are not reachable through this app.
  */
 import { NextRequest } from "next/server";
-import { ORDER_PAGE, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
+import { ORDER_PAGE, ORDER_STEP, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
 
 describe("isStaffOnly", () => {
   it.each(["/admin", "/admin/orders", "/admin/projects/abc/review", "/api/admin/orders", "/api/docs", "/api/docs/openapi.json", "/api/internal/metrics", "/ADMIN/orders", "//admin/orders"])(
@@ -92,5 +92,15 @@ describe("the front door", () => {
   it("runs on /dashboard, so the overview gets this app's CSP and is never cached", () => {
     expect(config.matcher).toContain("/dashboard");
     expect(NO_STORE_PATHS).toContain("/dashboard");
+  });
+
+  it("runs on /order/{id}, so the order's step 2 gets this app's CSP and is never cached; deeper order pages stay on the backend", () => {
+    expect(config.matcher).toContain("/order/:id");
+    const response = middleware(new NextRequest("http://localhost:3000/order/testOrder1"));
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Content-Security-Policy")).toContain("'strict-dynamic'");
+    expect(ORDER_STEP.test("/order/testOrder1")).toBe(true);
+    expect(ORDER_STEP.test("/order/testOrder1/details")).toBe(false);
+    expect(ORDER_STEP.test("/order/testOrder1/complete")).toBe(false);
   });
 });
