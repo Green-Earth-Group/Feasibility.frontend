@@ -29,6 +29,17 @@ describe("apiFetch", () => {
     expect(init.headers["Content-Type"]).toBeUndefined();
   });
 
+  it("sends a multipart form as it is, leaving its content type to the browser", async () => {
+    const fetcher = respond(201, { success: true, data: { _id: "1" } });
+    const form = new FormData();
+    form.append("project_name", "Hill");
+    await apiFetch("/api/project/create", { method: "POST", form }, fetcher);
+    const [url, init] = (fetcher as unknown as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(url).toBe("/api/project/create");
+    expect(init.body).toBe(form);
+    expect(init.headers["Content-Type"]).toBeUndefined();
+  });
+
   it("raises the backend's code and message", async () => {
     const fetcher = respond(401, { success: false, code: "INVALID_CREDENTIALS", msg: "Invalid email or password." });
     await expect(apiFetch("/api/auth/login", { method: "POST", json: {} }, fetcher)).rejects.toMatchObject({

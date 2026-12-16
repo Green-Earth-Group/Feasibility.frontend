@@ -28,6 +28,15 @@ describe("contentSecurityPolicy", () => {
     expect(csp).not.toContain("unsafe-eval");
   });
 
+  it("frames nothing, and loads Cloudflare Turnstile only when the page asks for it", () => {
+    expect(csp).toContain("frame-src 'none'");
+    expect(csp).not.toContain("challenges.cloudflare.com");
+    const order = contentSecurityPolicy("n", { turnstile: true });
+    expect(order).toContain("frame-src https://challenges.cloudflare.com;");
+    expect(order).toContain("script-src 'self' 'nonce-n' 'strict-dynamic' https://challenges.cloudflare.com");
+    expect(order).toContain("style-src 'self';");
+  });
+
   it("relaxes eval and websockets in development only", () => {
     const dev = contentSecurityPolicy("n", { dev: true });
     expect(dev).toContain("'unsafe-eval'");

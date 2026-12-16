@@ -14,7 +14,7 @@ describe("Stylesheets", () => {
 
   it("serves every sheet from the copied original stylesheets", () => {
     for (const href of Object.values(STYLESHEETS)) {
-      expect(href).toMatch(/^\/static\/css\/[a-z_]+\.css$/);
+      expect(href).toMatch(/^\/static\/css\/[a-z_-]+\.css$/);
     }
   });
 

@@ -14,9 +14,15 @@ const nextConfig: NextConfig = {
   // This folder is the project root (a lockfile further up the disk is not ours).
   outputFileTracingRoot: fileURLToPath(new URL(".", import.meta.url)),
   poweredByHeader: false,
+  // No dev-tools badge: it styles itself with inline <style> tags, which the pages' CSP (style-src 'self',
+  // src/lib/securityHeaders.ts) blocks, so it showed as a bare grey box in the corner. Build errors still show in
+  // the terminal. Production never had the badge.
+  devIndicators: false,
   async rewrites() {
     return {
-      beforeFiles: [],
+      // The backend's project page keeps the views the client app has not ported yet (each analysis's results, the
+      // report preview and dialog): /project/{id}?view=… opens one of them there (static/js/project_detail.js).
+      beforeFiles: [{ source: "/project/:id", has: [{ type: "query", key: "view" }], destination: `${BACKEND_URL}/project/:id` }],
       afterFiles: [
         { source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` },
         { source: "/version", destination: `${BACKEND_URL}/version` },

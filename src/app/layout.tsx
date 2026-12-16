@@ -40,7 +40,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           crossOrigin=""
         />
       </head>
-      <body>{children}</body>
+      {/* Browser extensions (Grammarly and others) add attributes to <body> before React loads. This ignores
+          attribute differences on <body> itself only; anything inside it is still checked. */}
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

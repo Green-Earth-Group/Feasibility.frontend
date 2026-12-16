@@ -36,6 +36,8 @@ export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
 export interface ApiRequest {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   json?: unknown;
+  /** A multipart body (fields and files); the browser sets its Content-Type with the boundary. */
+  form?: FormData;
   signal?: AbortSignal;
   headers?: Record<string, string>;
 }
@@ -44,7 +46,7 @@ export type Fetcher = typeof fetch;
 
 export async function apiFetch<T = unknown>(
   path: string,
-  { method = "GET", json, signal, headers }: ApiRequest = {},
+  { method = "GET", json, form, signal, headers }: ApiRequest = {},
   fetcher: Fetcher = fetch,
 ): Promise<ApiEnvelope<T>> {
   if (!path.startsWith("/")) throw new Error(`apiFetch wants a same-origin path, got ${path}`);
@@ -59,7 +61,7 @@ export async function apiFetch<T = unknown>(
         ...(json === undefined ? {} : { "Content-Type": "application/json" }),
         ...headers,
       },
-      body: json === undefined ? undefined : JSON.stringify(json),
+      body: form ?? (json === undefined ? undefined : JSON.stringify(json)),
       signal,
     });
   } catch (err) {

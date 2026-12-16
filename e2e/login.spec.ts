@@ -9,10 +9,10 @@ const EMAIL = process.env.E2E_EMAIL;
 const PASSWORD = process.env.E2E_PASSWORD;
 
 test.describe("sign-in page", () => {
-  test("is this app's page, with the original title and heading", async ({ page }) => {
+  test("is this app's page, with its title and heading", async ({ page }) => {
     await page.goto("/login");
     await expect(page).toHaveTitle("Sign in · Feasibility.Earth");
-    await expect(page.getByRole("heading", { level: 1, name: "Sign in." })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Welcome back." })).toBeVisible();
     expect(await page.locator('script[src*="/_next/"]').count()).toBeGreaterThan(0);
   });
 
