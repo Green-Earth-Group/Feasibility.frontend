@@ -5,7 +5,7 @@ import { NO_STORE_PATHS } from "@/lib/securityHeaders";
  * every request itself. GDPR Art. 25: staff views of every customer's data are not reachable through this app.
  */
 import { NextRequest } from "next/server";
-import { ORDER_COMPLETE, ORDER_PAGE, ORDER_STEP, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
+import { ACCOUNT_ORDER, ORDER_COMPLETE, ORDER_PAGE, ORDER_STEP, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
 
 describe("isStaffOnly", () => {
   it.each(["/admin", "/admin/orders", "/admin/projects/abc/review", "/api/admin/orders", "/api/docs", "/api/docs/openapi.json", "/api/internal/metrics", "/ADMIN/orders", "//admin/orders"])(
@@ -102,6 +102,16 @@ describe("the front door", () => {
     expect(ORDER_STEP.test("/order/testOrder1")).toBe(true);
     expect(ORDER_STEP.test("/order/testOrder1/details")).toBe(false);
     expect(ORDER_STEP.test("/order/testOrder1/complete")).toBe(false);
+  });
+
+  it("runs on /account/orders/{id}, so one order gets this app's CSP and is never cached", () => {
+    expect(config.matcher).toContain("/account/orders/:id");
+    const response = middleware(new NextRequest("http://localhost:3000/account/orders/AbCdEfGhIjKlMnOpQrStUv"));
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Content-Security-Policy")).toContain("'strict-dynamic'");
+    expect(ACCOUNT_ORDER.test("/account/orders/AbCdEfGhIjKlMnOpQrStUv")).toBe(true);
+    expect(ACCOUNT_ORDER.test("/account/orders")).toBe(false);
+    expect(ACCOUNT_ORDER.test("/account/orders/x/pdf")).toBe(false);
   });
 
   it("runs on /order/{id}/complete, the return from Stripe: this app's CSP, never cached, and no Referer carrying the session id", () => {
