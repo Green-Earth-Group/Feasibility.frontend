@@ -18,7 +18,8 @@ import { ApiError, NETWORK_ERROR_MESSAGE, apiFetch } from "@/lib/api/client";
  * 2. password ("Sign in"; the only mode while links are off, and opened first for ?notice=staff): POST
  *    /api/auth/login, then on to `nextPath`.
  * The sign-in itself is the backend's httpOnly cookie; no token is kept in browser storage. This app serves client
- * and customer accounts: it sends app "client", so the backend refuses a staff account (they use the admin app).
+ * and customer accounts: it sends app "client", so the backend refuses a staff account (they use the admin app) with
+ * the answer a wrong password gets, so nothing here tells anyone that an address is a staff account.
  */
 export const EMAIL_PATTERN = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 
@@ -279,7 +280,7 @@ export function LoginForm({
         </div>
 
         <div className="auth-password" id="passwordPanel" hidden={!showPassword}>
-          <p className="auth-hint">For Green Earth staff and accounts with a password.</p>
+          <p className="auth-hint">For accounts with a password.</p>
           <div className="fe-field">
             <label htmlFor="password">Password</label>
             <PasswordInput
