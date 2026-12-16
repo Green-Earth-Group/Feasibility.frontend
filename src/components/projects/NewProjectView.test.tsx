@@ -29,6 +29,9 @@ const view = (fetcher: typeof fetch, navigate = vi.fn()) => {
 
 const kml = (size = 10, name = "site.kml") => new File([new Uint8Array(size)], name, { type: "application/vnd.google-earth.kml+xml" });
 
+const cont = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole("button", { name: "Continue" }));
+
+/** Fills each step and continues, ending on the review step. */
 async function fill(file: File = kml()) {
   const user = userEvent.setup({ applyAccept: false });
   await user.type(screen.getByLabelText("Project name"), "Test Hills");
@@ -36,44 +39,61 @@ async function fill(file: File = kml()) {
   await user.selectOptions(screen.getByLabelText("Country"), "Kenya");
   await user.selectOptions(screen.getByLabelText("Size"), "Less than 1,000 hectares");
   await user.type(screen.getByLabelText("Description"), "Restoring a test hillside.");
+  await cont(user);
   await user.selectOptions(screen.getByLabelText("Ownership"), "Community / Indigenous");
   await user.selectOptions(screen.getByLabelText("Tenure"), "30–50 years");
   await user.selectOptions(screen.getByLabelText("Legal rights"), "Leasehold");
+  await cont(user);
   await user.type(screen.getByLabelText("Phone"), "700 000000");
   await user.type(screen.getByLabelText("Job title"), "Programme Lead");
   await user.type(screen.getByLabelText("Organisation"), "Test Org");
-  await user.upload(document.querySelector<HTMLInputElement>('input[name="kml_file"]')!, file);
+  await cont(user);
+  await user.upload(screen.getByLabelText("Boundary file"), file);
+  await cont(user);
   return user;
 }
 
 describe("NewProjectView", () => {
-  it("starts the contact as the signed-in account", async () => {
-    view(api(() => json(201, { success: true, data: { _id: "p9" } })));
-    await waitFor(() => expect(screen.getByLabelText("Full name")).toHaveValue("Jane Tester"));
-    expect(screen.getByLabelText("Email")).toHaveValue("jane@example.org");
-  });
-
-  it("sends nothing until the form is complete, and marks what is missing", async () => {
+  it("checks only the step on screen, and sends nothing until the end", async () => {
     const fetcher = api(() => json(201, { success: true, data: { _id: "p9" } }));
     view(fetcher);
-    await userEvent.click(screen.getByRole("button", { name: "Create project" }));
-    expect(screen.getByRole("alert")).toHaveTextContent(/fields need another look/);
+    const user = userEvent.setup();
+    await cont(user);
+    expect(screen.getByRole("alert")).toHaveTextContent("5 fields on this step need another look.");
     expect(screen.getByLabelText("Project name")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Project name")).toHaveFocus();
-    expect(screen.getByText("Add the project's boundary as a .kml or .kmz file.")).toBeVisible();
+    expect(screen.getByText("Step 1 of 5")).toBeInTheDocument();
     expect(fetcher.mock.calls.some(([path]) => String(path) === "/api/project/create")).toBe(false);
   });
 
-  it("refuses a boundary file over 20 MB before sending anything", async () => {
+  it("refuses a boundary file over 20 MB on the boundary step", async () => {
     view(api(() => json(201, { success: true })));
+    await waitFor(() => expect(screen.getByText("Step 1 of 5")).toBeInTheDocument());
     await fill(kml(20 * 1024 * 1024 + 1, "big.kmz"));
+    expect(screen.getByText("Step 4 of 5")).toBeInTheDocument();
     expect(screen.getByText(/larger than 20 MB/)).toBeVisible();
+  });
+
+  it("reviews everything, with the contact taken from the account, and goes back to edit a step", async () => {
+    view(api(() => json(201, { success: true, data: { _id: "p9" } })));
+    await waitFor(() => expect(screen.getByText("Step 1 of 5")).toBeInTheDocument());
+    await new Promise((r) => setTimeout(r, 0));
+    const user = await fill();
+    expect(screen.getByRole("heading", { name: "Review" })).toBeInTheDocument();
+    const contact = screen.getByRole("region", { name: "Contact" });
+    expect(contact).toHaveTextContent("Jane Tester, Programme Lead");
+    expect(contact).toHaveTextContent("jane@example.org");
+    expect(contact).toHaveTextContent("+254 700 000000");
+    await user.click(screen.getByRole("button", { name: "Edit land and rights" }));
+    expect(screen.getByRole("heading", { name: "Land and rights" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Tenure")).toHaveValue("30–50 years");
   });
 
   it("sends every field in the body with the file, nothing in the address, then opens the project", async () => {
     const fetcher = api(() => json(201, { success: true, data: { _id: "p9" } }));
     const navigate = view(fetcher);
-    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveValue("jane@example.org"));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledWith("/api/auth/me", expect.anything()));
+    await new Promise((r) => setTimeout(r, 0));
     const user = await fill();
     await user.click(screen.getByRole("button", { name: "Create project" }));
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/project/p9"));
@@ -90,27 +110,29 @@ describe("NewProjectView", () => {
     expect((body.get("kml_file") as File).name).toBe("site.kml");
   });
 
-  it("shows the backend's answers under the fields they are about", async () => {
+  it("takes the visitor to the step with the backend's error, under its field", async () => {
     view(
       api(() =>
         json(422, { success: false, code: "VALIDATION_ERROR", msg: "Invalid request.", data: { errors: [{ field: "email", msg: "value is not a valid email address" }] } }),
       ),
     );
-    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveValue("jane@example.org"));
+    await new Promise((r) => setTimeout(r, 0));
     const user = await fill();
     await user.click(screen.getByRole("button", { name: "Create project" }));
     expect(await screen.findByText("value is not a valid email address")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Contact" })).toBeInTheDocument();
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByRole("button", { name: "Create project" })).toBeEnabled();
+    expect(screen.getByLabelText("Email")).toHaveFocus();
   });
 
-  it("puts a duplicate name on the project name", async () => {
+  it("puts a duplicate name on the project name, back on the first step", async () => {
     const message = "You already have a project with this name. Choose another name.";
     view(api(() => json(409, { success: false, code: "PROJECT_ALREADY_EXISTS", msg: message })));
-    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveValue("jane@example.org"));
+    await new Promise((r) => setTimeout(r, 0));
     const user = await fill();
     await user.click(screen.getByRole("button", { name: "Create project" }));
     await waitFor(() => expect(screen.getByLabelText("Project name")).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText("Step 1 of 5")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent(message);
   });
 });
