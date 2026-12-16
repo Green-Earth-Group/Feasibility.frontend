@@ -2,7 +2,7 @@
  * One project's page data (ISO/IEC 27001:2022 A.8.28 secure coding): the backend's answer read defensively, the
  * cards' figures as the backend page shows them, and only well-formed ids sent to the API.
  */
-import { classicView, isProjectId, readProjectDetail, readiness } from "./project";
+import { isProjectId, readProjectDetail, readiness } from "./project";
 
 const PROJECT = {
   _id: "6b12c0609434c670b1286937",
@@ -79,9 +79,5 @@ describe("ids and links", () => {
     expect(isProjectId("6b12c0609434c670b1286937")).toBe(true);
     expect(isProjectId("../admin")).toBe(false);
     expect(isProjectId("6b12c0609434c670b128693")).toBe(false);
-  });
-
-  it("opens the views not ported yet on the backend's page", () => {
-    expect(classicView("6b12c0609434c670b1286937", "Eligibility")).toBe("/project/6b12c0609434c670b1286937?view=Eligibility");
   });
 });

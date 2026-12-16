@@ -8,7 +8,7 @@
  */
 import { arr, formatTonnes, num, obj, str } from "@/lib/dashboard";
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 export const ANALYSES = [
   { key: "Eligibility", title: "Eligibility", sub: "Forest cover and deforestation" },
@@ -29,6 +29,10 @@ export interface Metric {
 }
 
 export interface AnalysisCard {
+  /** The analysis document's id (for a retry); "" when it has none. */
+  id: string;
+  /** The newest analysis document, as the API sent it (the full results read it); null when not run. */
+  doc: Json | null;
   key: AnalysisKey;
   title: string;
   sub: string;
@@ -207,7 +211,7 @@ export function readProjectDetail(data: unknown): ProjectDetail {
   const analyses: AnalysisCard[] = ANALYSES.map(({ key, title, sub }) => {
     const doc = latest.get(key);
     const state = doc ? (STATE[str(doc.status)] ?? "running") : "not_started";
-    return { key, title, sub, state, updatedAt: doc ? str(doc.updated_at, str(doc.created_at)) : "", metrics: doc && state === "done" ? metricsFor(key, doc) : [] };
+    return { id: doc ? str(doc._id) : "", doc: doc ?? null, key, title, sub, state, updatedAt: doc ? str(doc.updated_at, str(doc.created_at)) : "", metrics: doc && state === "done" ? metricsFor(key, doc) : [] };
   });
 
   const eligibility = latest.get("Eligibility");
@@ -256,11 +260,6 @@ export function readProjectDetail(data: unknown): ProjectDetail {
       : null,
     progress: readiness(analyses, reportStatus, reportReady),
   };
-}
-
-/** The backend page's view of one thing this page has not ported yet (static/js/project_detail.js openRequestedView). */
-export function classicView(id: string, view: AnalysisKey | "report" | "generate" | "download"): string {
-  return `/project/${encodeURIComponent(id)}?view=${view}`;
 }
 
 /** A project id as MongoDB makes them: 24 hex characters. Anything else is never sent to the API. */

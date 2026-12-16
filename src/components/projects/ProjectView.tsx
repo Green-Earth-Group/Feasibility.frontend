@@ -1,21 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { DashboardShell, useAccount } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { formatNumber, formatPct, formatTonnes } from "@/lib/dashboard";
-import { type AnalysisCard, type ProjectDetail, classicView, readProjectDetail } from "@/lib/project";
+import { ANALYSES, type AnalysisKey, type ProjectDetail, readProjectDetail } from "@/lib/project";
+import { ReportPanel } from "@/components/projects/ReportPanel";
+import { AnalysisResults } from "@/components/projects/results";
 import { formatDate } from "@/lib/projects";
+import { type LiveState, subscribe as liveSubscribe } from "@/lib/realtime";
 
 /**
  * GET /project/{id} for a client (phase 1 of the port): where one feasibility study stands. Its figures (area,
  * eligible area, expected carbon, analyses done, report readiness), the pre-feasibility checks, the seven analyses
  * each with its key figures, the project's details and its contact.
  *
- * The data comes from GET /api/project/{id}?view=status, the project without its report's text; while an analysis or
- * the report is still running the page asks again every 40 seconds. The views not ported yet (each analysis's full
- * results, the report preview and the report dialog) open on the backend's page, through /project/{id}?view=….
+ * The data comes from GET /api/project/{id}?view=status, the project without its report's text. The page follows the
+ * project over the live-updates socket (src/lib/realtime.ts, FET-80) and reads it again when told it changed: an
+ * analysis or a report run moved on. Signals sent while the socket reconnects are lost, so while work is in flight it
+ * still looks every 5 minutes when the socket is live, and every 40 seconds, as before, when it is down or refused.
+ * Every analysis's results and the report are read in the page: nothing opens the backend's page.
  */
 export interface ProjectViewProps {
   id: string;
@@ -23,18 +28,27 @@ export interface ProjectViewProps {
   privacyUrl: string;
   /** For tests: what the page asks the API. */
   fetcher?: typeof fetch;
-  /** For tests: how often to ask again while work runs. */
+  /** For tests: how often to ask again while work runs and the socket is down. */
   pollMs?: number;
+  /** For tests: how often to ask again while work runs and the socket is live. */
+  safetyMs?: number;
+  /** For tests: the live-updates socket. */
+  live?: typeof liveSubscribe;
 }
+
+// While live, a running report is checked at least this often even without a signal.
+const REPORT_SAFETY_MS = 60_000;
 
 type Load = { state: "loading" } | { state: "missing" } | { state: "error" } | { state: "ready"; data: ProjectDetail };
 
 const STATE_LABELS = { done: "Completed", running: "Running", failed: "Failed", not_started: "Not started" } as const;
 
-export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000 }: ProjectViewProps) {
+export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000, safetyMs = 300_000, live = liveSubscribe }: ProjectViewProps) {
   const account = useAccount(fetcher);
   const [load, setLoad] = useState<Load>({ state: "loading" });
 
+  // Counts answers, so the next look is planned only once the last one is back.
+  const [answers, setAnswers] = useState(0);
   const fetchProject = useCallback(async () => {
     try {
       const body = await apiFetch(`/api/project/${encodeURIComponent(id)}?view=status`, {}, fetcher);
@@ -49,6 +63,8 @@ export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000 
         return;
       }
       setLoad((prev) => (prev.state === "ready" ? prev : { state: "error" }));
+    } finally {
+      setAnswers((n) => n + 1);
     }
   }, [id, fetcher]);
 
@@ -56,13 +72,52 @@ export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000 
     void fetchProject();
   }, [fetchProject]);
 
-  // While an analysis or the report is running, look again now and then.
+  // The socket: a signal reads the project again and wakes whatever waits on a change (a report being written).
+  const [liveState, setLiveState] = useState<LiveState>("down");
+  const liveRef = useRef<LiveState>("down");
+  const waiters = useRef(new Set<() => void>());
+  useEffect(() => {
+    let stop = () => {};
+    try {
+      stop = live(
+        `project:${id}`,
+        () => {
+          void fetchProject();
+          for (const wake of [...waiters.current]) wake();
+        },
+        (state) => {
+          liveRef.current = state;
+          setLiveState(state);
+        },
+      );
+    } catch {
+      setLiveState("off");
+    }
+    return stop;
+  }, [id, live, fetchProject]);
+
+  /** Wait for the project to change: the next signal, or `ms` (at least a minute while the socket is live). */
+  const waitForChange = useCallback(
+    (ms: number) =>
+      new Promise<void>((resolve) => {
+        const wake = () => {
+          window.clearTimeout(timer);
+          waiters.current.delete(wake);
+          resolve();
+        };
+        const timer = window.setTimeout(wake, liveRef.current === "live" ? Math.max(ms, REPORT_SAFETY_MS) : ms);
+        waiters.current.add(wake);
+      }),
+    [],
+  );
+
+  // While an analysis or the report is running, look again now and then: rarely while the socket is live.
   const pending = load.state === "ready" && load.data.pending;
   useEffect(() => {
     if (!pending) return;
-    const timer = window.setInterval(() => void fetchProject(), pollMs);
-    return () => window.clearInterval(timer);
-  }, [pending, fetchProject, pollMs]);
+    const timer = window.setTimeout(() => void fetchProject(), liveState === "live" ? safetyMs : pollMs);
+    return () => window.clearTimeout(timer);
+  }, [pending, answers, liveState, fetchProject, pollMs, safetyMs]);
 
   const project = load.state === "ready" ? load.data : null;
 
@@ -73,7 +128,6 @@ export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000 
       account={account}
       support={support}
       privacyUrl={privacyUrl}
-      actions={project && <ReportActions project={project} fetcher={fetcher} />}
     >
       {load.state === "loading" && (
         <div className="dash-skeleton" aria-busy="true">
@@ -99,66 +153,93 @@ export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000 
           </button>
         </div>
       )}
-      {project && <Project project={project} support={support} />}
+      {project && <Project project={project} support={support} fetcher={fetcher} sleep={waitForChange} onChanged={() => void fetchProject()} />}
     </DashboardShell>
   );
 }
 
-function ReportActions({ project, fetcher }: { project: ProjectDetail; fetcher?: typeof fetch }) {
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+/** The page's sections. Each fits the screen; the address keeps the open one (#analyses, #analyses/Soil…). */
+export const TABS = [
+  { key: "overview", label: "Overview" },
+  { key: "analyses", label: "Analyses" },
+  { key: "report", label: "Report" },
+  { key: "about", label: "About" },
+] as const;
+type TabKey = (typeof TABS)[number]["key"];
 
-  // The PDF lives in S3; the API answers a short-lived link to it (generating it first if needed).
-  async function download() {
-    setBusy(true);
-    setFailed(false);
-    try {
-      const body = await apiFetch<{ url?: string }>(`/api/report/${encodeURIComponent(project.id)}/pdf`, {}, fetcher);
-      const url = body.data?.url;
-      if (!url) throw new Error("no url");
-      window.location.assign(url);
-    } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
-  }
+/** What each analysis tells the reader, in a sentence. */
+export const EXPLAIN: Record<AnalysisKey, string> = {
+  Eligibility:
+    "The part of the land that can be planted for carbon credits: what is left after taking out existing forest, water and wetlands, recently cleared forest, built-up land and slopes over 30°.",
+  Topography: "How high and how steep the land is. Steep ground makes planting and access harder.",
+  Climatology: "Rainfall and temperature through the seasons, which decide what will grow.",
+  LULC: "What covers the land today and how that has changed, including tree loss.",
+  Soil: "How much carbon the soil holds and its texture, both of which affect tree growth.",
+  Species: "Trees recorded in the region, and a shortlist suited to this site, ranked by the carbon they store.",
+  CarbonSequestration: "The carbon the planting could remove over the crediting period: a low, an expected and a high estimate.",
+};
 
-  const allDone = project.analyses.every((a) => a.state === "done" || a.state === "failed");
-  return (
-    <>
-      {failed && (
-        <span className="dash-top-note" role="alert">
-          The PDF isn&apos;t ready. Try again shortly.
-        </span>
-      )}
-      {project.reportReady ? (
-        <>
-          <a className="dash-btn is-quiet" href={classicView(project.id, "generate")}>
-            Update report
-          </a>
-          <a className="dash-btn is-quiet" href={classicView(project.id, "report")}>
-            Open report
-          </a>
-          <button type="button" className="dash-btn is-solid" onClick={() => void download()} disabled={busy}>
-            {busy ? "Preparing…" : "Download PDF"}
-          </button>
-        </>
-      ) : project.reportStatus === "Generating" ? (
-        <span className="dash-status is-running">Writing the report…</span>
-      ) : (
-        allDone && (
-          <a className="dash-btn is-solid" href={classicView(project.id, "generate")}>
-            Generate report
-          </a>
-        )
-      )}
-    </>
-  );
+function readHash(): { tab: TabKey; analysis: AnalysisKey | null } {
+  const [tab, analysis] = window.location.hash.replace(/^#/, "").split("/");
+  const known = TABS.find((t) => t.key === tab)?.key ?? "overview";
+  const key = ANALYSES.find((a) => a.key === analysis)?.key ?? null;
+  return { tab: known, analysis: key };
 }
 
-function Project({ project: p, support }: { project: ProjectDetail; support: string }) {
+/** The verdict in plain words, and its tone. */
+export function verdict(p: ProjectDetail): { tone: "good" | "bad" | "wait"; title: string; text: string } {
+  const failed = p.checks.filter((c) => !c.passed);
+  if (p.eligible === true) {
+    return { tone: "good", title: "This land passes the pre-feasibility checks", text: p.checks.map((c) => c.text).join(" ") || "Every screening check is met." };
+  }
+  if (p.eligible === false) {
+    return {
+      tone: "bad",
+      title: "This land does not pass pre-feasibility",
+      text: failed.length ? failed.map((c) => c.text).join(" ") : "One or more screening checks are not met.",
+    };
+  }
+  return { tone: "wait", title: "We are still analysing this land", text: "The verdict appears once the eligibility and slope checks are done. This page updates by itself." };
+}
+
+function Project({
+  project: p,
+  support,
+  fetcher,
+  sleep,
+  onChanged,
+}: {
+  project: ProjectDetail;
+  support: string;
+  fetcher?: typeof fetch;
+  sleep: (ms: number) => Promise<void>;
+  onChanged: () => void;
+}) {
+  const [tab, setTab] = useState<TabKey>("overview");
+  const [picked, setPicked] = useState<AnalysisKey>("Eligibility");
+
+  // The address's #tab opens that section, also on the back and forward buttons.
+  useEffect(() => {
+    const apply = () => {
+      const h = readHash();
+      setTab(h.tab);
+      if (h.analysis) setPicked(h.analysis);
+    };
+    apply();
+    window.addEventListener("hashchange", apply);
+    return () => window.removeEventListener("hashchange", apply);
+  }, []);
+
+  function open(next: TabKey, analysis?: AnalysisKey) {
+    setTab(next);
+    if (analysis) setPicked(analysis);
+    const hash = next === "overview" ? "" : `#${next}${analysis ? `/${analysis}` : ""}`;
+    window.history.replaceState(window.history.state, "", `${window.location.pathname}${hash}`);
+  }
+
   const done = p.analyses.filter((a) => a.state === "done").length;
+  const v = verdict(p);
+
   return (
     <>
       <div className="dash-head">
@@ -167,19 +248,89 @@ function Project({ project: p, support }: { project: ProjectDetail; support: str
             ← All projects
           </Link>
         </p>
-        <h1 className="dash-title">
-          {p.name}
-          {p.eligible !== null && (
-            <span className={`dash-status ${p.eligible ? "is-done" : "is-failed"} dash-title-badge`}>{p.eligible ? "Pre-feasible" : "Not pre-feasible"}</span>
-          )}
-        </h1>
-        <p className="dash-sub">{[p.type, p.country, p.size, p.createdAt && `Created ${formatDate(p.createdAt)}`].filter(Boolean).join(" · ")}</p>
+        <h1 className="dash-title">{p.name}</h1>
+        <p className="dash-sub">{[p.type, p.country, p.createdAt && `Created ${formatDate(p.createdAt)}`].filter(Boolean).join(" · ")}</p>
       </div>
 
-      <dl className="dash-band" aria-label="Figures">
-        <Figure label="Total area" value={formatNumber(p.hectares)} unit="ha" note="Project boundary" />
+      <div className="dash-tabs" role="tablist" aria-label="Project sections">
+        {TABS.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            role="tab"
+            id={`tab-${t.key}`}
+            aria-selected={tab === t.key}
+            aria-controls={`panel-${t.key}`}
+            tabIndex={tab === t.key ? 0 : -1}
+            className="dash-tab"
+            onClick={() => open(t.key)}
+            onKeyDown={(e) => {
+              const i = TABS.findIndex((x) => x.key === tab);
+              const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+              if (!step) return;
+              const next = TABS[(i + step + TABS.length) % TABS.length].key;
+              open(next);
+              document.getElementById(`tab-${next}`)?.focus();
+            }}
+          >
+            {t.label}
+            {t.key === "analyses" && <span className="dash-tab-count">{`${done}/${p.analyses.length}`}</span>}
+          </button>
+        ))}
+      </div>
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="dash-panel">
+        {tab === "overview" && <Overview project={p} verdict={v} onOpen={open} support={support} />}
+        {tab === "analyses" && <Analyses project={p} picked={picked} onPick={(k) => open("analyses", k)} fetcher={fetcher} onChanged={onChanged} />}
+        {tab === "report" && <ReportPanel project={p} support={support} fetcher={fetcher} sleep={sleep} onChanged={onChanged} />}
+        {tab === "about" && <About project={p} support={support} />}
+      </div>
+    </>
+  );
+}
+
+function Overview({
+  project: p,
+  verdict: v,
+  onOpen,
+  support,
+}: {
+  project: ProjectDetail;
+  verdict: ReturnType<typeof verdict>;
+  onOpen: (tab: TabKey, analysis?: AnalysisKey) => void;
+  support: string;
+}) {
+  return (
+    <div className="dash-overview">
+      <section className={`dash-verdict is-${v.tone}`} aria-labelledby="verdict-title">
+        <svg className="dash-verdict-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          {v.tone === "good" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : v.tone === "bad" ? <path d="M12 7v6M12 16.5v.5" /> : <path d="M12 7v5l3 2" />}
+        </svg>
+        <div>
+          <h2 id="verdict-title">{v.title}</h2>
+          <p>{v.text}</p>
+          {p.checks.length > 0 && (
+            <ul className="dash-check-list">
+              {p.checks.map((c) => (
+                <li key={c.text} className={c.passed ? "is-passed" : "is-failed"}>
+                  <span className="dash-check-mark" aria-hidden="true">
+                    {c.passed ? "✓" : "✕"}
+                  </span>
+                  <span>
+                    <span className="fe-visually-hidden">{c.passed ? "Met: " : "Not met: "}</span>
+                    {c.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      <dl className="dash-band is-four" aria-label="Key figures">
+        <Figure label="Total area" value={formatNumber(p.hectares)} unit="ha" note="Inside the boundary" />
         <Figure
-          label="Eligible area"
+          label="Eligible for credits"
           value={p.eligibleHa === null ? "—" : formatNumber(p.eligibleHa)}
           unit={p.eligibleHa === null ? undefined : "ha"}
           note={p.eligiblePct === null ? "After the eligibility analysis" : `${formatPct(p.eligiblePct)} of the area`}
@@ -189,134 +340,200 @@ function Project({ project: p, support }: { project: ProjectDetail; support: str
           label="Expected carbon"
           value={p.carbon ? formatTonnes(p.carbon.avg) : "—"}
           unit={p.carbon ? "tCO₂e" : undefined}
-          note={p.carbon ? `${formatTonnes(p.carbon.low)} to ${formatTonnes(p.carbon.high)} t` : "After the carbon analysis"}
+          note={p.carbon ? `Between ${formatTonnes(p.carbon.low)} and ${formatTonnes(p.carbon.high)} t` : "After the carbon analysis"}
         />
-        <Figure label="Analyses" value={`${done}/${p.analyses.length}`} note={done === p.analyses.length ? "All completed" : "Completed"} />
-        <Figure label="Report" value={`${p.progress}%`} note={p.reportReady ? "Ready" : p.reportStatus === "Generating" ? "Being written" : "Readiness"} meter={p.progress} />
+        <Figure label="Report" value={p.reportReady ? "Ready" : `${p.progress}%`} note={p.reportReady ? "Read or download it" : "Readiness"} meter={p.progress} />
       </dl>
 
-      <div className="dash-grid is-main">
-        <div className="dash-stack">
-          {p.checks.length > 0 && <Checks project={p} />}
-          <section className="dash-card" aria-labelledby="analyses-title">
-            <div className="dash-card-head">
-              <h2 id="analyses-title" className="dash-card-title">
-                Analyses
-              </h2>
-              <p className="dash-card-sub">
-                {done} of {p.analyses.length} completed
-              </p>
-            </div>
-            <ul className="dash-analyses">
-              {p.analyses.map((a) => (
-                <Analysis key={a.key} analysis={a} projectId={p.id} />
-              ))}
-            </ul>
-          </section>
-        </div>
+      <div className="dash-grid is-overview">
+        <section className="dash-card" aria-labelledby="progress-title">
+          <div className="dash-card-head">
+            <h2 id="progress-title" className="dash-card-title">
+              The study
+            </h2>
+            <button type="button" className="dash-link dash-plain" onClick={() => onOpen("analyses")}>
+              All analyses
+            </button>
+          </div>
+          <ol className="dash-study">
+            {p.analyses.map((a) => (
+              <li key={a.key}>
+                <button type="button" onClick={() => onOpen("analyses", a.key)}>
+                  <span className={`dash-dot is-${a.state}`} aria-hidden="true" />
+                  <span className="dash-study-name">{a.title}</span>
+                  <span className="dash-study-value">{a.metrics[0]?.value ?? STATE_LABELS[a.state]}</span>
+                  <span className="fe-visually-hidden">, {STATE_LABELS[a.state]}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
 
-        <div className="dash-stack is-side">
-          <section className="dash-card" aria-labelledby="details-title">
-            <h2 id="details-title" className="dash-card-title">
-              Project details
-            </h2>
-            <dl className="dash-details">
-              <Detail label="Ownership" value={p.ownership} />
-              <Detail label="Legal rights" value={p.legalRights} />
-              <Detail label="Tenure" value={p.tenure} />
-              <Detail label="Method" value={p.method} />
-              <Detail label="Biome" value={p.biome} />
-              <Detail label="Ecoregion" value={p.ecoregion} />
-              <Detail label="Description" value={p.description} wide />
-            </dl>
-          </section>
-          <section className="dash-card" aria-labelledby="contact-title">
-            <h2 id="contact-title" className="dash-card-title">
-              Contact
-            </h2>
-            <div className="dash-contact">
-              <span className="dash-avatar is-light" aria-hidden="true">
-                {initials(p.contact.name)}
-              </span>
-              <div>
-                <p className="dash-contact-name">{p.contact.name || "—"}</p>
-                {p.contact.title && <p className="dash-card-sub">{p.contact.title}</p>}
-              </div>
-            </div>
-            <dl className="dash-details">
-              <Detail label="Email" value={p.contact.email} />
-              <Detail label="Phone" value={p.contact.phone} />
-            </dl>
-            <p className="dash-card-sub dash-contact-help">
-              Questions about this study? <a href={`mailto:${support}`}>Email our team</a>.
-            </p>
-          </section>
-        </div>
+        <section className="dash-card dash-next-card" aria-labelledby="next-title">
+          <h2 id="next-title" className="dash-card-title">
+            What&apos;s next
+          </h2>
+          <NextStep project={p} onOpen={onOpen} support={support} />
+        </section>
       </div>
+    </div>
+  );
+}
+
+function NextStep({ project: p, onOpen, support }: { project: ProjectDetail; onOpen: (tab: TabKey) => void; support: string }) {
+  const running = p.analyses.some((a) => a.state === "running");
+  if (running) {
+    return <p className="dash-card-sub">The analyses are running. Most finish within the hour; this page updates by itself.</p>;
+  }
+  if (p.reportReady) {
+    return (
+      <>
+        <p className="dash-card-sub">Your feasibility report is ready to read and share.</p>
+        <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
+          Go to the report
+        </button>
+        {p.eligible === false && (
+          <p className="dash-card-sub">
+            Not what you hoped? <a href={`mailto:${support}?subject=${encodeURIComponent(`About ${p.name}`)}`}>Talk to our team</a> about the options.
+          </p>
+        )}
+      </>
+    );
+  }
+  return (
+    <>
+      <p className="dash-card-sub">The analyses are done. Write the feasibility report next.</p>
+      <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
+        Write the report
+      </button>
     </>
   );
 }
 
-function Checks({ project: p }: { project: ProjectDetail }) {
-  const failed = p.checks.filter((c) => !c.passed).length;
+function Analyses({
+  project: p,
+  picked,
+  onPick,
+  fetcher,
+  onChanged,
+}: {
+  project: ProjectDetail;
+  picked: AnalysisKey;
+  onPick: (k: AnalysisKey) => void;
+  fetcher?: typeof fetch;
+  onChanged: () => void;
+}) {
+  const a = p.analyses.find((x) => x.key === picked) ?? p.analyses[0];
   return (
-    <section className={`dash-card dash-checks ${p.eligible === false ? "is-failed" : "is-passed"}`} aria-labelledby="checks-title">
-      <div className="dash-card-head">
-        <h2 id="checks-title" className="dash-card-title">
-          Pre-feasibility
-        </h2>
-        <p className="dash-card-sub">{failed ? `${failed} of ${p.checks.length} checks not met` : `All ${p.checks.length} checks met`}</p>
-      </div>
-      <ul className="dash-check-list">
-        {p.checks.map((c) => (
-          <li key={c.text} className={c.passed ? "is-passed" : "is-failed"}>
-            <svg className="dash-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-              {c.passed ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : <path d="M6 6l12 12M18 6L6 18" />}
-            </svg>
-            <span>
-              <span className="fe-visually-hidden">{c.passed ? "Met: " : "Not met: "}</span>
-              {c.text}
-            </span>
+    <div className="dash-master">
+      <ul className="dash-card dash-master-list" aria-label="Analyses">
+        {p.analyses.map((x) => (
+          <li key={x.key}>
+            <button type="button" aria-current={x.key === a.key ? "true" : undefined} onClick={() => onPick(x.key)}>
+              <span className={`dash-dot is-${x.state}`} aria-hidden="true" />
+              <span className="dash-master-text">
+                <span className="dash-master-name">{x.title}</span>
+                <span className="dash-master-sub">{x.metrics[0] ? `${x.metrics[0].label}: ${x.metrics[0].value}` : STATE_LABELS[x.state]}</span>
+              </span>
+            </button>
           </li>
         ))}
       </ul>
-    </section>
+
+      <section className="dash-card dash-detail" aria-labelledby="analysis-title">
+        <div className="dash-card-head">
+          <div>
+            <h2 id="analysis-title" className="dash-card-title">
+              {a.title}
+            </h2>
+            <p className="dash-card-sub">{[a.sub, a.updatedAt && `updated ${formatDate(a.updatedAt)}`].filter(Boolean).join(" · ")}</p>
+          </div>
+          <span className={`dash-status is-${a.state}`}>{STATE_LABELS[a.state]}</span>
+        </div>
+        <p className="dash-explain">{EXPLAIN[a.key]}</p>
+        {a.state === "done" && a.doc ? (
+          <AnalysisResults kind={a.key} doc={a.doc} />
+        ) : a.state === "failed" ? (
+          <Retry analysisId={a.id} fetcher={fetcher} onDone={onChanged} />
+        ) : (
+          <p className="dash-analysis-empty">{a.state === "running" ? "Running now. This page updates by itself when it finishes." : "Waiting to start."}</p>
+        )}
+      </section>
+    </div>
   );
 }
 
-function Analysis({ analysis: a, projectId }: { analysis: AnalysisCard; projectId: string }) {
+/** A failed analysis: run it again (POST /api/analysis/retry), in place. */
+function Retry({ analysisId, fetcher, onDone }: { analysisId: string; fetcher?: typeof fetch; onDone: () => void }) {
+  const [state, setState] = useState<"idle" | "busy" | "failed">("idle");
+  async function retry() {
+    setState("busy");
+    try {
+      await apiFetch("/api/analysis/retry", { method: "POST", json: { analysis_id: analysisId } }, fetcher);
+      onDone();
+    } catch {
+      setState("failed");
+    }
+  }
   return (
-    <li className={`dash-analysis is-${a.state}`}>
-      <div className="dash-analysis-head">
-        <div>
-          <h3>{a.title}</h3>
-          <p className="dash-card-sub">{a.sub}</p>
-        </div>
-        <span className={`dash-status is-${a.state}`}>{STATE_LABELS[a.state]}</span>
-      </div>
-      {a.metrics.length > 0 ? (
-        <dl className="dash-metrics">
-          {a.metrics.map((m) => (
-            <div key={m.label}>
-              <dt>{m.label}</dt>
-              <dd title={m.value}>{m.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : (
-        <p className="dash-analysis-empty">
-          {a.state === "running" ? "Running now. This page updates when it finishes." : a.state === "failed" ? "This analysis didn't finish. Our team has been told." : "Waiting to start."}
+    <div className="dash-retry">
+      <p className="dash-analysis-empty">This analysis didn&apos;t finish. Running it again usually works.</p>
+      {analysisId && (
+        <button type="button" className="dash-btn is-solid is-small" onClick={() => void retry()} disabled={state === "busy"}>
+          {state === "busy" ? "Starting…" : "Run it again"}
+        </button>
+      )}
+      {state === "failed" && (
+        <p className="dash-form-error" role="alert">
+          We couldn&apos;t start it again. Please try later, or email our team.
         </p>
       )}
-      <div className="dash-analysis-foot">
-        <span className="dash-muted">{a.updatedAt ? formatDate(a.updatedAt) : ""}</span>
-        {a.state === "done" && (
-          <a className="dash-link" href={classicView(projectId, a.key)} aria-label={`View the ${a.title.toLowerCase()} results`}>
-            View results →
-          </a>
-        )}
-      </div>
-    </li>
+    </div>
+  );
+}
+
+function About({ project: p, support }: { project: ProjectDetail; support: string }) {
+  return (
+    <div className="dash-grid is-about">
+      <section className="dash-card" aria-labelledby="details-title">
+        <h2 id="details-title" className="dash-card-title">
+          The project
+        </h2>
+        <dl className="dash-details">
+          <Detail label="Type" value={p.type} />
+          <Detail label="Country" value={p.country} />
+          <Detail label="Size" value={p.size} />
+          <Detail label="Method" value={p.method} />
+          <Detail label="Ownership" value={p.ownership} />
+          <Detail label="Legal rights" value={p.legalRights} />
+          <Detail label="Tenure" value={p.tenure} />
+          <Detail label="Biome" value={p.biome} />
+          <Detail label="Ecoregion" value={p.ecoregion} wide />
+          <Detail label="Description" value={p.description} wide />
+        </dl>
+      </section>
+      <section className="dash-card" aria-labelledby="contact-title">
+        <h2 id="contact-title" className="dash-card-title">
+          Contact
+        </h2>
+        <div className="dash-contact">
+          <span className="dash-avatar is-light" aria-hidden="true">
+            {initials(p.contact.name)}
+          </span>
+          <div>
+            <p className="dash-contact-name">{p.contact.name || "—"}</p>
+            {p.contact.title && <p className="dash-card-sub">{p.contact.title}</p>}
+          </div>
+        </div>
+        <dl className="dash-details">
+          <Detail label="Email" value={p.contact.email} />
+          <Detail label="Phone" value={p.contact.phone} />
+        </dl>
+        <p className="dash-card-sub dash-contact-help">
+          Questions about this study? <a href={`mailto:${support}`}>Email our team</a>.
+        </p>
+      </section>
+    </div>
   );
 }
 

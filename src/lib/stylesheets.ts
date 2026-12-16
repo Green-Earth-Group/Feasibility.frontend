@@ -10,6 +10,16 @@ export const STYLESHEETS = {
   auth: "/static/css/auth.css",
   /** This app's own: the signed-in client pages' frame and the overview (banner, side card, tiles, charts). */
   dashboard: "/static/css/dashboard.css",
+  /** This app's own: the analysis results and the report on the project page (src/components/projects/results). */
+  results: "/static/css/results.css",
+  resultsEligibility: "/static/css/results-eligibility.css",
+  resultsTopography: "/static/css/results-topography.css",
+  resultsClimatology: "/static/css/results-climatology.css",
+  resultsLulc: "/static/css/results-lulc.css",
+  resultsSoil: "/static/css/results-soil.css",
+  resultsSpecies: "/static/css/results-species.css",
+  resultsCarbon: "/static/css/results-carbon.css",
+  resultsReport: "/static/css/results-report.css",
   order: "/static/css/order.css",
   orderAdmin: "/static/css/order_admin.css",
   main: "/static/css/main.css",
@@ -36,3 +46,17 @@ export const DASHBOARD_SHEETS: readonly StylesheetName[] = [...BRAND_SHEETS, "da
 export function stylesheetHref(name: StylesheetName): string {
   return STYLESHEETS[name];
 }
+
+/** The project page: the console, then the analysis results and the report. */
+export const PROJECT_SHEETS: readonly StylesheetName[] = [
+  ...DASHBOARD_SHEETS,
+  "results",
+  "resultsEligibility",
+  "resultsTopography",
+  "resultsClimatology",
+  "resultsLulc",
+  "resultsSoil",
+  "resultsSpecies",
+  "resultsCarbon",
+  "resultsReport",
+];

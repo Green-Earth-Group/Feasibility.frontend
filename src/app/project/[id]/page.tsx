@@ -6,13 +6,13 @@ import { Stylesheets } from "@/components/layout/Stylesheets";
 import { SITE } from "@/lib/config";
 import { isProjectId } from "@/lib/project";
 import { sessionState } from "@/lib/session";
-import { DASHBOARD_SHEETS } from "@/lib/stylesheets";
+import { PROJECT_SHEETS } from "@/lib/stylesheets";
 
 export const metadata: Metadata = { title: "Project · Feasibility.Earth" };
 
 /**
- * GET /project/{id}: one project for a client (the backend's page still serves /project/{id}?view=… for the views not
- * ported yet, next.config.ts). Without a session the visitor signs in and comes back here; a customer goes to their
+ * GET /project/{id}: one project for a client, all of it in the app: its analyses' results and its report included.
+ * Without a session the visitor signs in and comes back here; a customer goes to their
  * own home. The project loads in the browser from the API, which checks the session and the ownership again.
  */
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
@@ -23,7 +23,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
   if (!isProjectId(id)) redirect("/projects-list");
   return (
     <>
-      <Stylesheets sheets={DASHBOARD_SHEETS} />
+      <Stylesheets sheets={PROJECT_SHEETS} />
       <ProjectView id={id} support={SITE.support} privacyUrl={SITE.privacyUrl} />
     </>
   );

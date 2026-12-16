@@ -1,0 +1,41 @@
+/* The lulc results (src/components/projects/results). Scoped to .dash; no inline styles. */
+
+/* One colour per land-cover type (the Dynamic World / Esri palette; rangeland and snow darkened to show on white). */
+.dash {
+  --rs-lulc-water: #419BDF;
+  --rs-lulc-trees: #397D49;
+  --rs-lulc-grass: #88B053;
+  --rs-lulc-flooded: #7A87C6;
+  --rs-lulc-crops: #E49635;
+  --rs-lulc-shrub: #DFC35A;
+  --rs-lulc-built: #C4281B;
+  --rs-lulc-bare: #A59B8F;
+  --rs-lulc-snow: #9F8BD6;
+  --rs-lulc-clouds: #616161;
+  --rs-lulc-rangeland: #C9B784;
+}
+.dash .is-lulc-water { --rs-lulc: var(--rs-lulc-water); }
+.dash .is-lulc-trees { --rs-lulc: var(--rs-lulc-trees); }
+.dash .is-lulc-grass { --rs-lulc: var(--rs-lulc-grass); }
+.dash .is-lulc-flooded { --rs-lulc: var(--rs-lulc-flooded); }
+.dash .is-lulc-crops { --rs-lulc: var(--rs-lulc-crops); }
+.dash .is-lulc-shrub { --rs-lulc: var(--rs-lulc-shrub); }
+.dash .is-lulc-built { --rs-lulc: var(--rs-lulc-built); }
+.dash .is-lulc-bare { --rs-lulc: var(--rs-lulc-bare); }
+.dash .is-lulc-snow { --rs-lulc: var(--rs-lulc-snow); }
+.dash .is-lulc-clouds { --rs-lulc: var(--rs-lulc-clouds); }
+.dash .is-lulc-rangeland { --rs-lulc: var(--rs-lulc-rangeland); }
+.dash .rs-fill[class*="is-lulc-"] { fill: var(--rs-lulc); }
+.dash .rs-swatch[class*="is-lulc-"] { background: var(--rs-lulc); }
+.dash .rs-line[class*="is-lulc-"] { stroke: var(--rs-lulc); }
+
+/* The bars: a swatch before each type, the area after the share. */
+.dash .rs-lulc-bars .rs-barlist-label { display: inline-flex; align-items: center; gap: 6px; }
+.dash .rs-lulc-bars .rs-barlist-value { white-space: nowrap; }
+.dash .rs-lulc-ha { color: var(--fe-muted); font-weight: 400; font-size: 12px; margin-left: 4px; }
+
+/* The year picker. */
+.dash .rs-lulc-years { display: flex; flex-wrap: wrap; gap: 6px; }
+.dash .rs-lulc-year { padding: 3px 10px; border: 1px solid var(--dash-line); border-radius: 6px; background: #FFFFFF; color: var(--fe-ink); font: 600 12.5px var(--dash-font); font-variant-numeric: tabular-nums; cursor: pointer; }
+.dash .rs-lulc-year[aria-pressed="true"] { border-color: var(--dash-teal); background: var(--dash-teal-pale); color: var(--dash-teal); }
+.dash .rs-lulc-year:focus-visible { outline: 2px solid var(--dash-teal); outline-offset: 2px; }
