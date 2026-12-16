@@ -2,7 +2,7 @@
  * Reading GET /api/account/orders (ISO/IEC 27001:2022 A.8.28): an order's public id goes into a link only when it has
  * the shape the backend gives them, and odd values show less, never break the page.
  */
-import { longDate, needsAction, orderAction, railStep, readOrders } from "./orders";
+import { type OrderCard, groupCounts, groupOf, longDate, needsAction, orderAction, railStep, readOrders, shortDate } from "./orders";
 
 const ID = "AbCdEfGhIjKlMnOpQrStUv";
 const row = (extra: Record<string, unknown> = {}) => ({
@@ -57,5 +57,24 @@ describe("stages", () => {
   it("writes dates as the backend's pages do", () => {
     expect(longDate("2026-10-12")).toBe("12 October 2026");
     expect(longDate("")).toBe("");
+  });
+});
+
+describe("the list's groups", () => {
+  const card = (stage: OrderCard["stage"]): OrderCard => ({ publicId: "AbCdEfGhIjKlMnOp", ref: "", projectName: "Test", tier: "", amount: "", placedAt: "", stage });
+
+  it("puts each order where it belongs", () => {
+    expect(["awaiting_payment", "action_needed", "order_received", "analysing", "in_review", "released", "refunded", null].map((s) => groupOf(card(s as OrderCard["stage"])))).toEqual([
+      "needs", "needs", "progress", "progress", "progress", "ready", "closed", "progress",
+    ]);
+  });
+
+  it("counts them", () => {
+    expect(groupCounts([card("awaiting_payment"), card("released"), card("released"), card("analysing")])).toEqual({ needs: 1, progress: 1, ready: 2, closed: 0 });
+  });
+
+  it("writes a short date for the table", () => {
+    expect(shortDate("2026-10-12")).toBe("12 Oct 2026");
+    expect(shortDate("")).toBe("");
   });
 });
