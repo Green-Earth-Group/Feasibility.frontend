@@ -671,6 +671,17 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-order-cta { justify-self: start; }
 .dash-order-notice { display: grid; gap: 10px; }
 
+/* ── One order (/account/orders/{id}): status on the left, the order's facts on the right ── */
+.dash-order-status { display: grid; gap: 14px; align-content: start; }
+.dash-order-status .dash-card-head { margin-bottom: 0; }
+.dash-order-rail { flex-wrap: wrap; }
+.dash-order-text { display: grid; gap: 8px; font-size: 14.5px; line-height: 1.55; }
+.dash-order-text p { margin: 0; }
+.dash-order-stalled { padding: 8px 12px; border-radius: 8px; background: #FBF0DF; color: #8A5A12; font-size: 13.5px; }
+.dash-order-expected { margin: 0; font-size: 14px; }
+.dash-order-status .dash-card-sub { margin: 0; }
+.dash-order-refresh { padding: 0; border: 0; background: none; cursor: pointer; }
+
 /* ── Back from Stripe (/order/{id}/complete) ── */
 .dash-order-lead { margin: 0; font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; }
 .dash-order-next { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }

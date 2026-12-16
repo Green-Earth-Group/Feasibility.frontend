@@ -112,3 +112,76 @@ const SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short",
 export function shortDate(iso: string): string {
   return iso ? SHORT.format(new Date(`${iso}T00:00:00Z`)) : "";
 }
+
+// ── One order: /account/orders/{id} ───────────────────────────────────────────────────────────────────────────
+
+/** One order of the account, as GET /api/account/orders/{id} answers it (feasibility-earth-app src/schemas/account.py
+ * AccountOrderDetail: whitelisted fields only; never the order's ids, hashes, Stripe ids or analysis data). */
+export interface OrderDetail {
+  ref: string;
+  projectName: string;
+  country: string;
+  projectType: string;
+  /** Rounded hectares, written as the backend's page writes them ("1,240"), or "". */
+  hectares: string;
+  tier: string;
+  amount: string;
+  organisation: string;
+  taxRegistration: string;
+  placedAt: string;
+  stage: Stage | null;
+  expectedBy: string;
+  /** Stripe's hosted invoice page: only an https link on invoice.stripe.com is kept. */
+  invoiceUrl: string;
+  releasedAt: string;
+  method: string;
+  methodConfirmedAt: string;
+  stalled: boolean;
+  upgrade: boolean;
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isoDate = (v: unknown): string => (typeof v === "string" && ISO_DATE.test(v) ? v : "");
+const INVOICE = /^https:\/\/invoice\.stripe\.com\//;
+
+/** The answer, read defensively; null when it is not one (no ref and no stage). */
+export function readOrderDetail(body: unknown): OrderDetail | null {
+  const r = obj(body);
+  const stage = str(r.stage);
+  const ref = str(r.ref);
+  if (!ref && !(stage in STAGES)) return null;
+  const ha = typeof r.hectares === "number" && Number.isFinite(r.hectares) && r.hectares > 0 ? r.hectares : null;
+  const invoice = str(r.invoice_url);
+  return {
+    ref,
+    projectName: str(r.project_name, "Your project"),
+    country: str(r.country),
+    projectType: str(r.project_type),
+    hectares: ha === null ? "" : Math.round(ha).toLocaleString("en-GB"),
+    tier: str(r.tier),
+    amount: str(r.amount_label) === "—" ? "" : str(r.amount_label),
+    organisation: str(r.organisation),
+    taxRegistration: str(r.tax_registration),
+    placedAt: isoDate(r.placed_at),
+    stage: stage in STAGES ? (stage as Stage) : null,
+    expectedBy: isoDate(r.expected_by),
+    invoiceUrl: INVOICE.test(invoice) ? invoice : "",
+    releasedAt: isoDate(r.released_at),
+    method: str(r.method),
+    methodConfirmedAt: isoDate(r.method_confirmed_at),
+    stalled: r.stalled === true,
+    upgrade: r.upgrade === true,
+  };
+}
+
+/** Whether ``id`` is an order's public id, as the backend writes them. Anything else is never put in a path. */
+export function isPublicId(id: string): boolean {
+  return PUBLIC_ID.test(id);
+}
+
+const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+
+/** "2026-10-14" → "Wednesday 14 October", as the backend's page writes the expected date. */
+export function weekdayDate(iso: string): string {
+  return iso ? WEEKDAY.format(new Date(`${iso}T00:00:00Z`)).replace(",", "") : "";
+}

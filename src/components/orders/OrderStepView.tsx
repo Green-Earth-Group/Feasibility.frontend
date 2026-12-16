@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { OrderFrame } from "./OrderFrame";
@@ -157,9 +158,9 @@ function NoticeCard({ notice, base, fetcher }: { notice: Notice; base: string; f
           {notice.kind === "paid" ? (
             <>
               {notice.signedIn ? (
-                <a className="dash-btn is-solid" href="/account/orders">
+                <Link className="dash-btn is-solid" href="/account/orders">
                   Your orders
-                </a>
+                </Link>
               ) : notice.mailOn ? (
                 <a className="dash-btn is-solid" href="/login">
                   Sign in
