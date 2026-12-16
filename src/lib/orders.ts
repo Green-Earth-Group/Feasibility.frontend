@@ -80,3 +80,35 @@ const LONG = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", y
 export function longDate(iso: string): string {
   return iso ? LONG.format(new Date(`${iso}T00:00:00Z`)) : "";
 }
+
+// ── The list's groups: the figures on top and the filter chips ────────────────────────────────────────────────
+
+/** Where an order belongs on the list: it needs the customer, is being worked on, has its report, or is closed. */
+export type OrderGroup = "needs" | "progress" | "ready" | "closed";
+
+export const GROUPS: { key: OrderGroup; label: string }[] = [
+  { key: "needs", label: "Needs you" },
+  { key: "progress", label: "In progress" },
+  { key: "ready", label: "Reports ready" },
+  { key: "closed", label: "Refunded" },
+];
+
+export function groupOf(o: OrderCard): OrderGroup {
+  if (needsAction(o)) return "needs";
+  if (o.stage === "released") return "ready";
+  if (o.stage === "refunded") return "closed";
+  return "progress";
+}
+
+/** How many orders are in each group. */
+export function groupCounts(orders: OrderCard[]): Record<OrderGroup, number> {
+  const counts: Record<OrderGroup, number> = { needs: 0, progress: 0, ready: 0, closed: 0 };
+  for (const o of orders) counts[groupOf(o)] += 1;
+  return counts;
+}
+
+/** "2026-10-12" → "12 Oct 2026", for the table. */
+const SHORT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+export function shortDate(iso: string): string {
+  return iso ? SHORT.format(new Date(`${iso}T00:00:00Z`)) : "";
+}

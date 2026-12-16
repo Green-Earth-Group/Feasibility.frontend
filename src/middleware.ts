@@ -11,29 +11,36 @@ export function middleware(request: NextRequest) {
   // The staff pages and APIs are not passed on from here (the backend still checks every request itself).
   if (isStaffOnly(request.nextUrl.pathname)) return new NextResponse("Not Found", { status: 404, headers: STATIC_HEADERS });
 
-  // "/" is this app's front door: sign-in (which sends a signed-in visitor on to their own page). A link already sent
-  // that opens the order form (an invitation's ?code=, a study's ?study=, "Edit details" ?edit=) still reaches the
-  // backend's order form, untouched, with its own headers.
+  // "/" is this app's front door: sign-in (which sends a signed-in visitor on to their own page). A link that opens
+  // the order form (an invitation's ?code=, a study's ?study=) shows this app's order page at the same address;
+  // "Edit details" (?edit=) still reaches the backend's order form, untouched, with its own headers.
+  const orderPage = request.nextUrl.pathname === ORDER_PAGE;
   if (request.nextUrl.pathname === "/") {
-    if (opensOrderForm(request.nextUrl.searchParams)) return NextResponse.next();
-    return NextResponse.redirect(new URL("/login", request.url), 302);
+    const params = request.nextUrl.searchParams;
+    if (params.has("edit")) return NextResponse.next();
+    if (!opensOrderForm(params)) return NextResponse.redirect(new URL("/login", request.url), 302);
   }
+  const startsOrder = orderPage || request.nextUrl.pathname === "/";
 
   // /project/{id}?view=… is the backend's project page (next.config.ts beforeFiles), with the backend's own headers.
   if (isClassicProjectView(request.nextUrl.pathname, request.nextUrl.searchParams)) return NextResponse.next();
 
   const nonce = makeNonce();
-  const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development" });
+  // The order page alone may run the spam check (Cloudflare Turnstile), as the backend's order form did.
+  const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development", turnstile: startsOrder });
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response =
+    request.nextUrl.pathname === "/"
+      ? NextResponse.rewrite(new URL(`${ORDER_PAGE}${request.nextUrl.search}`, request.url), { request: { headers: requestHeaders } })
+      : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(STATIC_HEADERS)) response.headers.set(k, v);
   const path = request.nextUrl.pathname;
-  if (NO_STORE_PATHS.includes(path) || PROJECT_PAGE.test(path)) response.headers.set("Cache-Control", "no-store");
+  if (NO_STORE_PATHS.includes(path) || PROJECT_PAGE.test(path) || ORDER_STEP.test(path) || startsOrder) response.headers.set("Cache-Control", "no-store");
   if (NO_REFERRER_PATHS.includes(path)) response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
@@ -54,6 +61,12 @@ export function isClassicProjectView(pathname: string, params: URLSearchParams):
   return PROJECT_PAGE.test(pathname) && params.has("view");
 }
 
+/** Step 2 of an order, /order/{id} (one segment; /order/{id}/details and /complete stay the backend's). */
+export const ORDER_STEP = /^\/order\/[^/]+$/;
+
+/** This app's order page: "/" with ?study= or ?code= is rewritten to it (the address stays "/?study=…"). */
+export const ORDER_PAGE = "/new-study";
+
 /** The query parameters of links already sent that open the order form at "/" (feasibility-earth-app START_PARAMS). */
 export const ORDER_FORM_PARAMS = ["code", "study", "edit"];
 
@@ -62,5 +75,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/account", "/account/orders", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/new-study", "/order/:id", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/account", "/account/orders", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };

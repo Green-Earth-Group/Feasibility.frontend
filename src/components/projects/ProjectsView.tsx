@@ -296,7 +296,7 @@ function ProjectTable({ rows, onDelete }: { rows: ProjectRow[]; onDelete: (p: Pr
   );
 }
 
-function Pager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
+export function Pager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
   if (totalPages <= 1) return null;
   return (
     <nav className="dash-pager" aria-label="Pages">
