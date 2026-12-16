@@ -7,8 +7,8 @@ import type { ProjectDetail } from "@/lib/project";
 import { ReportError, type ReportSection, type RunStatus, TONES, type Tone, collectSections, generateReport } from "@/lib/report";
 
 /**
- * The project page's Report tab: the feasibility report to read in the page (contents beside the text), its PDF, and
- * writing it again, all in place: no dialog, no other page. The report's text comes from the full project
+ * The project page's Report tab: the feasibility report to read in the page (contents beside the text) and writing it
+ * again (its PDF is at the top right of the page, DownloadPdf.tsx), all in place: no dialog, no other page. The report's text comes from the full project
  * (GET /api/project/{id}), read only when this tab opens, since it is large.
  */
 export interface ReportPanelProps {
@@ -29,7 +29,6 @@ export function ReportPanel({ project: p, support, onChanged, fetcher, sleep }: 
   const [mode, setMode] = useState<Mode>("read");
   const [status, setStatus] = useState<RunStatus>("Queued");
   const [error, setError] = useState("");
-  const [pdf, setPdf] = useState<"idle" | "busy" | "failed">("idle");
 
   const load = useCallback(async () => {
     setLoadFailed(false);
@@ -44,18 +43,6 @@ export function ReportPanel({ project: p, support, onChanged, fetcher, sleep }: 
   useEffect(() => {
     void load();
   }, [load]);
-
-  async function download() {
-    setPdf("busy");
-    try {
-      const body = await apiFetch<{ url?: string }>(`/api/report/${encodeURIComponent(p.id)}/pdf`, {}, fetcher);
-      if (!body.data?.url) throw new Error("no url");
-      window.location.assign(body.data.url);
-      setPdf("idle");
-    } catch {
-      setPdf("failed");
-    }
-  }
 
   async function write(tone: Tone, context: string, include: string[]) {
     setError("");
@@ -134,10 +121,10 @@ export function ReportPanel({ project: p, support, onChanged, fetcher, sleep }: 
     );
   }
 
-  return <Reader sections={sections} onUpdate={() => setMode("write")} onDownload={() => void download()} pdf={pdf} />;
+  return <Reader sections={sections} onUpdate={() => setMode("write")} />;
 }
 
-function Reader({ sections, onUpdate, onDownload, pdf }: { sections: ReportSection[]; onUpdate: () => void; onDownload: () => void; pdf: "idle" | "busy" | "failed" }) {
+function Reader({ sections, onUpdate }: { sections: ReportSection[]; onUpdate: () => void }) {
   const [active, setActive] = useState(sections[0]?.key ?? "");
   const body = useRef<HTMLDivElement>(null);
 
@@ -180,14 +167,6 @@ function Reader({ sections, onUpdate, onDownload, pdf }: { sections: ReportSecti
           ))}
         </ol>
         <div className="dash-reader-actions">
-          <button type="button" className="dash-btn is-solid" onClick={onDownload} disabled={pdf === "busy"}>
-            {pdf === "busy" ? "Preparing the PDF…" : "Download PDF"}
-          </button>
-          {pdf === "failed" && (
-            <p className="dash-form-error" role="alert">
-              The PDF isn&apos;t ready yet. Try again in a minute.
-            </p>
-          )}
           <button type="button" className="dash-link dash-plain" onClick={onUpdate}>
             Write it again
           </button>

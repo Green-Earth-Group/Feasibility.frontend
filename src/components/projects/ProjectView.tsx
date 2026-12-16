@@ -6,6 +6,7 @@ import { DashboardShell, useAccount } from "@/components/dashboard/DashboardShel
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { formatNumber, formatPct, formatTonnes } from "@/lib/dashboard";
 import { ANALYSES, type AnalysisKey, type ProjectDetail, readProjectDetail } from "@/lib/project";
+import { DownloadPdf } from "@/components/projects/DownloadPdf";
 import { ReportPanel } from "@/components/projects/ReportPanel";
 import { AnalysisResults } from "@/components/projects/results";
 import { formatDate } from "@/lib/projects";
@@ -242,14 +243,17 @@ function Project({
 
   return (
     <>
-      <div className="dash-head">
-        <p className="dash-back">
-          <Link className="dash-link" href="/projects-list">
-            ← All projects
-          </Link>
-        </p>
-        <h1 className="dash-title">{p.name}</h1>
-        <p className="dash-sub">{[p.type, p.country, p.createdAt && `Created ${formatDate(p.createdAt)}`].filter(Boolean).join(" · ")}</p>
+      <div className="dash-head-row">
+        <div className="dash-head">
+          <p className="dash-back">
+            <Link className="dash-link" href="/projects-list">
+              ← All projects
+            </Link>
+          </p>
+          <h1 className="dash-title">{p.name}</h1>
+          <p className="dash-sub">{[p.type, p.country, p.createdAt && `Created ${formatDate(p.createdAt)}`].filter(Boolean).join(" · ")}</p>
+        </div>
+        {p.reportReady && <DownloadPdf projectId={p.id} fetcher={fetcher} />}
       </div>
 
       <div className="dash-tabs" role="tablist" aria-label="Project sections">

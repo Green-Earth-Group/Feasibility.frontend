@@ -126,7 +126,7 @@ describe("ProjectView", () => {
     view(
       api(() => json(200, { success: true, data: PROJECT }), {
         [`/api/project/${ID}`]: () => json(200, { success: true, data: full }),
-        [`/api/report/${ID}/pdf`]: () => json(200, { success: true, data: { url: "https://files.example/report.pdf" } }),
+        [`/api/report/${ID}/pdf?download=1`]: () => json(200, { success: true, data: { url: "https://files.example/report.pdf" } }),
       }),
     );
     await userEvent.click(await screen.findByRole("tab", { name: "Report" }));
@@ -134,6 +134,38 @@ describe("ProjectView", () => {
     expect(screen.getByRole("article", { name: "Feasibility report" })).toHaveTextContent("This study looks at Test Hills.");
     await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://files.example/report.pdf"));
+  });
+
+  it("offers the PDF at the top right, from any tab, once the report is ready", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const { unmount } = view(api(() => json(200, { success: true, data: { ...PROJECT, report_status: "", report_pdf_key: null } })));
+    await screen.findByRole("heading", { level: 1, name: /Test Hills/ });
+    expect(screen.queryByRole("button", { name: "Download PDF" })).toBeNull();
+    unmount();
+
+    view(api(() => json(200, { success: true, data: PROJECT }), { [`/api/report/${ID}/pdf?download=1`]: () => json(200, { success: true, data: { url: "https://files.example/r.pdf" } }) }));
+    const button = await screen.findByRole("button", { name: "Download PDF" });
+    expect(button.closest(".dash-head-row")).not.toBeNull();
+    await userEvent.click(button);
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://files.example/r.pdf"));
+  });
+
+  it("stays on the page and says so when the PDF cannot be prepared", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const full = { ...PROJECT, intro_report_md: "Text." };
+    view(
+      api(() => json(200, { success: true, data: PROJECT }), {
+        [`/api/project/${ID}`]: () => json(200, { success: true, data: full }),
+        [`/api/report/${ID}/pdf?download=1`]: () => json(502, { detail: "Could not generate the report PDF" }),
+      }),
+    );
+    await userEvent.click(await screen.findByRole("tab", { name: "Report" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Download PDF" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("We couldn't prepare the PDF");
+    expect(assign).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
   });
 
   it("shows a project it may not see, or a deleted one, as not found", async () => {

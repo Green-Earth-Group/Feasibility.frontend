@@ -127,6 +127,17 @@
 .dash-content { flex: 1; width: 100%; max-width: 1400px; margin: 0 auto; padding: 22px 28px 36px; display: grid; gap: 14px; align-content: start; }
 .dash-content:focus { outline: none; }
 .dash-head { display: grid; gap: 2px; padding-bottom: 2px; }
+.dash-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.dash-head-row .dash-head { min-width: 0; }
+.dash-head-action { display: grid; justify-items: end; gap: 6px; flex: none; padding-top: 22px; }
+.dash-head-action .dash-btn { display: inline-flex; align-items: center; gap: 8px; }
+.dash-head-action svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dash-head-action .dash-form-error { margin: 0; max-width: 260px; text-align: right; }
+@media (max-width: 640px) {
+  .dash-head-row { flex-direction: column; }
+  .dash-head-action { justify-items: start; padding-top: 0; }
+  .dash-head-action .dash-form-error { text-align: left; }
+}
 .dash-title { font: 700 22px/1.25 var(--dash-font); letter-spacing: -0.01em; }
 .dash-sub { color: var(--fe-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
 
