@@ -764,3 +764,22 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-row-action .dash-form-error { margin: 0; font-size: 12px; white-space: nowrap; }
 .dash-table.is-reports td.is-actions { white-space: nowrap; padding-right: 12px; }
 .dash-range { margin-top: 10px; font-size: 13px; font-variant-numeric: tabular-nums; }
+
+/* ── VM0047 methodology: the reference page ── */
+.dash-mth-hero { margin-top: 14px; padding: 22px 24px; background: linear-gradient(135deg, var(--dash-teal-pale) 0%, #FFFFFF 70%); }
+.dash-mth-hero p { max-width: 78ch; margin: 0; line-height: 1.6; }
+.dash-mth-eyebrow { margin: 0 0 6px; color: var(--dash-teal); font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.dash-mth-hero-title { margin: 0 0 10px; font: 600 20px/1.3 var(--dash-font); }
+.dash-mth-section { margin-top: 24px; }
+.dash-mth-title { margin: 0 0 2px; font: 600 16px/1.3 var(--dash-font); }
+.dash-mth-section > .dash-muted { margin: 0 0 12px; font-size: 13px; }
+.dash-mth-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.dash-mth-tile { display: grid; align-content: start; gap: 4px; }
+.dash-mth-icon { width: 28px; height: 28px; padding: 5px; margin-bottom: 6px; border-radius: 7px; background: var(--dash-teal-pale); color: var(--dash-teal); stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.dash-mth-label { color: var(--fe-muted); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+.dash-mth-value { font: 600 22px/1.2 var(--dash-font); font-variant-numeric: tabular-nums; }
+.dash-mth-note { color: var(--fe-muted); font-size: 13px; line-height: 1.5; }
+.dash-mth-table th[scope="row"] { width: 190px; font-weight: 600; white-space: nowrap; vertical-align: top; }
+.dash-mth-table td { line-height: 1.55; }
+.dash-mth-note-card { margin-top: 20px; background: #FBF0DF; border-color: #F0DDB8; color: #5C3E0D; font-size: 13.5px; line-height: 1.55; }
+@media (max-width: 640px) { .dash-mth-table th[scope="row"] { width: auto; white-space: normal; } }
