@@ -1,0 +1,4 @@
+/* The topography results (src/components/projects/results). Scoped to .dash; no inline styles. */
+
+/* The short share bar in the last column of the height, steepness and direction tables. */
+.dash .rs-share-bar { min-width: 90px; max-width: 160px; }

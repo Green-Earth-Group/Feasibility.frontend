@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Mark } from "@/components/layout/Brand";
 import { SkipLink } from "@/components/layout/PublicPage";
 import { apiFetch } from "@/lib/api/client";
-import type { Account } from "@/lib/dashboard";
+import { type Account, readAccount } from "@/lib/dashboard";
 
 /**
  * The signed-in client pages' frame (static/css/dashboard.css), laid out as a console: a full-height sidebar on
@@ -31,7 +31,7 @@ export const NAV: NavGroup[] = [
     label: "Projects",
     items: [
       { href: "/projects-list", label: "All projects", icon: <IconPin /> },
-      { href: "/account", label: "Your orders", icon: <IconBag /> },
+      { href: "/account/orders", label: "Your orders", icon: <IconBag /> },
     ],
   },
   {
@@ -43,12 +43,24 @@ export const NAV: NavGroup[] = [
   },
 ];
 
+/** The order form for a new study (the backend's "/" with ?study=: both studies, as plain "/" now signs in). */
+export const NEW_STUDY_HREF = "/?study=";
+
+/** A customer's menu: they order studies but have no project workspace. */
+export const CUSTOMER_NAV: NavGroup[] = [
+  { label: null, items: [{ href: "/account/orders", label: "Your orders", icon: <IconBag /> }] },
+  { label: "Studies", items: [{ href: NEW_STUDY_HREF, label: "Start a new study", icon: <IconPlus /> }] },
+];
+
 /**
  * The pages this app serves itself. A link to one of them changes only the content (Next.js client navigation: the
  * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
  * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
  */
-export const APP_ROUTES: readonly string[] = ["/dashboard"];
+export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/account", "/account/orders"];
+
+/** The account settings page (name and password), reached from the sidebar's foot in every menu. */
+export const ACCOUNT_HREF = "/account";
 
 function MenuLink({ href, className, current, children }: { href: string; className: string; current: boolean; children: ReactNode }) {
   const props = { className, "aria-current": current ? ("page" as const) : undefined };
@@ -63,6 +75,21 @@ function MenuLink({ href, className, current, children }: { href: string; classN
   );
 }
 
+/** The signed-in account for the sidebar and the greeting (GET /api/auth/me); null until it loads, or if it fails. */
+export function useAccount(fetcher?: typeof fetch): Account | null {
+  const [account, setAccount] = useState<Account | null>(null);
+  useEffect(() => {
+    let live = true;
+    apiFetch("/api/auth/me", {}, fetcher)
+      .then((body) => live && setAccount(readAccount(body.data)))
+      .catch(() => live && setAccount(null));
+    return () => {
+      live = false;
+    };
+  }, [fetcher]);
+  return account;
+}
+
 export interface DashboardShellProps {
   current: string;
   /** The page's name in the top bar's trail. */
@@ -72,10 +99,14 @@ export interface DashboardShellProps {
   privacyUrl: string;
   /** The page's own buttons, at the right of the top bar. */
   actions?: ReactNode;
+  /** Whose menu: a client's workspace (the default) or a customer's orders. */
+  menu?: "client" | "customer";
   children: ReactNode;
 }
 
-export function DashboardShell({ current, page, account, support, privacyUrl, actions, children }: DashboardShellProps) {
+export function DashboardShell({ current, page, account, support, privacyUrl, actions, menu = "client", children }: DashboardShellProps) {
+  const nav = menu === "customer" ? CUSTOMER_NAV : NAV;
+  const home = menu === "customer" ? "/account/orders" : "/dashboard";
   const [open, setOpen] = useState(false);
 
   // Escape closes the slide-in menu on small screens.
@@ -91,7 +122,7 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
       <SkipLink>Skip to the page</SkipLink>
 
       <aside className="dash-side" id="dash-menu" aria-label="Menu">
-        <Link className="dash-logo" href="/dashboard" aria-label="Feasibility.Earth, overview">
+        <Link className="dash-logo" href={home} aria-label={menu === "customer" ? "Feasibility.Earth, your orders" : "Feasibility.Earth, overview"}>
           <Mark />
           <span className="dash-wordmark">
             feasibility<span>.earth</span>
@@ -109,7 +140,7 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
         </div>
 
         <nav className="dash-nav" aria-label="Main">
-          {NAV.map((group) => (
+          {nav.map((group) => (
             <div key={group.label ?? "home"} className="dash-nav-group">
               {group.label && <p className="dash-nav-heading">{group.label}</p>}
               <ul>
@@ -127,6 +158,10 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
         </nav>
 
         <div className="dash-side-foot">
+          <MenuLink className="dash-nav-item" href={ACCOUNT_HREF} current={current === ACCOUNT_HREF}>
+            <IconUser />
+            <span>Your account</span>
+          </MenuLink>
           <a className="dash-nav-item" href={`mailto:${support}`}>
             <IconHelp />
             <span>Help and support</span>
@@ -240,6 +275,14 @@ function IconBook() {
     <Svg>
       <path d="M5 4.5h9a3 3 0 013 3V20H8a3 3 0 01-3-3V4.5z" />
       <path d="M5 17a3 3 0 013-3h9" />
+    </Svg>
+  );
+}
+function IconUser() {
+  return (
+    <Svg>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20a7 7 0 0114 0" />
     </Svg>
   );
 }

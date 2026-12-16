@@ -20,7 +20,9 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   async rewrites() {
     return {
-      beforeFiles: [],
+      // The backend's project page keeps the views the client app has not ported yet (each analysis's results, the
+      // report preview and dialog): /project/{id}?view=… opens one of them there (static/js/project_detail.js).
+      beforeFiles: [{ source: "/project/:id", has: [{ type: "query", key: "view" }], destination: `${BACKEND_URL}/project/:id` }],
       afterFiles: [
         { source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` },
         { source: "/version", destination: `${BACKEND_URL}/version` },

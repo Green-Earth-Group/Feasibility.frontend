@@ -19,6 +19,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url), 302);
   }
 
+  // /project/{id}?view=… is the backend's project page (next.config.ts beforeFiles), with the backend's own headers.
+  if (isClassicProjectView(request.nextUrl.pathname, request.nextUrl.searchParams)) return NextResponse.next();
+
   const nonce = makeNonce();
   const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development" });
 
@@ -30,7 +33,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("Content-Security-Policy", csp);
   for (const [k, v] of Object.entries(STATIC_HEADERS)) response.headers.set(k, v);
   const path = request.nextUrl.pathname;
-  if (NO_STORE_PATHS.includes(path)) response.headers.set("Cache-Control", "no-store");
+  if (NO_STORE_PATHS.includes(path) || PROJECT_PAGE.test(path)) response.headers.set("Cache-Control", "no-store");
   if (NO_REFERRER_PATHS.includes(path)) response.headers.set("Referrer-Policy", "no-referrer");
   return response;
 }
@@ -44,6 +47,13 @@ export function isStaffOnly(pathname: string): boolean {
   return STAFF_ONLY_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 }
 
+/** This app's project page, /project/{id} (one segment; /project/{id}/print stays the backend's). */
+export const PROJECT_PAGE = /^\/project\/[^/]+$/;
+
+export function isClassicProjectView(pathname: string, params: URLSearchParams): boolean {
+  return PROJECT_PAGE.test(pathname) && params.has("view");
+}
+
 /** The query parameters of links already sent that open the order form at "/" (feasibility-earth-app START_PARAMS). */
 export const ORDER_FORM_PARAMS = ["code", "study", "edit"];
 
@@ -52,5 +62,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/dashboard", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/account", "/account/orders", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };
