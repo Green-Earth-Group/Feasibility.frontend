@@ -5,6 +5,7 @@ import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field } from "@/components/ui/Field";
+import { Honeypot, honeypotValue } from "@/components/ui/Honeypot";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 import { TextInput } from "@/components/ui/TextInput";
 import { ApiError, NETWORK_ERROR_MESSAGE, apiFetch } from "@/lib/api/client";
@@ -16,7 +17,8 @@ import { ApiError, NETWORK_ERROR_MESSAGE, apiFetch } from "@/lib/api/client";
  *    answer is the same for every address, so it is always shown as sent.
  * 2. password ("Sign in"; the only mode while links are off, and opened first for ?notice=staff): POST
  *    /api/auth/login, then on to `nextPath`.
- * The sign-in itself is the backend's httpOnly cookie; no token is kept in browser storage.
+ * The sign-in itself is the backend's httpOnly cookie; no token is kept in browser storage. This app serves client
+ * and customer accounts: it sends app "client", so the backend refuses a staff account (they use the admin app).
  */
 export const EMAIL_PATTERN = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[^\s@<>()[\]\\,;:"]{2,}$/;
 
@@ -101,6 +103,7 @@ export function LoginForm({
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
+  const trapRef = useRef<HTMLInputElement>(null);
   const sentRef = useRef<HTMLDivElement>(null);
   const focusError = useRef(false);
 
@@ -170,7 +173,12 @@ export function LoginForm({
     try {
       const out = await apiFetch<unknown>("/api/auth/magic-link/request", {
         method: "POST",
-        json: { email: address, turnstile: "", ...(linkNext ? { next: linkNext } : {}) },
+        json: {
+          email: address,
+          turnstile: "",
+          website_url: honeypotValue(trapRef.current),
+          ...(linkNext ? { next: linkNext } : {}),
+        },
       });
       setSent(out.msg ?? "");
     } catch (err) {
@@ -199,7 +207,7 @@ export function LoginForm({
     try {
       const out = await apiFetch<LoginData>("/api/auth/login", {
         method: "POST",
-        json: { email: address, password, role: "user", remember },
+        json: { email: address, password, role: "user", remember, app: "client", website_url: honeypotValue(trapRef.current) },
       });
       if (out.data) rememberIdentity(out.data, remember);
       navigate(nextPath);
@@ -239,6 +247,7 @@ export function LoginForm({
       </Alert>
 
       <form id="signinForm" noValidate onSubmit={onSubmit} hidden={sent !== null}>
+        <Honeypot ref={trapRef} />
         <Field label="Email address" id="email" error={emailError}>
           {(p) => (
             <TextInput

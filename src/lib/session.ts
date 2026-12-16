@@ -1,0 +1,43 @@
+import { safeRedirectPath } from "@/lib/safeRedirect";
+
+/**
+ * Is the visitor signed in? Asked by the sign-in pages' server components, which send a signed-in visitor on
+ * rather than showing them a form, as the backend's own pages do (feasibility-earth-app/src/api/pages.py).
+ *
+ * The backend decides (GET /api/auth/session: its httpOnly cookie, the account read from the database); this app
+ * never reads the token itself. Only the visitor's own Cookie header is forwarded. Without an access_token cookie
+ * nothing is asked. Any failure (backend down, slow, odd answer) counts as signed out: the form then shows, and
+ * the backend still refuses whatever a stale cookie tries.
+ */
+export const SESSION_COOKIE = "access_token";
+const TIMEOUT_MS = 2000;
+
+export function backendUrl(): string {
+  return (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/+$/, "");
+}
+
+/** The signed-in visitor's own home page (a path on this site), or null. */
+export async function signedInHome(cookieHeader: string | null, fetcher: typeof fetch = fetch): Promise<string | null> {
+  if (!cookieHeader || !hasCookie(cookieHeader, SESSION_COOKIE)) return null;
+  try {
+    const response = await fetcher(`${backendUrl()}/api/auth/session`, {
+      headers: { Accept: "application/json", Cookie: cookieHeader },
+      cache: "no-store",
+      redirect: "manual",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    if (!body || typeof body !== "object" || (body as { signed_in?: unknown }).signed_in !== true) return null;
+    return safeRedirectPath((body as { home?: unknown }).home);
+  } catch {
+    return null;
+  }
+}
+
+function hasCookie(header: string, name: string): boolean {
+  return header.split(";").some((part) => {
+    const [key, ...value] = part.trim().split("=");
+    return key === name && value.join("=").length > 0;
+  });
+}

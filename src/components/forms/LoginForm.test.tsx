@@ -88,7 +88,7 @@ describe("LoginForm, links off (password only)", () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith("/project/1"));
     const body = JSON.parse(String(fetch.mock.calls[0][1]?.body));
-    expect(body).toEqual({ email: "tester@example.com", password: PASSWORD, role: "user", remember: true });
+    expect(body).toEqual({ email: "tester@example.com", password: PASSWORD, role: "user", remember: true, app: "client", website_url: "" });
     expect(localStorage.getItem("user_role")).toBe("admin");
     expect(localStorage.getItem("user_name")).toBe("Test User");
     expect(sessionStorage.getItem("user_id")).toBeNull();
