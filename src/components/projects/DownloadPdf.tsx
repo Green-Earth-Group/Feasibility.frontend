@@ -10,7 +10,17 @@ type PdfState = "idle" | "busy" | "not-ready" | "failed";
  * link (ISO/IEC 27001:2022 A.8.3: the API checks the session and the ownership first) that saves the file, named after
  * the project, so this page stays open. The link is used at once and never kept.
  */
-export function DownloadPdf({ projectId, fetcher }: { projectId: string; fetcher?: typeof fetch }) {
+export function DownloadPdf({
+  projectId,
+  fetcher,
+  projectName,
+}: {
+  projectId: string;
+  fetcher?: typeof fetch;
+  /** In a list (the reports page): a small button that names its project for screen readers. */
+  projectName?: string;
+}) {
+  const inRow = projectName !== undefined;
   const [state, setState] = useState<PdfState>("idle");
 
   async function download() {
@@ -27,12 +37,18 @@ export function DownloadPdf({ projectId, fetcher }: { projectId: string; fetcher
   }
 
   return (
-    <div className="dash-head-action">
-      <button type="button" className="dash-btn is-solid" onClick={() => void download()} disabled={state === "busy"}>
+    <div className={inRow ? "dash-row-action" : "dash-head-action"}>
+      <button
+        type="button"
+        className={inRow ? "dash-btn is-solid is-small" : "dash-btn is-solid"}
+        onClick={() => void download()}
+        disabled={state === "busy"}
+        aria-label={inRow ? `Download the PDF of ${projectName}` : undefined}
+      >
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
           <path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14" />
         </svg>
-        {state === "busy" ? "Preparing the PDF…" : "Download PDF"}
+        {state === "busy" ? (inRow ? "Preparing…" : "Preparing the PDF…") : inRow ? "PDF" : "Download PDF"}
       </button>
       {state === "not-ready" && (
         <p className="dash-form-error" role="alert">
