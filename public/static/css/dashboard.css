@@ -779,7 +779,9 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-mth-label { color: var(--fe-muted); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .dash-mth-value { font: 600 22px/1.2 var(--dash-font); font-variant-numeric: tabular-nums; }
 .dash-mth-note { color: var(--fe-muted); font-size: 13px; line-height: 1.5; }
-.dash-mth-table th[scope="row"] { width: 190px; font-weight: 600; white-space: nowrap; vertical-align: top; }
-.dash-mth-table td { line-height: 1.55; }
+.dash-mth-table { table-layout: fixed; }
+.dash-mth-table thead th:first-child { width: 190px; }
+.dash-mth-table th[scope="row"] { font-weight: 600; white-space: normal; vertical-align: top; overflow-wrap: anywhere; }
+.dash-mth-table td { white-space: normal; vertical-align: top; line-height: 1.55; overflow-wrap: anywhere; }
 .dash-mth-note-card { margin-top: 20px; background: #FBF0DF; border-color: #F0DDB8; color: #5C3E0D; font-size: 13.5px; line-height: 1.55; }
-@media (max-width: 640px) { .dash-mth-table th[scope="row"] { width: auto; white-space: normal; } }
+@media (max-width: 640px) { .dash-mth-table thead th:first-child { width: 110px; } }
