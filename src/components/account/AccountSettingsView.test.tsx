@@ -84,7 +84,8 @@ describe("AccountSettingsView: password", () => {
     await fill(OLD, NEW);
     expect(await screen.findByText(/Your password was changed/)).toBeInTheDocument();
     expect(calls.find((c) => c.path === "/api/auth/change-password")?.body).toEqual({ current_password: OLD, new_password: NEW });
-    for (const label of ["Current password", "New password", "New password, again"]) expect(screen.getByLabelText(label)).toHaveValue("");
+    expect(screen.getByLabelText("Current password")).toHaveValue("");
+    expect(screen.queryByLabelText("New password")).toBeNull(); // back to the first step, nothing kept
     expect(calls.filter((c) => c.method !== "GET" && c.path !== "/api/auth/change-password")).toEqual([]);
   });
 
@@ -112,6 +113,27 @@ describe("AccountSettingsView: password", () => {
     await fill("anything", NEW);
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByRole("link", { name: "Set a password" })).toHaveAttribute("href", "/forgot-password");
+  });
+
+  it("asks for the new password only once the current one is in", async () => {
+    view(api().fetcher);
+    await userEvent.type(await screen.findByLabelText("Current password"), "o");
+    expect(screen.getByLabelText("New password")).toBeInTheDocument();
+    await userEvent.clear(screen.getByLabelText("Current password"));
+    expect(screen.queryByLabelText("New password")).toBeNull();
+    expect(screen.queryByLabelText("New password, again")).toBeNull();
+  });
+
+  it("shows and hides what was typed with the eye button", async () => {
+    view(api().fetcher);
+    const box = await screen.findByLabelText("Current password");
+    expect(box).toHaveAttribute("type", "password");
+    const [eye] = screen.getAllByRole("button", { name: "Show password" });
+    await userEvent.click(eye);
+    expect(box).toHaveAttribute("type", "text");
+    expect(eye).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(eye);
+    expect(box).toHaveAttribute("type", "password");
   });
 
   it("checks the rules in the browser before sending", async () => {

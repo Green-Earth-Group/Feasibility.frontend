@@ -237,14 +237,19 @@ function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
       </h2>
       <p className="dash-card-sub">Changing it signs you out on every other device. You stay signed in here.</p>
       <Field id="account-current" label="Current password" error={errors.current}>
-        {(p) => <input {...p} type="password" className="dash-input" value={current} onChange={(e) => setCurrent(e.target.value)} maxLength={200} autoComplete="current-password" required />}
+        {(p) => <PasswordInput {...p} value={current} onChange={setCurrent} autoComplete="current-password" />}
       </Field>
-      <Field id="account-new" label="New password" hint={`At least ${PASSWORD_MIN} characters. Not your email address.`} error={errors.next}>
-        {(p) => <input {...p} type="password" className="dash-input" value={next} onChange={(e) => setNext(e.target.value)} maxLength={200} autoComplete="new-password" required />}
-      </Field>
-      <Field id="account-confirm" label="New password, again" error={errors.confirm}>
-        {(p) => <input {...p} type="password" className="dash-input" value={confirm} onChange={(e) => setConfirm(e.target.value)} maxLength={200} autoComplete="new-password" required />}
-      </Field>
+      {/* The new password is asked for only once the current one is in: one step at a time. */}
+      {current && (
+        <>
+          <Field id="account-new" label="New password" hint={`At least ${PASSWORD_MIN} characters. Not your email address.`} error={errors.next}>
+            {(p) => <PasswordInput {...p} value={next} onChange={setNext} autoComplete="new-password" />}
+          </Field>
+          <Field id="account-confirm" label="New password, again" error={errors.confirm}>
+            {(p) => <PasswordInput {...p} value={confirm} onChange={setConfirm} autoComplete="new-password" />}
+          </Field>
+        </>
+      )}
       {alert && (
         <p className="dash-form-alert" role="alert">
           {alert}
@@ -259,6 +264,37 @@ function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
         </button>
       </div>
     </form>
+  );
+}
+
+// ── A password box with a button that shows or hides what was typed ───────────────────────────────────────────────
+
+function PasswordInput({ value, onChange, autoComplete, ...p }: ControlProps & { value: string; onChange: (v: string) => void; autoComplete: string }) {
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="dash-password">
+      <input
+        {...p}
+        type={shown ? "text" : "password"}
+        className="dash-input"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={200}
+        autoComplete={autoComplete}
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
+        required
+      />
+      <button type="button" className="dash-password-toggle" aria-pressed={shown} aria-controls={p.id} onClick={() => setShown((v) => !v)}>
+        <svg className="dash-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {shown && <path d="M4 20L20 4" />}
+        </svg>
+        <span className="fe-visually-hidden">Show password</span>
+      </button>
+    </div>
   );
 }
 

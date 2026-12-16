@@ -604,3 +604,9 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 @media (max-width: 480px) {
   .dash-settings-row { grid-template-columns: minmax(0, 1fr); }
 }
+/* A password box with its show/hide button inside, at the right. */
+.dash-password { position: relative; }
+.dash-password .dash-input { width: 100%; padding-right: 42px; }
+.dash-password-toggle { position: absolute; top: 50%; right: 4px; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--fe-muted); cursor: pointer; }
+.dash-password-toggle:hover, .dash-password-toggle[aria-pressed="true"] { color: var(--fe-ink); }
+.dash-password-toggle:focus-visible { outline: 2px solid var(--fe-orange); outline-offset: 1px; }
