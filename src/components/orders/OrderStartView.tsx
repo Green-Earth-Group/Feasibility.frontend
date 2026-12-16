@@ -2,9 +2,8 @@
 
 import type { ChangeEvent, DragEvent, FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
-import { Mark } from "@/components/layout/Brand";
-import { SkipLink } from "@/components/layout/PublicPage";
-import { DashboardShell, NEW_STUDY_HREF, useAccount } from "@/components/dashboard/DashboardShell";
+import { NEW_STUDY_HREF } from "@/components/dashboard/DashboardShell";
+import { OrderFrame } from "./OrderFrame";
 import {
   ANYTHING_ELSE,
   type BoundaryResult,
@@ -135,54 +134,10 @@ export function OrderStartView({ search, signedIn, menu = "customer", support, p
     <OrderWizard form={form} fetcher={doFetch} navigate={navigate} />
   );
 
-  return signedIn ? (
-    <SignedInFrame menu={menu} support={support} privacyUrl={privacyUrl} fetcher={fetcher}>
-      {content}
-    </SignedInFrame>
-  ) : (
-    <PublicFrame search={search} support={support} privacyUrl={privacyUrl}>
-      {content}
-    </PublicFrame>
-  );
-}
-
-function SignedInFrame({ menu, support, privacyUrl, fetcher, children }: { menu: "client" | "customer"; support: string; privacyUrl: string; fetcher?: typeof fetch; children: ReactNode }) {
-  const account = useAccount(fetcher);
   return (
-    <DashboardShell current={NEW_STUDY_HREF} page="New study" account={account} support={support} privacyUrl={privacyUrl} menu={menu}>
-      {children}
-    </DashboardShell>
-  );
-}
-
-/** The console's frame without the menu, for a visitor who is not signed in. */
-function PublicFrame({ search, support, privacyUrl, children }: { search: string; support: string; privacyUrl: string; children: ReactNode }) {
-  const back = `/login?next=${encodeURIComponent(`/${search.startsWith("?") ? search : ""}`)}`;
-  return (
-    <div className="dash is-public">
-      <SkipLink>Skip to the form</SkipLink>
-      <header className="dash-public-top">
-        <a className="dash-public-logo" href="https://www.feasibility.earth" aria-label="Feasibility.Earth">
-          <Mark />
-          <span className="dash-wordmark">
-            feasibility<span>.earth</span>
-          </span>
-        </a>
-        <p className="dash-public-signin">
-          Already have an account? <a href={back}>Sign in</a>
-        </p>
-      </header>
-      <main id="main" className="dash-content" tabIndex={-1}>
-        {children}
-      </main>
-      <footer className="dash-public-foot">
-        © 2026 Green Earth Group NV ·{" "}
-        <a href={privacyUrl} target="_blank" rel="noopener">
-          Privacy
-        </a>{" "}
-        · <a href={`mailto:${support}`}>{support}</a>
-      </footer>
-    </div>
+    <OrderFrame signedIn={signedIn} menu={menu} current={NEW_STUDY_HREF} page="New study" back={`/${search.startsWith("?") ? search : ""}`} support={support} privacyUrl={privacyUrl} fetcher={fetcher}>
+      {content}
+    </OrderFrame>
   );
 }
 

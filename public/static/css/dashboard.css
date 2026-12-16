@@ -678,3 +678,77 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
   .dash-public-top { padding: 0 16px; }
   .dash-public-signin { font-size: 12.5px; }
 }
+
+/* ── The order's step 2 (/order/{id}): the recap, the method check, the study ── */
+.dash-order-recap { display: grid; gap: 4px; }
+.dash-order-recap-line { margin: 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.dash-order-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dash-order-lock { margin: 0; padding: 8px 12px; border: 1px dashed #CFC7BB; border-radius: 8px; background: var(--dash-paper); color: var(--fe-muted); font-weight: 600; font-size: 13px; }
+.dash-order-cta { justify-self: start; }
+.dash-order-notice { display: grid; gap: 10px; }
+
+.dash-method { display: grid; gap: 12px; }
+.dash-method-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-method-done p { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dash-method-change { padding: 0; border: 0; background: none; cursor: pointer; }
+.dash-method-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--dash-teal-pale); color: var(--dash-teal); font-size: 11.5px; font-weight: 600; }
+.dash-method-tag.is-soft { margin-left: 8px; background: #FBF3E6; color: #8A5A12; }
+.dash-method-card { display: grid; gap: 10px; }
+.dash-method-card p { margin: 0; }
+.dash-method-card.is-stop, .dash-method-card.is-clarify, .dash-method-card.is-undetermined { padding: 12px 14px; border-left: 3px solid var(--dash-amber); background: #FBF3E6; border-radius: 0 8px 8px 0; }
+.dash-method-headline { margin: 0; font: 600 16px/1.35 var(--dash-font); }
+.dash-method-headline:focus { outline: none; }
+.dash-method-why { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--fe-ink); }
+.dash-method-different summary, .dash-method-scope summary, .dash-method-checked summary { cursor: pointer; color: var(--fe-muted); font-size: 13px; font-weight: 600; }
+.dash-method-choice { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; border: 0; }
+.dash-method-choice legend { margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.dash-method-acks { display: grid; gap: 4px; margin: 0; padding: 10px 12px; border: 1px solid var(--dash-line); border-radius: 8px; }
+.dash-method-acks legend { padding: 0 4px; font-size: 13px; font-weight: 600; }
+.dash-method-stop { display: grid; gap: 8px; padding: 12px 14px; border-left: 3px solid var(--dash-amber); background: #FBF3E6; border-radius: 0 8px 8px 0; }
+.dash-method-stop-head { font-weight: 600; }
+.dash-method-scope { display: grid; gap: 6px; }
+.dash-method-scope ul, .dash-method-words { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; }
+.dash-method-checked { padding-top: 10px; border-top: 1px solid var(--dash-line); }
+.dash-method-rows { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.dash-method-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; }
+.dash-method-row > span:last-child { display: grid; }
+.dash-method-row-detail { color: var(--fe-muted); font-size: 12px; }
+.dash-method-row.is-pending { color: var(--fe-muted); }
+.dash-method-dot { flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; border: 2px solid var(--dash-not); }
+.dash-method-dot.is-done { border-color: var(--dash-teal); background: var(--dash-teal); }
+.dash-method-dot.is-running { border-color: var(--dash-teal); border-right-color: transparent; animation: dash-spin 0.9s linear infinite; }
+.dash-method-dot.is-failed, .dash-method-dot.is-error { border-color: var(--fe-error); }
+@keyframes dash-spin { to { transform: rotate(360deg); } }
+.dash-method-chips { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dash-method-chips li { padding: 3px 9px; border: 1px solid var(--dash-line); border-radius: 999px; background: var(--dash-paper); font-size: 12px; }
+
+.dash-order-study { display: grid; }
+.dash-study-fields { display: grid; gap: 14px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.dash-study-fields:disabled .dash-tiers, .dash-study-fields:disabled .dash-field, .dash-study-fields:disabled .dash-study-confirms { opacity: 0.5; }
+.dash-tiers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dash-tier { position: relative; display: grid; gap: 6px; align-content: start; padding: 14px 16px; border: 1.5px solid var(--dash-line); border-radius: 10px; background: #FFFFFF; cursor: pointer; }
+.dash-tier:hover { border-color: var(--fe-action); }
+.dash-tier.is-on { border-color: var(--fe-action); background: #FFF6F2; }
+.dash-tier input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.dash-tier:focus-within { outline: 3px solid var(--fe-focus); outline-offset: 2px; }
+.dash-tier-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash-tier-name { font-weight: 600; font-size: 15px; }
+.dash-tier-price { font: 700 24px/1.1 var(--dash-font); }
+.dash-tier-text { font-size: 13.5px; }
+.dash-tier-delivery { color: var(--fe-muted); font-size: 12px; }
+.dash-code-row { display: grid; grid-template-columns: minmax(0, 260px) auto; gap: 8px; justify-content: start; }
+.dash-code-status { margin: 0; font-size: 13px; color: var(--fe-muted); }
+.dash-code-status:empty { display: none; }
+.dash-code-status.is-ok { color: var(--dash-teal); font-weight: 600; }
+.dash-code-status.is-warn { color: var(--fe-error); font-weight: 600; }
+.dash-code-switch { justify-self: start; }
+.dash-study-confirms { display: grid; gap: 4px; }
+.dash-study-confirms .dash-check { align-items: flex-start; }
+.dash-study-confirms .dash-check input { margin-top: 3px; }
+.dash-study-submit { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid var(--dash-line); }
+@media (max-width: 720px) {
+  .dash-tiers { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-method-dot.is-running { animation: none; }
+}
