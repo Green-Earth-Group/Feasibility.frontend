@@ -127,6 +127,10 @@
 
 .auth-split a { color: var(--fe-action); font-weight: 600; text-decoration: none; }
 .auth-split a:hover { color: var(--fe-action-hover); text-decoration: underline; }
+/* A link drawn as a button ("Sign in" on /link and /reset-password) keeps the button's colours, not the link's. */
+.auth-split a.fe-btn, .auth-split a.fe-btn:hover { color: var(--fe-on-dark); text-decoration: none; }
+/* A page without an intro line (/link once a link cannot be used): room between the heading and the card. */
+.auth-panel-inner > h1 + .auth-card { margin-top: 22px; }
 .auth-split .fe-alert a { text-decoration: underline; }
 
 .auth-split .auth-footnote {

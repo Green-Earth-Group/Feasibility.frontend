@@ -89,6 +89,14 @@ describe("the front door", () => {
     expect(isClassicProjectView("/project/6b12c0609434c670b1286937/print", new URLSearchParams("view=x"))).toBe(false);
   });
 
+  it("runs on /link, the emailed links' page: this app's CSP, never cached, and no Referer carrying the token", () => {
+    expect(config.matcher).toContain("/link");
+    const response = middleware(new NextRequest("http://localhost:3000/link?t=test-token"));
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+    expect(response.headers.get("Content-Security-Policy")).toContain("default-src");
+  });
+
   it("runs on /dashboard, so the overview gets this app's CSP and is never cached", () => {
     expect(config.matcher).toContain("/dashboard");
     expect(NO_STORE_PATHS).toContain("/dashboard");
