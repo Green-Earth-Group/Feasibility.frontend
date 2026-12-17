@@ -885,3 +885,19 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-activity-dot { position: absolute; left: -6px; top: 13px; width: 10px; height: 10px; border-radius: 50%; background: #fff; border: 2px solid var(--dash-teal); }
 .dash-activity-text { font: 400 14px/1.45 var(--dash-font); color: var(--dash-ink); }
 .dash-activity-time { flex: none; font: 400 12.5px/1.4 var(--dash-font); color: var(--dash-ink-muted); font-variant-numeric: tabular-nums; }
+
+/* A released study's maps (FET-83, src/components/projects/ReleasedMaps.tsx). */
+.dash-maps { margin-top: var(--space-6, 24px); }
+.dash-maps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-4, 16px); }
+.dash-map { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.dash-map img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--dash-line, #e5e7eb); background: #fff; }
+.dash-map figcaption { font-size: 0.875rem; font-weight: 600; }
+.dash-map-broken { font-size: 0.875rem; padding: 16px; border: 1px dashed var(--dash-line, #e5e7eb); border-radius: 8px; margin: 0; }
+
+/* The customer's overview with released figures (FET-85, AccountHomeView DataView). */
+.dash-home-status { margin: 0; display: grid; gap: 4px; }
+.dash-home-status > div { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--dash-line); }
+.dash-home-status > div:last-child { border-bottom: 0; }
+.dash-home-status dt { font-size: 0.9rem; }
+.dash-home-status dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dash-home-status .is-attention dd { color: var(--dash-accent, #C8401F); }

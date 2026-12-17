@@ -1,4 +1,4 @@
-import { arr, obj, str } from "@/lib/dashboard";
+import { type CarbonPoint, arr, obj, str } from "@/lib/dashboard";
 
 /**
  * The signed-in account's orders, as GET /api/account/orders answers them (feasibility-earth-app
@@ -43,6 +43,101 @@ export interface OrderCard {
   stalled: boolean;
   /** The order's latest step, or null. */
   latest: OrderEvent | null;
+  /** The released results can be read in the app (/account/orders/{id}/results); false: the PDF only. */
+  results: boolean;
+  /** The released study's headline figures (FET-85), or null (not released, or released as a PDF only). */
+  figures: StudyFigures | null;
+}
+
+/** One released study's headline figures (feasibility-earth-app src/engine/orders/results.py study_figures). */
+export interface StudyFigures {
+  hectares: number | null;
+  eligibleHa: number | null;
+  notEligibleHa: number | null;
+  eligiblePct: number | null;
+  eligible: boolean | null;
+  /** Carbon over the crediting period, tCO2e. */
+  carbon: { low: number; avg: number; high: number } | null;
+  /** Cumulative carbon by the end of each project year, tCO2e. */
+  carbonByYear: CarbonPoint[];
+}
+
+const fin = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+
+/** The figures, read defensively: null unless the answer holds an object. */
+export function readFigures(value: unknown): StudyFigures | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const f = obj(value);
+  const c = obj(f.carbon);
+  const carbon = fin(c.low) !== null && fin(c.avg) !== null && fin(c.high) !== null ? { low: c.low as number, avg: c.avg as number, high: c.high as number } : null;
+  const carbonByYear = arr(f.carbon_by_year)
+    .map(obj)
+    .filter((p) => Number.isInteger(p.year) && (p.year as number) >= 1 && fin(p.low) !== null && fin(p.avg) !== null && fin(p.high) !== null)
+    .map((p) => ({ year: p.year as number, low: p.low as number, avg: p.avg as number, high: p.high as number }));
+  return {
+    hectares: fin(f.hectares),
+    eligibleHa: fin(f.eligible_ha),
+    notEligibleHa: fin(f.not_eligible_ha),
+    eligiblePct: fin(f.eligible_pct),
+    eligible: typeof f.eligible === "boolean" ? f.eligible : null,
+    carbon,
+    carbonByYear,
+  };
+}
+
+/** The account's released studies added up, for the dashboard (as the client dashboard adds its projects). */
+export interface Portfolio {
+  /** Released studies with figures. */
+  studies: OrderCard[];
+  hectares: number;
+  eligibleHa: number;
+  notEligibleHa: number;
+  /** Area of those studies not classed either way by their eligibility analysis. */
+  notAssessedHa: number;
+  /** Eligible share of the area studied, 0-100 (0 when no area). */
+  eligiblePct: number;
+  carbon: { low: number; avg: number; high: number };
+  /** How many of the studies hold a carbon estimate. */
+  withCarbon: number;
+  carbonByYear: CarbonPoint[];
+}
+
+/** Each study's cumulative carbon per project year, added up; a study whose period ended keeps its final total. */
+export function sumCarbonByYear(series: CarbonPoint[][]): CarbonPoint[] {
+  const horizon = Math.max(0, ...series.flatMap((s) => s.map((p) => p.year)));
+  const out: CarbonPoint[] = [];
+  for (let year = 1; year <= horizon; year++) {
+    const point = { year, low: 0, avg: 0, high: 0 };
+    for (const s of series) {
+      const reached = s.filter((p) => p.year <= year).sort((a, b) => b.year - a.year)[0];
+      if (!reached) continue;
+      point.low += reached.low;
+      point.avg += reached.avg;
+      point.high += reached.high;
+    }
+    out.push({ year, low: Math.round(point.low * 10) / 10, avg: Math.round(point.avg * 10) / 10, high: Math.round(point.high * 10) / 10 });
+  }
+  return out;
+}
+
+export function portfolio(orders: OrderCard[]): Portfolio {
+  const studies = orders.filter((o) => o.stage === "released" && o.figures);
+  const sum = (pick: (f: StudyFigures) => number | null) => studies.reduce((t, o) => t + (pick(o.figures as StudyFigures) ?? 0), 0);
+  const hectares = sum((f) => f.hectares);
+  const eligibleHa = sum((f) => f.eligibleHa);
+  const notEligibleHa = sum((f) => f.notEligibleHa);
+  const withCarbon = studies.filter((o) => o.figures?.carbon).length;
+  return {
+    studies,
+    hectares,
+    eligibleHa,
+    notEligibleHa,
+    notAssessedHa: Math.max(hectares - eligibleHa - notEligibleHa, 0),
+    eligiblePct: hectares > 0 ? (eligibleHa / hectares) * 100 : 0,
+    carbon: { low: sum((f) => f.carbon?.low ?? null), avg: sum((f) => f.carbon?.avg ?? null), high: sum((f) => f.carbon?.high ?? null) },
+    withCarbon,
+    carbonByYear: sumCarbonByYear(studies.map((o) => o.figures?.carbonByYear ?? [])),
+  };
 }
 
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -96,6 +191,8 @@ export function readOrders(body: unknown): OrderCard[] {
         releasedAt: isoDate(r.released_at),
         stalled: r.stalled === true,
         latest: readEvent(r.latest),
+        results: r.results === true,
+        figures: readFigures(r.figures),
       };
     })
     .filter((o): o is OrderCard => o !== null);
@@ -186,6 +283,8 @@ export interface OrderDetail {
   upgrade: boolean;
   /** The order's history, oldest first: payment, analysis, review and release, never who did what. */
   timeline: OrderEvent[];
+  /** The released results can be read in the app; false: the PDF only. */
+  results: boolean;
 }
 
 const INVOICE = /^https:\/\/invoice\.stripe\.com\//;
@@ -218,6 +317,7 @@ export function readOrderDetail(body: unknown): OrderDetail | null {
     stalled: r.stalled === true,
     upgrade: r.upgrade === true,
     timeline: readTimeline(r.timeline),
+    results: r.results === true,
   };
 }
 
@@ -258,6 +358,11 @@ export function overview(orders: OrderCard[]): Overview {
 }
 
 /** Where the released report downloads from (the immutable released copy, a short-lived link: src/api/account.py). */
-export function reportHref(o: OrderCard): string {
+export function reportHref(o: Pick<OrderCard, "publicId">): string {
   return `/api/account/orders/${encodeURIComponent(o.publicId)}/pdf`;
+}
+
+/** The released results' page (/account/orders/{id}/results). */
+export function resultsHref(o: Pick<OrderCard, "publicId">): string {
+  return `/account/orders/${encodeURIComponent(o.publicId)}/results`;
 }

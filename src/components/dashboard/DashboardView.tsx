@@ -223,11 +223,21 @@ function Projects({ data }: { data: DashboardData }) {
   );
 }
 
-function CarbonOutlook({ points }: { points: CarbonPoint[] }) {
+/** The cumulative carbon chart with its milestones. ``across``: whose ("your projects"); ``empty``: when none. Also on
+ * the customer's overview (src/components/account/AccountHomeView.tsx). */
+export function CarbonOutlook({
+  points,
+  across = "your projects",
+  empty = "No carbon estimate yet. It appears here when a project\u2019s carbon analysis finishes.",
+}: {
+  points: CarbonPoint[];
+  across?: string;
+  empty?: string;
+}) {
   if (!points.length) {
     return (
       <Section title="Carbon outlook">
-        <p className="dash-muted">No carbon estimate yet. It appears here when a project&rsquo;s carbon analysis finishes.</p>
+        <p className="dash-muted">{empty}</p>
       </Section>
     );
   }
@@ -236,7 +246,7 @@ function CarbonOutlook({ points }: { points: CarbonPoint[] }) {
     .map((year) => points.find((p) => p.year === year))
     .filter((p): p is CarbonPoint => p !== undefined && p.year < last.year);
   return (
-    <Section title="Carbon outlook" sub={`Cumulative removal across your projects, project year 1 to ${last.year}`}>
+    <Section title="Carbon outlook" sub={`Cumulative removal across ${across}, project year 1 to ${last.year}`}>
       <div className="dash-outlook">
         <div className="dash-outlook-side">
           <dl className="dash-outlook-figures">
@@ -306,7 +316,7 @@ function Empty({ support }: { support: string }) {
   );
 }
 
-function Section({ title, sub, action, children }: { title: string; sub?: string; action?: ReactNode; children: ReactNode }) {
+export function Section({ title, sub, action, children }: { title: string; sub?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="dash-card">
       <div className="dash-card-head">
@@ -321,7 +331,7 @@ function Section({ title, sub, action, children }: { title: string; sub?: string
   );
 }
 
-function Figure({ label, value, unit, note, meter }: { label: string; value: string; unit?: string; note?: string; meter?: number }) {
+export function Figure({ label, value, unit, note, meter }: { label: string; value: string; unit?: string; note?: string; meter?: number }) {
   return (
     <div className="dash-figure">
       <dt>{label}</dt>

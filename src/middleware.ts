@@ -64,8 +64,8 @@ export function isClassicProjectView(pathname: string, params: URLSearchParams):
 /** Step 2 of an order, /order/{id} (one segment; /order/{id}/details stays the backend's). */
 export const ORDER_STEP = /^\/order\/[^/]+$/;
 
-/** One order of the signed-in account, /account/orders/{id}: never cached. */
-export const ACCOUNT_ORDER = /^\/account\/orders\/[^/]+$/;
+/** One order of the signed-in account, /account/orders/{id}, and its released results (/results): never cached. */
+export const ACCOUNT_ORDER = /^\/account\/orders\/[^/]+(\/results)?$/;
 
 /** The return from Stripe, /order/{id}/complete?session_id=…: never cached, and the session id never sent on in a
  * Referer. */
@@ -82,5 +82,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/new-study", "/order/:id", "/order/:id/complete", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/account/orders/:id", "/account/settings", "/account/activity", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/new-study", "/order/:id", "/order/:id/complete", "/login", "/forgot-password", "/reset-password", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/account/orders/:id", "/account/orders/:id/results", "/account/settings", "/account/activity", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };

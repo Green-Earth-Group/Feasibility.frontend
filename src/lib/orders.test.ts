@@ -4,6 +4,9 @@
  */
 import {
   type OrderCard,
+  portfolio,
+  readFigures,
+  sumCarbonByYear,
   eventTime,
   groupCounts,
   groupOf,
@@ -49,6 +52,8 @@ describe("readOrders", () => {
         releasedAt: "",
         stalled: false,
         latest: null,
+        results: false,
+        figures: null,
       },
     ]);
   });
@@ -59,7 +64,10 @@ describe("readOrders", () => {
     ]);
     expect(card).toMatchObject({ expectedBy: "2026-10-19", releasedAt: "2026-10-20", stalled: true, latest: { label: "Analysis started", at: "2026-10-12T09:30:00Z" } });
     const [odd] = readOrders([row({ expected_by: "soon", stalled: "yes", latest: { label: "x", at: "yesterday" } })]);
-    expect(odd).toMatchObject({ expectedBy: "", stalled: false, latest: null });
+    expect(odd).toMatchObject({ expectedBy: "", stalled: false, latest: null, results: false });
+    // Only a true ``results`` opens the results page (FET-83).
+    expect(readOrders([row({ results: true })])[0].results).toBe(true);
+    expect(readOrders([row({ results: "yes" })])[0].results).toBe(false);
   });
 
   it("drops an order whose id could not be the backend's, and reads odd fields as blank", () => {
@@ -112,6 +120,8 @@ describe("the list's groups", () => {
     releasedAt: "",
     stalled: false,
     latest: null,
+    results: false,
+    figures: null,
   });
 
   it("puts each order where it belongs", () => {
@@ -219,6 +229,8 @@ describe("the overview", () => {
     releasedAt,
     stalled: false,
     latest: null,
+    results: false,
+    figures: null,
   });
 
   it("sorts orders into what needs the customer, analysing, in review and ready (refunds only on the full list)", () => {
@@ -237,5 +249,67 @@ describe("the overview", () => {
 
   it("downloads only the released copy, through the account API", () => {
     expect(reportHref(card("released"))).toBe("/api/account/orders/AbCdEfGhIjKlMnOpreleased/pdf");
+  });
+});
+
+describe("the released studies' figures (FET-85)", () => {
+  const FIG = {
+    hectares: 56.2,
+    eligible_ha: 40.1,
+    not_eligible_ha: 16.1,
+    eligible_pct: 71.4,
+    eligible: true,
+    carbon: { low: 4600, avg: 9200, high: 18400 },
+    carbon_by_year: [
+      { year: 1, low: 10, avg: 20, high: 40 },
+      { year: 2, low: 20, avg: 40, high: 80 },
+    ],
+  };
+
+  it("reads figures defensively", () => {
+    expect(readFigures(FIG)).toMatchObject({ hectares: 56.2, eligibleHa: 40.1, eligible: true, carbon: { avg: 9200 } });
+    expect(readFigures(null)).toBeNull();
+    expect(readFigures([])).toBeNull();
+    const odd = readFigures({ hectares: "56", carbon: { low: 1, avg: "x", high: 3 }, carbon_by_year: [{ year: 0, low: 1, avg: 1, high: 1 }, { year: 1.5 }, "x"] });
+    expect(odd).toEqual({ hectares: null, eligibleHa: null, notEligibleHa: null, eligiblePct: null, eligible: null, carbon: null, carbonByYear: [] });
+  });
+
+  it("adds up carbon by year, a finished study keeping its final total", () => {
+    const a = [
+      { year: 1, low: 1, avg: 2, high: 3 },
+      { year: 2, low: 2, avg: 4, high: 6 },
+    ];
+    const b = [
+      { year: 1, low: 10, avg: 20, high: 30 },
+      { year: 2, low: 20, avg: 40, high: 60 },
+      { year: 3, low: 30, avg: 60, high: 90 },
+    ];
+    expect(sumCarbonByYear([a, b])).toEqual([
+      { year: 1, low: 11, avg: 22, high: 33 },
+      { year: 2, low: 22, avg: 44, high: 66 },
+      { year: 3, low: 32, avg: 64, high: 96 },
+    ]);
+    expect(sumCarbonByYear([])).toEqual([]);
+  });
+
+  it("adds up only released studies with figures", () => {
+    const base = { ref: "FE-1", tier: "Full Feasibility Study", project_name: "P", released_at: "2026-12-01" };
+    const orders = readOrders([
+      { ...base, public_id: "AbCdEfGhIjKlMnOpQrSt01", stage: "released", results: true, figures: FIG },
+      { ...base, public_id: "AbCdEfGhIjKlMnOpQrSt02", stage: "released", results: true, figures: { ...FIG, hectares: 100, eligible_ha: 0, not_eligible_ha: 50, carbon: null, carbon_by_year: [] } },
+      { ...base, public_id: "AbCdEfGhIjKlMnOpQrSt03", stage: "released" },
+      { ...base, public_id: "AbCdEfGhIjKlMnOpQrSt04", stage: "analysing", figures: FIG },
+    ]);
+    const p = portfolio(orders);
+    expect(p.studies.map((o) => o.publicId)).toEqual(["AbCdEfGhIjKlMnOpQrSt01", "AbCdEfGhIjKlMnOpQrSt02"]);
+    expect(p.hectares).toBeCloseTo(156.2);
+    expect(p.eligibleHa).toBeCloseTo(40.1);
+    expect(p.notEligibleHa).toBeCloseTo(66.1);
+    expect(p.notAssessedHa).toBeCloseTo(50);
+    expect(p.eligiblePct).toBeCloseTo((40.1 / 156.2) * 100);
+    expect(p.carbon).toEqual({ low: 4600, avg: 9200, high: 18400 });
+    expect(p.withCarbon).toBe(1);
+    expect(p.carbonByYear.at(-1)).toEqual({ year: 2, low: 20, avg: 40, high: 80 });
+    expect(portfolio([]).eligiblePct).toBe(0);
   });
 });
