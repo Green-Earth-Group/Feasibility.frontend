@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { AreaSplit } from "@/components/dashboard/Charts";
 import { DashboardShell, NEW_STUDY_HREF, useAccount } from "@/components/dashboard/DashboardShell";
+import { CarbonOutlook, Figure as DataFigure, Section } from "@/components/dashboard/DashboardView";
+import { formatNumber, formatPct, formatTonnes } from "@/lib/dashboard";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import {
   type OrderCard,
@@ -12,9 +15,12 @@ import {
   longDate,
   orderAction,
   overview,
+  type Portfolio,
+  portfolio,
   readOrders,
   reportHref,
   resultsHref,
+  shortDate,
   weekdayDate,
 } from "@/lib/orders";
 
@@ -23,7 +29,12 @@ import {
  * them, what is being analysed, what is in expert review, the reports ready), then the orders that need them, one
  * card per order in progress (its four steps, its latest step and when, and when the report is due), and the
  * released reports to download. Every report still goes through Green Earth's review: nothing here is shown before
- * it is released. The orders come from GET /api/account/orders, which reads only this account's orders (ISO/IEC
+ * it is released.
+ *
+ * Once a study is released with its results (FET-85), the overview is a data dashboard like a client's: the area
+ * studied, the eligible area, the expected carbon, each released study with its figures, the carbon outlook and the
+ * eligibility split, added up from the released studies only (``portfolio``), with where the other orders stand
+ * beside them. An account with no released figures keeps the status board. The orders come from GET /api/account/orders, which reads only this account's orders (ISO/IEC
  * 27001:2022 A.5.15) and only whitelisted fields (GDPR Art. 5(1)(c)).
  */
 export interface AccountHomeViewProps {
@@ -62,6 +73,10 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
   const orders = load.state === "ready" ? load.orders : [];
   const board = overview(orders);
   const inProgress = [...board.analysing, ...board.review];
+  const data = portfolio(orders);
+  const hasData = data.studies.length > 0;
+  // With the dashboard, the released studies are in its table; the ready list keeps the PDF-only ones.
+  const readyRows = hasData ? board.ready.filter((o) => !o.figures) : board.ready;
   const firstName = account?.name.split(" ")[0] ?? "";
 
   return (
@@ -110,14 +125,18 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
         </div>
       )}
 
+      {load.state === "ready" && hasData && <DataView data={data} board={board} total={orders.length} />}
+
       {load.state === "ready" && orders.length > 0 && (
         <>
+          {!hasData && (
           <dl className="dash-band is-four dash-home-band">
             <Figure label="Needs you" value={board.needs.length} note={board.needs.length ? "Payment or details to finish" : "Nothing waiting on you"} attention={board.needs.length > 0} />
             <Figure label="Analysing" value={board.analysing.length} note="Your site is being analysed" />
             <Figure label="In expert review" value={board.review.length} note="A specialist checks the report" />
             <Figure label="Reports ready" value={board.ready.length} note="Released to you" />
           </dl>
+          )}
 
           {board.needs.length > 0 && (
             <section className="dash-card dash-home-needs" aria-labelledby="homeNeeds">
@@ -145,13 +164,13 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
             </section>
           )}
 
-          {board.ready.length > 0 && (
+          {readyRows.length > 0 && (
             <section className="dash-card" aria-labelledby="homeReady">
               <h2 className="dash-card-title" id="homeReady">
-                Reports ready
+                {hasData ? "Other reports" : "Reports ready"}
               </h2>
               <ul className="dash-home-list">
-                {board.ready.map((o) => (
+                {readyRows.map((o) => (
                   <ReadyRow key={o.publicId} order={o} />
                 ))}
               </ul>
@@ -288,5 +307,135 @@ function ReadyRow({ order: o }: { order: OrderCard }) {
         </Link>
       </span>
     </li>
+  );
+}
+
+/** The data dashboard (FET-85): released studies' figures added up, with where the other orders stand. */
+function DataView({ data, board, total }: { data: Portfolio; board: ReturnType<typeof overview>; total: number }) {
+  const n = data.studies.length;
+  const c = data.carbon;
+  return (
+    <>
+      <dl className="dash-band" aria-label="Your released studies">
+        <DataFigure label="Studies released" value={formatNumber(n)} unit={`of ${formatNumber(total)}`} note="Reviewed by our specialists" />
+        <DataFigure label="Area studied" value={formatNumber(data.hectares)} unit="ha" />
+        <DataFigure
+          label="Eligible area"
+          value={formatNumber(data.eligibleHa)}
+          unit="ha"
+          note={data.hectares > 0 ? `${formatPct(data.eligiblePct)} of studied` : undefined}
+          meter={data.hectares > 0 ? Math.min(data.eligiblePct, 100) : undefined}
+        />
+        <DataFigure
+          label="Expected carbon"
+          value={data.withCarbon ? formatTonnes(c.avg) : "—"}
+          unit={data.withCarbon ? "tCO₂e" : undefined}
+          note={data.withCarbon ? `Between ${formatTonnes(c.low)} and ${formatTonnes(c.high)} t` : "No carbon estimate in your studies"}
+        />
+        <DataFigure
+          label="Needs you"
+          value={formatNumber(board.needs.length)}
+          note={board.needs.length ? "Payment or details to finish" : "Nothing waiting on you"}
+        />
+      </dl>
+
+      <div className="dash-grid is-main">
+        <div className="dash-stack">
+          <Section title="Your studies" sub="Released to you after expert review">
+            <div className="dash-table-wrap">
+              <table className="dash-table is-projects">
+                <thead>
+                  <tr>
+                    <th scope="col">Study</th>
+                    <th scope="col" className="is-num">
+                      Area
+                    </th>
+                    <th scope="col">Eligible</th>
+                    <th scope="col" className="is-num">
+                      Carbon
+                    </th>
+                    <th scope="col">Released</th>
+                    <th scope="col">
+                      <span className="fe-visually-hidden">Open</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.studies.map((o) => (
+                    <StudyRow key={o.publicId} order={o} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Section>
+          <CarbonOutlook
+            points={data.carbonByYear}
+            across={n === 1 ? "your released study" : "your released studies"}
+            empty="No carbon estimate in your released studies yet."
+          />
+        </div>
+        <div className="dash-stack is-side">
+          <Section title="Where your orders stand">
+            <dl className="dash-home-status">
+              <StatusLine label="Needs you" value={board.needs.length} attention={board.needs.length > 0} />
+              <StatusLine label="Analysing" value={board.analysing.length} />
+              <StatusLine label="In expert review" value={board.review.length} />
+              <StatusLine label="Reports ready" value={board.ready.length} />
+            </dl>
+          </Section>
+          <Section title="Eligibility" sub="By area, across your released studies">
+            <AreaSplit eligible={data.eligibleHa} notEligible={data.notEligibleHa} notAssessed={data.notAssessedHa} />
+          </Section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function StatusLine({ label, value, attention = false }: { label: string; value: number; attention?: boolean }) {
+  return (
+    <div className={attention ? "is-attention" : undefined}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function StudyRow({ order: o }: { order: OrderCard }) {
+  const f = o.figures;
+  const pct = f?.eligiblePct ?? (f?.hectares && f.eligibleHa !== null ? (f.eligibleHa / f.hectares) * 100 : null);
+  return (
+    <tr>
+      <th scope="row">
+        <Link className="dash-project" href={resultsHref(o)}>
+          {o.projectName}
+        </Link>
+        <span className="dash-project-meta">{[o.ref, o.tier].filter(Boolean).join(" · ")}</span>
+      </th>
+      <td className="is-num">{f?.hectares === null || f?.hectares === undefined ? <span className="dash-muted">—</span> : <>{formatNumber(f.hectares)} ha</>}</td>
+      <td>
+        {pct === null ? (
+          <span className="dash-muted">—</span>
+        ) : (
+          <span className="dash-meter-cell">
+            <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="dash-meter" aria-hidden="true">
+              <rect x="0" y="0" width="100" height="6" className="dash-track" />
+              <rect x="0" y="0" width={Math.min(Math.max(pct, 0), 100)} height="6" className="dash-fill is-eligible" />
+            </svg>
+            {formatPct(pct)}
+          </span>
+        )}
+      </td>
+      <td className="is-num">{f?.carbon ? <>{formatTonnes(f.carbon.avg)} t</> : <span className="dash-muted">—</span>}</td>
+      <td className="dash-nowrap">{o.releasedAt ? shortDate(o.releasedAt) : "—"}</td>
+      <td className="dash-nowrap">
+        <Link className="dash-btn is-small is-solid" href={resultsHref(o)} aria-label={`Results of ${o.projectName}`}>
+          Results
+        </Link>{" "}
+        <a className="dash-btn is-small" href={reportHref(o)} aria-label={`Download the report for ${o.projectName} (PDF)`}>
+          PDF
+        </a>
+      </td>
+    </tr>
   );
 }
