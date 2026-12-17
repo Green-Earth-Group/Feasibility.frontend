@@ -20,7 +20,6 @@ import {
   readOrders,
   reportHref,
   resultsHref,
-  shortDate,
   weekdayDate,
 } from "@/lib/orders";
 
@@ -75,8 +74,8 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
   const inProgress = [...board.analysing, ...board.review];
   const data = portfolio(orders);
   const hasData = data.studies.length > 0;
-  // With the dashboard, the released studies are in its table; the ready list keeps the PDF-only ones.
-  const readyRows = hasData ? board.ready.filter((o) => !o.figures) : board.ready;
+  // With the dashboard, every released report is on the Reports page (/account/reports): no list under the grid.
+  const readyRows = hasData ? [] : board.ready;
   const firstName = account?.name.split(" ")[0] ?? "";
 
   return (
@@ -167,7 +166,7 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
           {readyRows.length > 0 && (
             <section className="dash-card" aria-labelledby="homeReady">
               <h2 className="dash-card-title" id="homeReady">
-                {hasData ? "Other reports" : "Reports ready"}
+                Reports ready
               </h2>
               <ul className="dash-home-list">
                 {readyRows.map((o) => (
@@ -178,6 +177,12 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
           )}
 
           <p className="dash-home-all">
+            {hasData && (
+              <>
+                <Link href="/account/reports">See your reports</Link>
+                {" · "}
+              </>
+            )}
             <Link href="/account/orders">See all your orders</Link>
           </p>
         </>
@@ -339,35 +344,8 @@ function DataView({ data, board, total }: { data: Portfolio; board: ReturnType<t
         />
       </dl>
 
-      <div className="dash-grid is-main">
+      <div className="dash-grid is-main is-even">
         <div className="dash-stack">
-          <Section title="Your studies" sub="Released to you after expert review">
-            <div className="dash-table-wrap">
-              <table className="dash-table is-projects">
-                <thead>
-                  <tr>
-                    <th scope="col">Study</th>
-                    <th scope="col" className="is-num">
-                      Area
-                    </th>
-                    <th scope="col">Eligible</th>
-                    <th scope="col" className="is-num">
-                      Carbon
-                    </th>
-                    <th scope="col">Released</th>
-                    <th scope="col">
-                      <span className="fe-visually-hidden">Open</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.studies.map((o) => (
-                    <StudyRow key={o.publicId} order={o} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Section>
           <CarbonOutlook
             points={data.carbonByYear}
             across={n === 1 ? "your released study" : "your released studies"}
@@ -398,44 +376,5 @@ function StatusLine({ label, value, attention = false }: { label: string; value:
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
-  );
-}
-
-function StudyRow({ order: o }: { order: OrderCard }) {
-  const f = o.figures;
-  const pct = f?.eligiblePct ?? (f?.hectares && f.eligibleHa !== null ? (f.eligibleHa / f.hectares) * 100 : null);
-  return (
-    <tr>
-      <th scope="row">
-        <Link className="dash-project" href={resultsHref(o)}>
-          {o.projectName}
-        </Link>
-        <span className="dash-project-meta">{[o.ref, o.tier].filter(Boolean).join(" · ")}</span>
-      </th>
-      <td className="is-num">{f?.hectares === null || f?.hectares === undefined ? <span className="dash-muted">—</span> : <>{formatNumber(f.hectares)} ha</>}</td>
-      <td>
-        {pct === null ? (
-          <span className="dash-muted">—</span>
-        ) : (
-          <span className="dash-meter-cell">
-            <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="dash-meter" aria-hidden="true">
-              <rect x="0" y="0" width="100" height="6" className="dash-track" />
-              <rect x="0" y="0" width={Math.min(Math.max(pct, 0), 100)} height="6" className="dash-fill is-eligible" />
-            </svg>
-            {formatPct(pct)}
-          </span>
-        )}
-      </td>
-      <td className="is-num">{f?.carbon ? <>{formatTonnes(f.carbon.avg)} t</> : <span className="dash-muted">—</span>}</td>
-      <td className="dash-nowrap">{o.releasedAt ? shortDate(o.releasedAt) : "—"}</td>
-      <td className="dash-nowrap">
-        <Link className="dash-btn is-small is-solid" href={resultsHref(o)} aria-label={`Results of ${o.projectName}`}>
-          Results
-        </Link>{" "}
-        <a className="dash-btn is-small" href={reportHref(o)} aria-label={`Download the report for ${o.projectName} (PDF)`}>
-          PDF
-        </a>
-      </td>
-    </tr>
   );
 }
