@@ -1,0 +1,15 @@
+# Never sent to the image build: local env files (they may hold test credentials), build output, dependencies (the
+# image installs its own from the lockfile), git, tests' output.
+.env
+.env.*
+!.env.example
+.next
+node_modules
+.git
+.github
+coverage
+playwright-report
+test-results
+*.tsbuildinfo
+Dockerfile
+.dockerignore
