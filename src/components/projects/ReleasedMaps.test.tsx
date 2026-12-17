@@ -1,6 +1,6 @@
 /**
  * A released study's maps (FET-83; ISO/IEC 27001:2022 A.8.28): only this site's released-map paths become images (the
- * page's CSP is img-src 'self'), each map with its legend and a season chart on its own, and a map that does not load
+ * page's CSP is img-src 'self'), each map once (with its legend when stored so) and a season chart on its own, and a map that does not load
  * says so instead of a broken image.
  */
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -9,15 +9,17 @@ import { ReleasedMaps, mapFigures } from "./ReleasedMaps";
 const BASE = "/api/account/orders/AbCdEfGhIjKlMnOpQrStUv/results/maps/Climatology";
 
 describe("mapFigures", () => {
-  it("pairs maps with legends, keeps season charts apart and orders them", () => {
+  it("shows each map once, the one with its legend first, keeps season charts apart and orders them", () => {
     const figures = mapFigures({
       temperature_season_filepath: `${BASE}/temperature_season_filepath`,
       precipitation_legend_filepath: `${BASE}/precipitation_legend_filepath`,
       precipitation_image_path: `${BASE}/precipitation_image_path`,
+      soil_carbon_image_path: `${BASE}/soil_carbon_image_path`,
     });
-    expect(figures.map((f) => [f.title, f.legend !== ""])).toEqual([
-      ["Rainfall", true],
-      ["Temperature through the year", false],
+    expect(figures.map((f) => [f.title, f.image.split("/").pop()])).toEqual([
+      ["Soil organic carbon", "soil_carbon_image_path"],
+      ["Rainfall", "precipitation_legend_filepath"],
+      ["Temperature through the year", "temperature_season_filepath"],
     ]);
   });
 

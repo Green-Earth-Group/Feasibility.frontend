@@ -73,7 +73,7 @@ describe("AccountResultsView", () => {
     const map = within(maps).getByRole("img", { name: "Eligible area map of the project area" });
     expect(map).toHaveAttribute("src", `${MAPS}/eligibility_image_path`);
     // A link to anywhere but this site's released maps is never put in an image.
-    expect(within(maps).queryByRole("img", { name: /legend/ })).toBeNull();
+    expect(within(maps).getAllByRole("img").map((i) => i.getAttribute("src"))).toEqual([`${MAPS}/eligibility_image_path`]);
     await user.click(screen.getByRole("button", { name: /Soil/ }));
     expect(screen.getByText(/This analysis did not finish/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Run it again" })).toBeNull();
