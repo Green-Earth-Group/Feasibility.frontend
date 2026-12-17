@@ -193,6 +193,9 @@
 .dash-grid.is-main { grid-template-columns: minmax(0, 1fr) 340px; }
 /* Both columns end on one line (the customer overview: the carbon outlook beside two cards). */
 .dash-grid.is-even { align-items: stretch; }
+/* A lone card in its column fills it, its content spread over the height: nothing hangs above an empty band. */
+.dash-grid.is-even > .dash-stack > .dash-card:only-child { display: flex; flex-direction: column; }
+.dash-grid.is-even > .dash-stack > .dash-card:only-child > .dash-outlook { flex: 1; align-content: center; }
 .dash-stack { display: grid; gap: 14px; }
 .dash-card { min-width: 0; padding: 16px 18px; background: #FFFFFF; border: 1px solid var(--dash-line); border-radius: 10px; }
 .dash-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
