@@ -104,7 +104,10 @@ export function AccountOrderView({ publicId, role, support, privacyUrl, fetcher 
 
       {order && (
         <div className="dash-grid is-main dash-order-detail">
-          <Status order={order} publicId={publicId} support={support} refresh={() => void fetchOrder()} />
+          <div className="dash-stack">
+            <Status order={order} publicId={publicId} support={support} refresh={() => void fetchOrder()} />
+            {order.timeline.length > 0 && <History steps={order.timeline} />}
+          </div>
           <div className="dash-stack">
             <section className="dash-card" aria-labelledby="orderFacts">
               <h2 className="dash-card-title" id="orderFacts">
@@ -161,8 +164,6 @@ export function AccountOrderView({ publicId, role, support, privacyUrl, fetcher 
                 <Fact label="Area" value={order.hectares ? `About ${order.hectares} ha, measured from your boundary` : ""} wide />
               </dl>
             </section>
-
-            {order.timeline.length > 0 && <History steps={order.timeline} />}
 
             <section className="dash-card" aria-labelledby="orderHelp">
               <h2 className="dash-card-title" id="orderHelp">
