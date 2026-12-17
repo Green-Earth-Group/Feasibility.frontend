@@ -123,6 +123,14 @@ describe("SpeciesResults", () => {
     expect(screen.getByRole("button", { name: "Show the first 10 only" })).toHaveAttribute("aria-expanded", "true");
   });
 
+  it("marks a species without climate data as not assessed, never as potentially suitable", () => {
+    const doc = { ...DOC, species_vcs_short_list: [row(1, { species: "Species delta", screen: { category: "insufficient_data", verify: [] } })] };
+    render(<SpeciesResults doc={doc} />);
+    const table = screen.getByRole("table", { name: "Shortlisted species" });
+    expect(within(table).getByText("Not assessed: no climate data")).toBeInTheDocument();
+    expect(within(table).queryByText("Potentially suitable")).not.toBeInTheDocument();
+  });
+
   it("explains what was ruled out and opens the full species list", async () => {
     render(<SpeciesResults doc={DOC} />);
     expect(screen.getByText("The site: rainfall 1,234 mm a year · 4 dry months · average temperature 22.5 °C.")).toBeInTheDocument();

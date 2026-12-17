@@ -120,6 +120,33 @@ describe("EligibilityResults", () => {
     ]);
   });
 
+  it("takes out land turned to crops and the trees already standing, last", () => {
+    const steps = waterfallSteps(
+      {
+        total_area_ha: 100,
+        eligible_area_ha: 55,
+        excluded_ha: { water_and_wetlands: 0, native_conversion: 5, existing_trees: 12.5 },
+        conversion_window: { first_year: 2017, last_year: 2023 },
+        tree_cover: { first_year: 2017, last_year: 2024 },
+      },
+      { hectares: { forest: 27.5 } },
+    );
+    expect(steps.map((s) => [s.label, s.value, s.base])).toEqual([
+      ["Whole site", 100, 0],
+      ["Forest in 2000", 27.5, 72.5],
+      ["Water and wetlands", 0, 72.5],
+      ["Natural land turned to crops or bare ground (2017–2023)", 5, 67.5],
+      ["Trees already standing (2017–2024)", 12.5, 55],
+      ["Eligible land", 55, 0],
+    ]);
+  });
+
+  it("has no standing-trees step for a result computed before it", () => {
+    const steps = waterfallSteps({ total_area_ha: 10, eligible_area_ha: 9, excluded_ha: { water_and_wetlands: 1 } }, { hectares: { forest: 0 } });
+    expect(steps.map((s) => s.label)).not.toContain("Trees already standing");
+    expect(steps.some((s) => s.label.startsWith("Trees"))).toBe(false);
+  });
+
   it("switches the loss chart between each year and the running total", async () => {
     render(<EligibilityResults doc={DOC} />);
     const loss = within(section("Forest lost each year (2018–2020)"));

@@ -83,6 +83,16 @@ export function waterfallSteps(s: Json, fc: Json): Step[] {
         kind: "deduction",
       });
     }
+    // Trees already standing on the land (trees in at least half of the years of the tree series), taken out last so
+    // the carbon projection gives them no growth the project did not cause (feasibility-earth-app #306, Angel point 2).
+    if (excluded && excluded.existing_trees != null) {
+      const years = span(obj(s.tree_cover));
+      stored.push({
+        label: years ? `Trees already standing (${years})` : "Trees already standing",
+        value: n(excluded.existing_trees) ?? 0,
+        kind: "deduction",
+      });
+    }
     if (stored.length) raw.push(...stored);
     else if (outside > 0) raw.push({ label: "Other land taken out", value: outside, kind: "deduction" });
   }

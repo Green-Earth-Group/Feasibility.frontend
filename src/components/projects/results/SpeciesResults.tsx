@@ -68,6 +68,9 @@ const CONFIDENCE_MARK: Record<string, string> = { explicit: "‚óè", inferred: "‚ó
 const SUITABILITY: Record<string, { label: string; tone: Tone }> = {
   suitable: { label: "Suitable", tone: "green" },
   potentially_suitable: { label: "Potentially suitable", tone: "amber" },
+  // suitability_v2: no rainfall, dry-season or temperature range from any source, so the site check could not run
+  // (feasibility-earth-app #307, Angel Armas's review of 20-11-2026). Never read as "potentially suitable".
+  insufficient_data: { label: "Not assessed: no climate data", tone: "grey" },
 };
 
 const CRITERION: Record<string, string> = {
