@@ -800,3 +800,53 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-order-progress .dash-meter { width: 96px; height: 6px; }
 .dash-order-step { color: var(--fe-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .dash-band.is-three { grid-template-columns: 1fr; } .dash-band.is-three .dash-figure + .dash-figure { border-left: 0; border-top: 1px solid var(--dash-line); } }
+
+/* ── The customer's overview (/account: src/components/account/AccountHomeView.tsx) ──────────────────────────── */
+.dash-home-band { margin-bottom: 18px; }
+.dash-home-section { margin: 0 0 18px; }
+.dash-section-title { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fe-muted); }
+.dash-home-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+.dash-home-card { display: grid; gap: 14px; margin: 0; }
+.dash-home-card .dash-card-head { margin-bottom: 0; align-items: flex-start; }
+.dash-home-title { display: grid; gap: 2px; min-width: 0; }
+.dash-home-title .dash-project { overflow-wrap: anywhere; }
+.dash-home-needs { margin-bottom: 18px; border-color: #F1C9BF; }
+.dash-home-list { list-style: none; padding: 0; margin: 0; }
+.dash-home-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; padding: 12px 0; }
+.dash-home-row + .dash-home-row { border-top: 1px solid var(--dash-line); }
+.dash-home-row-actions { display: inline-flex; gap: 8px; }
+.dash-home-facts { display: grid; gap: 6px; margin: 0; font-size: 13.5px; }
+.dash-home-facts > div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; }
+.dash-home-facts dt { color: var(--fe-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding-top: 1px; }
+.dash-home-facts dd { margin: 0; }
+.dash-home-facts .is-attention dd { color: var(--fe-error); }
+.dash-home-all { margin: 0 0 18px; font-size: 14px; font-weight: 600; }
+
+/* The four paid steps, as a row of dots joined by a line: done, current, still to come. */
+.dash-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.dash-step { position: relative; display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12px; color: var(--fe-muted); }
+.dash-step::before { content: ""; position: absolute; top: 6px; left: -50%; width: 100%; height: 2px; background: var(--dash-line); }
+.dash-step:first-child::before { display: none; }
+.dash-step-dot { position: relative; z-index: 1; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--dash-line); background: #FFFFFF; }
+.dash-step.is-done { color: var(--fe-ink); }
+.dash-step.is-done::before, .dash-step.is-current::before { background: var(--dash-teal); }
+.dash-step.is-done .dash-step-dot { border-color: var(--dash-teal); background: var(--dash-teal); }
+.dash-step.is-current { color: var(--fe-ink); font-weight: 600; }
+.dash-step.is-current .dash-step-dot { border-color: var(--fe-orange); background: var(--fe-orange); box-shadow: 0 0 0 4px #FBE3D6; }
+
+/* An order's history (/account/orders/{id}): newest first, a dot per step on a line. */
+.dash-timeline { list-style: none; padding: 0; margin: 0; }
+.dash-timeline-item { position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr); column-gap: 12px; padding: 0 0 14px; }
+.dash-timeline-item::before { content: ""; position: absolute; left: 6px; top: 14px; bottom: 0; width: 2px; background: var(--dash-line); }
+.dash-timeline-item:last-child { padding-bottom: 0; }
+.dash-timeline-item:last-child::before { display: none; }
+.dash-timeline-dot { grid-row: span 2; width: 14px; height: 14px; margin-top: 3px; border-radius: 50%; background: var(--dash-teal); }
+.dash-timeline-item:first-child .dash-timeline-dot { background: var(--fe-orange); }
+.dash-timeline-label { font-size: 14px; font-weight: 600; }
+.dash-timeline-time { color: var(--fe-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+  .dash-home-cards { grid-template-columns: minmax(0, 1fr); }
+  .dash-home-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dash-step-label { font-size: 11px; }
+}

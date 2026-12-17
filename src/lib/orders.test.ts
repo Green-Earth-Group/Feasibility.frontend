@@ -2,7 +2,25 @@
  * Reading GET /api/account/orders (ISO/IEC 27001:2022 A.8.28): an order's public id goes into a link only when it has
  * the shape the backend gives them, and odd values show less, never break the page.
  */
-import { type OrderCard, groupCounts, groupOf, isPublicId, longDate, needsAction, orderAction, railStep, readOrderDetail, readOrders, shortDate, weekdayDate } from "./orders";
+import {
+  type OrderCard,
+  eventTime,
+  groupCounts,
+  groupOf,
+  isPublicId,
+  longDate,
+  needsAction,
+  orderAction,
+  overview,
+  railStep,
+  readEvent,
+  readOrderDetail,
+  readOrders,
+  readTimeline,
+  reportHref,
+  shortDate,
+  weekdayDate,
+} from "./orders";
 
 const ID = "AbCdEfGhIjKlMnOpQrStUv";
 const row = (extra: Record<string, unknown> = {}) => ({
@@ -19,8 +37,29 @@ const row = (extra: Record<string, unknown> = {}) => ({
 describe("readOrders", () => {
   it("reads each card", () => {
     expect(readOrders([row()])).toEqual([
-      { publicId: ID, ref: "FE-2026-0042", projectName: "Test Hills", tier: "Full Feasibility Study", amount: "€1,500", placedAt: "2026-10-12", stage: "analysing" },
+      {
+        publicId: ID,
+        ref: "FE-2026-0042",
+        projectName: "Test Hills",
+        tier: "Full Feasibility Study",
+        amount: "€1,500",
+        placedAt: "2026-10-12",
+        stage: "analysing",
+        expectedBy: "",
+        releasedAt: "",
+        stalled: false,
+        latest: null,
+      },
     ]);
+  });
+
+  it("reads the overview's fields: the due date, the release date, lateness and the latest step", () => {
+    const [card] = readOrders([
+      row({ expected_by: "2026-10-19", released_at: "2026-10-20", stalled: true, latest: { label: "Analysis started", at: "2026-10-12T09:30:00Z" } }),
+    ]);
+    expect(card).toMatchObject({ expectedBy: "2026-10-19", releasedAt: "2026-10-20", stalled: true, latest: { label: "Analysis started", at: "2026-10-12T09:30:00Z" } });
+    const [odd] = readOrders([row({ expected_by: "soon", stalled: "yes", latest: { label: "x", at: "yesterday" } })]);
+    expect(odd).toMatchObject({ expectedBy: "", stalled: false, latest: null });
   });
 
   it("drops an order whose id could not be the backend's, and reads odd fields as blank", () => {
@@ -61,7 +100,19 @@ describe("stages", () => {
 });
 
 describe("the list's groups", () => {
-  const card = (stage: OrderCard["stage"]): OrderCard => ({ publicId: "AbCdEfGhIjKlMnOp", ref: "", projectName: "Test", tier: "", amount: "", placedAt: "", stage });
+  const card = (stage: OrderCard["stage"]): OrderCard => ({
+    publicId: "AbCdEfGhIjKlMnOp",
+    ref: "",
+    projectName: "Test",
+    tier: "",
+    amount: "",
+    placedAt: "",
+    stage,
+    expectedBy: "",
+    releasedAt: "",
+    stalled: false,
+    latest: null,
+  });
 
   it("puts each order where it belongs", () => {
     expect(["awaiting_payment", "action_needed", "order_received", "analysing", "in_review", "released", "refunded", null].map((s) => groupOf(card(s as OrderCard["stage"])))).toEqual([
@@ -122,5 +173,69 @@ describe("isPublicId and weekdayDate", () => {
   it("writes the expected date as the backend's page does", () => {
     expect(weekdayDate("2026-10-14")).toBe("Wednesday 14 October");
     expect(weekdayDate("")).toBe("");
+  });
+});
+
+describe("the history", () => {
+  it("keeps only steps with a label and a UTC time, oldest first as answered", () => {
+    expect(
+      readTimeline([
+        { label: "Payment received", at: "2026-12-17T10:19:00Z" },
+        { label: "", at: "2026-12-17T10:20:00Z" },
+        { label: "Report released", at: "17 December" },
+        { label: "Report released", at: "2026-12-17T10:38:00Z", actor: "reviewer@example.org" },
+        "x",
+      ]),
+    ).toEqual([
+      { label: "Payment received", at: "2026-12-17T10:19:00Z" },
+      { label: "Report released", at: "2026-12-17T10:38:00Z" },
+    ]);
+    expect(readTimeline(null)).toEqual([]);
+    expect(readEvent({ label: "<b>x</b>", at: "2026-12-17T10:38:00Z" })).toEqual({ label: "<b>x</b>", at: "2026-12-17T10:38:00Z" });
+  });
+
+  it("writes a step's time in UTC", () => {
+    expect(eventTime("2026-12-17T10:38:00Z")).toBe("17 Dec 2026, 10:38 UTC");
+    expect(eventTime("soon")).toBe("");
+  });
+
+  it("is read with the order", () => {
+    const detail = readOrderDetail({ ref: "FE-1", stage: "released", timeline: [{ label: "Report released", at: "2026-12-17T10:38:00Z" }] });
+    expect(detail?.timeline).toEqual([{ label: "Report released", at: "2026-12-17T10:38:00Z" }]);
+    expect(readOrderDetail({ ref: "FE-1", stage: "released" })?.timeline).toEqual([]);
+  });
+});
+
+describe("the overview", () => {
+  const card = (stage: OrderCard["stage"], releasedAt = ""): OrderCard => ({
+    publicId: `AbCdEfGhIjKlMnOp${stage ?? "none"}${releasedAt}`,
+    ref: "",
+    projectName: "Test",
+    tier: "",
+    amount: "",
+    placedAt: "",
+    stage,
+    expectedBy: "",
+    releasedAt,
+    stalled: false,
+    latest: null,
+  });
+
+  it("sorts orders into what needs the customer, analysing, in review and ready (refunds only on the full list)", () => {
+    const board = overview([
+      card("awaiting_payment"),
+      card("order_received"),
+      card("analysing"),
+      card("in_review"),
+      card("released", "2026-10-01"),
+      card("released", "2026-12-01"),
+      card("refunded"),
+    ]);
+    expect([board.needs.length, board.analysing.length, board.review.length, board.ready.length]).toEqual([1, 2, 1, 2]);
+    expect(board.ready.map((o) => o.releasedAt)).toEqual(["2026-12-01", "2026-10-01"]);
+  });
+
+  it("downloads only the released copy, through the account API", () => {
+    expect(reportHref(card("released"))).toBe("/api/account/orders/AbCdEfGhIjKlMnOpreleased/pdf");
   });
 });

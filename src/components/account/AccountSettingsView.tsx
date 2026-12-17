@@ -25,7 +25,7 @@ export const NAME_MAX = 60;
 export const PASSWORD_MIN = 12;
 export const PASSWORD_MAX_BYTES = 72;
 
-const SIGN_IN_AGAIN = `/login?next=${encodeURIComponent("/account")}`;
+const SIGN_IN_AGAIN = `/login?next=${encodeURIComponent("/account/settings")}`;
 
 type Load = { state: "loading" } | { state: "error" } | { state: "ready" };
 
@@ -54,7 +54,7 @@ export function AccountSettingsView({ role, support, privacyUrl, fetcher }: Acco
   }, [fetchAccount]);
 
   return (
-    <DashboardShell current="/account" page="Your account" account={account} support={support} privacyUrl={privacyUrl} menu={role}>
+    <DashboardShell current="/account/settings" page="Your account" account={account} support={support} privacyUrl={privacyUrl} menu={role}>
       <div className="dash-head">
         <h1 className="dash-title">Your account</h1>
         <p className="dash-sub">Your name and your password</p>

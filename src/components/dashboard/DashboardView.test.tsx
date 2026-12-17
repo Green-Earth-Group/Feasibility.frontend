@@ -154,7 +154,8 @@ describe("the menu", () => {
     }
     expect(APP_ROUTES).toContain("/projects/new");
     expect(APP_ROUTES).toContain("/account");
-    expect(screen.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account");
+    expect(APP_ROUTES).toContain("/account/settings");
+    expect(screen.getByRole("link", { name: "Your account" })).toHaveAttribute("href", "/account/settings");
   });
 
   it("opens the new-project page from the top bar", async () => {

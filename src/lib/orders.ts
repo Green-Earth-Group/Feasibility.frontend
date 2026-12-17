@@ -19,6 +19,13 @@ export type Stage = keyof typeof STAGES;
 /** The steps an order goes through once paid (feasibility-earth-app src/engine/orders/status.py RAIL). */
 export const RAIL: readonly Stage[] = ["order_received", "analysing", "in_review", "released"];
 
+/** One step of an order's history, as its customer sees it (AccountOrderEvent: a fixed label and when). */
+export interface OrderEvent {
+  label: string;
+  /** ISO 8601 date and time in UTC ("2026-12-17T10:38:00Z"). */
+  at: string;
+}
+
 export interface OrderCard {
   publicId: string;
   ref: string;
@@ -28,7 +35,42 @@ export interface OrderCard {
   /** ISO date (YYYY-MM-DD), or "". */
   placedAt: string;
   stage: Stage | null;
+  /** When the report is due, while received, analysing or in review (ISO date), or "". */
+  expectedBy: string;
+  /** When the report was released (ISO date), or "". */
+  releasedAt: string;
+  /** Analysing for longer than promised, or the report failed: the team is on it. */
+  stalled: boolean;
+  /** The order's latest step, or null. */
+  latest: OrderEvent | null;
 }
+
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+
+/** One history step, read defensively: null unless it has a label and a UTC time. */
+export function readEvent(value: unknown): OrderEvent | null {
+  const r = obj(value);
+  const label = str(r.label);
+  const at = str(r.at);
+  return label && ISO_TIME.test(at) ? { label, at } : null;
+}
+
+/** An order's history (oldest first), keeping only well-formed steps. */
+export function readTimeline(value: unknown): OrderEvent[] {
+  return arr(value)
+    .map(readEvent)
+    .filter((e): e is OrderEvent => e !== null);
+}
+
+const WHEN = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "UTC" });
+
+/** "2026-12-17T10:38:00Z" → "17 Dec 2026, 10:38 UTC". */
+export function eventTime(at: string): string {
+  return ISO_TIME.test(at) ? `${WHEN.format(new Date(at))} UTC` : "";
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const isoDate = (v: unknown): string => (typeof v === "string" && ISO_DATE.test(v) ? v : "");
 
 /** An order's public id (src/engine/orders/keys.py well_formed): never sent on, or put in a link, otherwise. */
 const PUBLIC_ID = /^[A-Za-z0-9_-]{16,64}$/;
@@ -48,8 +90,12 @@ export function readOrders(body: unknown): OrderCard[] {
         projectName: str(r.project_name, "Your project"),
         tier: str(r.tier),
         amount: str(r.amount_label) === "—" ? "" : str(r.amount_label),
-        placedAt: /^\d{4}-\d{2}-\d{2}$/.test(str(r.placed_at)) ? str(r.placed_at) : "",
+        placedAt: isoDate(r.placed_at),
         stage: stage in STAGES ? (stage as Stage) : null,
+        expectedBy: isoDate(r.expected_by),
+        releasedAt: isoDate(r.released_at),
+        stalled: r.stalled === true,
+        latest: readEvent(r.latest),
       };
     })
     .filter((o): o is OrderCard => o !== null);
@@ -138,10 +184,10 @@ export interface OrderDetail {
   methodConfirmedAt: string;
   stalled: boolean;
   upgrade: boolean;
+  /** The order's history, oldest first: payment, analysis, review and release, never who did what. */
+  timeline: OrderEvent[];
 }
 
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const isoDate = (v: unknown): string => (typeof v === "string" && ISO_DATE.test(v) ? v : "");
 const INVOICE = /^https:\/\/invoice\.stripe\.com\//;
 
 /** The answer, read defensively; null when it is not one (no ref and no stage). */
@@ -171,6 +217,7 @@ export function readOrderDetail(body: unknown): OrderDetail | null {
     methodConfirmedAt: isoDate(r.method_confirmed_at),
     stalled: r.stalled === true,
     upgrade: r.upgrade === true,
+    timeline: readTimeline(r.timeline),
   };
 }
 
@@ -184,4 +231,33 @@ const WEEKDAY = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeri
 /** "2026-10-14" → "Wednesday 14 October", as the backend's page writes the expected date. */
 export function weekdayDate(iso: string): string {
   return iso ? WEEKDAY.format(new Date(`${iso}T00:00:00Z`)).replace(",", "") : "";
+}
+
+// ── The customer's overview: /account ─────────────────────────────────────────────────────────────────────────
+
+/** The overview's figures: what needs the customer, what is being analysed, in expert review, and ready. */
+export interface Overview {
+  needs: OrderCard[];
+  analysing: OrderCard[];
+  review: OrderCard[];
+  ready: OrderCard[];
+}
+
+/** The account's orders sorted for the overview (refunded orders are only on the full list). */
+export function overview(orders: OrderCard[]): Overview {
+  const out: Overview = { needs: [], analysing: [], review: [], ready: [] };
+  for (const o of orders) {
+    if (needsAction(o)) out.needs.push(o);
+    else if (o.stage === "order_received" || o.stage === "analysing") out.analysing.push(o);
+    else if (o.stage === "in_review") out.review.push(o);
+    else if (o.stage === "released") out.ready.push(o);
+  }
+  // The newest release first.
+  out.ready.sort((a, b) => b.releasedAt.localeCompare(a.releasedAt));
+  return out;
+}
+
+/** Where the released report downloads from (the immutable released copy, a short-lived link: src/api/account.py). */
+export function reportHref(o: OrderCard): string {
+  return `/api/account/orders/${encodeURIComponent(o.publicId)}/pdf`;
 }

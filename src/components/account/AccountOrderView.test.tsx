@@ -127,6 +127,33 @@ describe("AccountOrderView", () => {
     await waitFor(() => expect(calls).toBe(3));
   });
 
+  it("shows the order's history, newest first, with each step's time and nothing else", async () => {
+    const timeline = [
+      { label: "Payment received", at: "2026-10-12T09:15:00Z" },
+      { label: "Analysis started", at: "2026-10-12T09:18:00Z" },
+      { label: "Analysis finished: in expert review", at: "2026-10-13T12:00:00Z" },
+      { label: "Report released", at: "2026-10-14T10:38:00Z", actor: "reviewer@example.org", note: "internal" },
+    ];
+    view(api(() => json(200, { ...ORDER, stage: "released", released_at: "2026-10-14", timeline })));
+    const history = await screen.findByRole("region", { name: "History" });
+    const steps = within(history).getAllByRole("listitem");
+    expect(steps.map((li) => li.textContent)).toEqual([
+      "Report released14 Oct 2026, 10:38 UTC",
+      "Analysis finished: in expert review13 Oct 2026, 12:00 UTC",
+      "Analysis started12 Oct 2026, 09:18 UTC",
+      "Payment received12 Oct 2026, 09:15 UTC",
+    ]);
+    expect(within(steps[0]).getByText(/10:38 UTC/).closest("time")).toHaveAttribute("dateTime", "2026-10-14T10:38:00Z");
+    expect(history).not.toHaveTextContent("reviewer@example.org");
+    expect(history).not.toHaveTextContent("internal");
+  });
+
+  it("leaves the history out when there is none", async () => {
+    view(api(() => json(200, ORDER)));
+    expect(await screen.findByRole("heading", { level: 1, name: "Test Hills" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "History" })).toBeNull();
+  });
+
   it("marks Your orders as the current page in the menu", async () => {
     view(api(() => json(200, ORDER)));
     const side = await screen.findByRole("complementary", { name: "Menu" });

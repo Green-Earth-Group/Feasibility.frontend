@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { DashboardShell, useAccount } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
-import { type OrderDetail, RAIL, STAGES, isPublicId, longDate, railStep, readOrderDetail, weekdayDate } from "@/lib/orders";
+import { type OrderDetail, type OrderEvent, RAIL, STAGES, eventTime, isPublicId, longDate, railStep, readOrderDetail, weekdayDate } from "@/lib/orders";
 
 /**
  * GET /account/orders/{id}: one order of the signed-in account, in the console's design. Status only until Green Earth
@@ -12,7 +12,8 @@ import { type OrderDetail, RAIL, STAGES, isPublicId, longDate, railStep, readOrd
  * report text. Once released, the one download is the released copy (GET /api/account/orders/{id}/pdf: a 5-minute
  * link). The order comes from GET /api/account/orders/{id}, scoped to this account (ISO/IEC 27001:2022 A.5.15:
  * another account's order is the same 404 as none) with whitelisted fields only (GDPR Art. 5(1)(c)); the address
- * shown is the account's own.
+ * shown is the account's own. Its history (payment, analysis, expert review, release) is a fixed list of steps with
+ * their times, never who acted or any note of the review.
  */
 export interface AccountOrderViewProps {
   publicId: string;
@@ -103,7 +104,10 @@ export function AccountOrderView({ publicId, role, support, privacyUrl, fetcher 
 
       {order && (
         <div className="dash-grid is-main dash-order-detail">
-          <Status order={order} publicId={publicId} support={support} refresh={() => void fetchOrder()} />
+          <div className="dash-stack">
+            <Status order={order} publicId={publicId} support={support} refresh={() => void fetchOrder()} />
+            {order.timeline.length > 0 && <History steps={order.timeline} />}
+          </div>
           <div className="dash-stack">
             <section className="dash-card" aria-labelledby="orderFacts">
               <h2 className="dash-card-title" id="orderFacts">
@@ -173,6 +177,28 @@ export function AccountOrderView({ publicId, role, support, privacyUrl, fetcher 
         </div>
       )}
     </DashboardShell>
+  );
+}
+
+/** The order's history, newest first: what happened and when. */
+function History({ steps }: { steps: OrderEvent[] }) {
+  return (
+    <section className="dash-card" aria-labelledby="orderHistory">
+      <h2 className="dash-card-title" id="orderHistory">
+        History
+      </h2>
+      <ol className="dash-timeline">
+        {[...steps].reverse().map((step) => (
+          <li key={`${step.at}-${step.label}`} className="dash-timeline-item">
+            <span className="dash-timeline-dot" aria-hidden="true" />
+            <span className="dash-timeline-label">{step.label}</span>
+            <time className="dash-timeline-time" dateTime={step.at}>
+              {eventTime(step.at)}
+            </time>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }
 

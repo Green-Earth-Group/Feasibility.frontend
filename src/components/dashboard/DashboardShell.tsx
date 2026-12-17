@@ -50,7 +50,13 @@ export { NEW_STUDY_HREF } from "@/lib/routes";
 
 /** A customer's menu: they order studies but have no project workspace. */
 export const CUSTOMER_NAV: NavGroup[] = [
-  { label: null, items: [{ href: "/account/orders", label: "Your orders", icon: <IconBag /> }] },
+  {
+    label: null,
+    items: [
+      { href: "/account", label: "Overview", icon: <IconGrid /> },
+      { href: "/account/orders", label: "Your orders", icon: <IconBag /> },
+    ],
+  },
   { label: "Studies", items: [{ href: NEW_STUDY_HREF, label: "Start a new study", icon: <IconPlus /> }] },
 ];
 
@@ -59,10 +65,11 @@ export const CUSTOMER_NAV: NavGroup[] = [
  * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
  * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
  */
-export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders"];
+export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders", "/account/settings"];
 
-/** The account settings page (name and password), reached from the sidebar's foot in every menu. */
-export const ACCOUNT_HREF = "/account";
+/** The account settings page (name and password), reached from the sidebar's foot in every menu. (/account is the
+ * customer's overview of their orders.) */
+export const ACCOUNT_HREF = "/account/settings";
 
 function MenuLink({ href, className, current, children }: { href: string; className: string; current: boolean; children: ReactNode }) {
   const props = { className, "aria-current": current ? ("page" as const) : undefined };
@@ -108,7 +115,7 @@ export interface DashboardShellProps {
 
 export function DashboardShell({ current, page, account, support, privacyUrl, actions, menu = "client", children }: DashboardShellProps) {
   const nav = menu === "customer" ? CUSTOMER_NAV : NAV;
-  const home = menu === "customer" ? "/account/orders" : "/dashboard";
+  const home = menu === "customer" ? "/account" : "/dashboard";
   const [open, setOpen] = useState(false);
 
   // Escape closes the slide-in menu on small screens.
@@ -124,7 +131,7 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
       <SkipLink>Skip to the page</SkipLink>
 
       <aside className="dash-side" id="dash-menu" aria-label="Menu">
-        <Link className="dash-logo" href={home} aria-label={menu === "customer" ? "Feasibility.Earth, your orders" : "Feasibility.Earth, overview"}>
+        <Link className="dash-logo" href={home} aria-label="Feasibility.Earth, overview">
           <Mark />
           <span className="dash-wordmark">
             feasibility<span>.earth</span>
