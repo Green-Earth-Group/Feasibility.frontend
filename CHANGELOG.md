@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.2.0...v0.2.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **ci:** mark the merged release pull request as tagged, so release-please opens the next one (FET-87) ([#64](https://github.com/Green-Earth-Group/Feasibility.frontend/issues/64)) ([71093cd](https://github.com/Green-Earth-Group/Feasibility.frontend/commit/71093cd4e19c583409f5733511ff0d5bd07a9fed))
+
 ## [0.2.0](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.1.0...v0.2.0) (2026-12-17)
 
 
