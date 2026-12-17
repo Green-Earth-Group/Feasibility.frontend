@@ -21,6 +21,11 @@ describe("StaffPage", () => {
     expect(screen.queryByRole("table")).toBeNull();
   });
 
+  it("links to the admin app on the backend's host", () => {
+    view();
+    expect(screen.getByRole("link", { name: "admin app" })).toHaveAttribute("href", "https://apis.feasibility.earth/admin");
+  });
+
   it("signs out through the API and goes to the sign-in page", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });

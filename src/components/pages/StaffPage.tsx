@@ -5,6 +5,7 @@ import { AuthSplit } from "@/components/layout/AuthSplit";
 import { buttonClassName } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { apiFetch } from "@/lib/api/client";
+import { SITE } from "@/lib/config";
 
 /**
  * GET /staff: where a staff session lands in the client app. This app serves clients and customers; Green Earth staff
@@ -34,7 +35,9 @@ export function StaffPage({ support, privacyUrl }: { support: string; privacyUrl
       privacyUrl={privacyUrl}
     >
       <Card className="auth-card">
-        <p>To use a client account here, sign out first.</p>
+        <p>
+          Staff pages are in the <a href={SITE.adminUrl}>admin app</a>. To use a client account here, sign out first.
+        </p>
         <button type="button" className={buttonClassName({ variant: "primary", block: true })} onClick={() => void signOut()} disabled={busy}>
           {busy ? "Signing out…" : "Sign out"}
         </button>

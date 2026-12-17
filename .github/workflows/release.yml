@@ -1,0 +1,43 @@
+name: Release
+
+# release-please keeps a release pull request up to date from the conventional commits merged into main (feat:, fix:
+# …; the PR title check enforces them). Merging that pull request bumps .release-please-manifest.json, which starts
+# deploy.yml: tag, image, production. The organisation blocks GitHub Actions from opening pull requests, so the first
+# time a release branch is prepared its pull request is opened by hand (the job summary gives the command).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        continue-on-error: true
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          skip-github-release: true
+
+      - name: Explain how to open the release pull request
+        if: steps.release.outcome == 'failure'
+        env:
+          BRANCH: release-please--branches--main--components--feasibility-web
+        run: |
+          {
+            echo "### The release pull request needs opening by hand"
+            echo ""
+            echo "The organisation blocks GitHub Actions from opening pull requests, so release-please"
+            echo "prepared the branch \`$BRANCH\` and could not open its PR. Open it:"
+            echo ""
+            echo '```bash'
+            echo "gh pr create --base main --head $BRANCH --title \"\$(git log -1 --format=%s origin/$BRANCH)\" --body 'Release'"
+            echo '```'
+            echo ""
+            echo "Merging it tags the version, builds its image and deploys it (deploy.yml)."
+          } >> "$GITHUB_STEP_SUMMARY"
