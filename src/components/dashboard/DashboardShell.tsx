@@ -65,7 +65,13 @@ export const CUSTOMER_NAV: NavGroup[] = [
       { href: "/account/activity", label: "Activity", icon: <IconPulse /> },
     ],
   },
-  { label: "Studies", items: [{ href: NEW_STUDY_HREF, label: "Start a new study", icon: <IconPlus /> }] },
+  {
+    label: "Studies",
+    items: [
+      { href: "/account/reports", label: "Reports", icon: <IconChart /> },
+      { href: NEW_STUDY_HREF, label: "Start a new study", icon: <IconPlus /> },
+    ],
+  },
 ];
 
 /**
@@ -73,7 +79,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
  * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
  * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
  */
-export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders", "/account/settings", "/account/activity"];
+export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders", "/account/settings", "/account/activity", "/account/reports"];
 
 /** The account settings page (name and password), reached from the sidebar's foot in every menu. (/account is the
  * customer's overview of their orders.) */

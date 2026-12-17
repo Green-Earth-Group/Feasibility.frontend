@@ -174,7 +174,7 @@ describe("AccountHomeView with released figures (FET-85)", () => {
     card({ public_id: PDF_ONLY, ref: "FE-0039", project_name: "Older Plot", stage: "released", released_at: "2026-11-01" }),
   ];
 
-  it("becomes a data dashboard: totals, each released study, the carbon outlook and the eligibility split", async () => {
+  it("becomes a data dashboard: totals, the carbon outlook and the eligibility split, the reports on their own page", async () => {
     view(api(() => json(200, WITH_DATA)));
     const band = await screen.findByLabelText("Your released studies");
     expect(band).toHaveTextContent("Studies released1 of 6");
@@ -183,21 +183,16 @@ describe("AccountHomeView with released figures (FET-85)", () => {
     expect(band).toHaveTextContent("71.4% of studied");
     expect(band).toHaveTextContent("Expected carbon9.2k tCO₂e");
     expect(band).toHaveTextContent("Needs you1");
-    const table = screen.getByRole("table");
-    const row = within(table).getByRole("row", { name: /Old Field/ });
-    expect(within(row).getByRole("link", { name: "Old Field" })).toHaveAttribute("href", `/account/orders/${READY}/results`);
-    expect(row).toHaveTextContent("56 ha");
-    expect(row).toHaveTextContent("71.4%");
-    expect(row).toHaveTextContent("9.2k t");
-    expect(within(row).getByRole("link", { name: "Download the report for Old Field (PDF)" })).toHaveAttribute("href", `/api/account/orders/${READY}/pdf`);
+    // The released reports are listed on /account/reports (the menu's Reports), not in a table here.
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("link", { name: "See your reports" })).toHaveAttribute("href", "/account/reports");
     expect(screen.getByRole("heading", { name: "Carbon outlook" })).toBeInTheDocument();
     expect(screen.getByText(/Cumulative removal across your released study, project year 1 to 20/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Eligibility" })).toBeInTheDocument();
-    // The orders still in progress keep their cards; a PDF-only release is listed apart.
+    // The orders still in progress keep their cards; no list of reports hangs under the dashboard.
     expect(screen.getByRole("heading", { name: "In progress" })).toBeInTheDocument();
-    const other = screen.getByRole("region", { name: "Other reports" });
-    expect(other).toHaveTextContent("Older Plot");
-    expect(other).not.toHaveTextContent("Old Field");
+    expect(screen.queryByRole("region", { name: /reports/i })).toBeNull();
+    expect(screen.queryByText("Older Plot")).toBeNull();
     expect(screen.queryByText("In expert review", { selector: ".dash-figure dt" })).toBeNull();
   });
 
