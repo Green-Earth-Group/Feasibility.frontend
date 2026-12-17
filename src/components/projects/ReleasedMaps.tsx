@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /**
  * The maps of one analysis in a released study (FET-83): the images the analysis drew (slope, elevation, land cover,
- * soil, rainfall…), each with its legend, copied when Green Earth released the report. The API serves each one on this
+ * soil, rainfall…), copied when Green Earth released the report. The API serves each one on this
  * site (GET /api/account/orders/{id}/results/maps/{type}/{field}: feasibility-earth-app src/engine/orders/results.py),
  * under the order's checks, so the page's Content-Security-Policy stays img-src 'self'.
  */
@@ -36,10 +36,11 @@ export interface MapFigure {
   key: string;
   title: string;
   image: string;
-  legend: string;
 }
 
-/** The figures to show, in the order of ``MAP_TITLES``: a map with its legend, and a season chart on its own. */
+/** The figures to show, in the order of ``MAP_TITLES``: each map once, and a season chart on its own. The analyses
+ * store a map twice, plain (``_image_path``) and with its legend and scale bar drawn in (``_legend_filepath``): the
+ * one with the legend is shown when there is one. */
 export function mapFigures(maps: Record<string, string>): MapFigure[] {
   const byStem = new Map<string, { image?: string; legend?: string; season?: string }>();
   for (const [field, url] of Object.entries(maps)) {
@@ -57,8 +58,9 @@ export function mapFigures(maps: Record<string, string>): MapFigure[] {
     const e = byStem.get(stem) ?? {};
     const title = MAP_TITLES[stem] ?? stem.replace(/_/g, " ");
     const out: MapFigure[] = [];
-    if (e.image) out.push({ key: stem, title, image: e.image, legend: e.legend ?? "" });
-    if (e.season) out.push({ key: `${stem}-season`, title: `${title} through the year`, image: e.season, legend: "" });
+    const map = e.legend ?? e.image;
+    if (map) out.push({ key: stem, title, image: map });
+    if (e.season) out.push({ key: `${stem}-season`, title: `${title} through the year`, image: e.season });
     return out;
   });
 }
@@ -88,10 +90,6 @@ function Figure({ figure: f }: { figure: MapFigure }) {
         // Plain images, not the Next image optimiser: each request goes to the API with the session's checks.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={f.image} alt={`${f.title} map of the project area`} loading="lazy" onError={() => setBroken(true)} />
-      )}
-      {f.legend && !broken && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="dash-map-legend" src={f.legend} alt={`${f.title} legend`} loading="lazy" />
       )}
       <figcaption>{f.title}</figcaption>
     </figure>
