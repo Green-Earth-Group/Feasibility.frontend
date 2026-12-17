@@ -48,6 +48,8 @@ jobs:
     permissions:
       contents: write
       packages: write
+      # To mark the merged release pull request as tagged (below).
+      pull-requests: write
     outputs:
       tag: ${{ steps.plan.outputs.tag }}
     steps:
@@ -94,6 +96,24 @@ jobs:
             # The release notes are the CHANGELOG section release-please wrote for this version.
             awk -v v="${TAG#v}" 'index($0, "## [" v "]") == 1 {on=1; next} /^## \[/ {if (on) exit} on' CHANGELOG.md > notes.md || true
             gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          fi
+
+      # release-please (release.yml, skip-github-release) leaves the merged release pull request labelled
+      # "autorelease: pending" and opens no next one while any is. This job tags the release, so it marks the pull
+      # request "autorelease: tagged", as release-please's own release step would. Never fails the deploy.
+      - name: Mark the release pull request as tagged
+        if: steps.plan.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            -q '[.[] | select(any(.labels[]; .name == "autorelease: pending"))][0].number // empty') || PR=""
+          if [ -n "$PR" ]; then
+            gh pr edit "$PR" --remove-label "autorelease: pending" --add-label "autorelease: tagged" \
+              || echo "::warning::Could not relabel release pull request #$PR: set it to 'autorelease: tagged' by hand."
+          else
+            echo "No release pull request labelled 'autorelease: pending' for this commit."
           fi
 
       - uses: docker/setup-buildx-action@v4
