@@ -21,6 +21,7 @@ import {
   wizardSteps,
   zoneProblems,
   zonesJson,
+  draftValues, sentFields,
 } from "./orderForm";
 
 const form = readOrderForm(formBody());
@@ -184,4 +185,32 @@ describe("nextStep", () => {
     ["/login", null],
     [42, null],
   ])("goes on from %s to %s", (input, out) => expect(nextStep(input)).toBe(out));
+});
+
+describe("the details part (\"Your details\", step 3 of a split order)", () => {
+  const details = (extra: Record<string, unknown> = {}) =>
+    readOrderForm(formBody({ part: "details", edit: "ordTest01", zones: null, details_contact: false, recap: { ref: "FE-TEST1", saved: false }, ...extra }));
+
+  it("reads the part, the order it saves and its line, and refuses an order id that is not one", () => {
+    const form = details();
+    expect(form.part).toBe("details");
+    expect(form.edit).toBe("ordTest01");
+    expect(form.recap?.ref).toBe("FE-TEST1");
+    expect(readOrderForm(formBody({ part: "details", edit: "../x" })).edit).toBe("");
+    expect(readOrderForm(formBody({ part: "details", details_back_url: "https://evil.example" })).detailsBackUrl).toBe("");
+  });
+
+  it("asks every question step 1 did not, the contact only when the draft has none", () => {
+    const fields = sentFields(details());
+    expect(fields).toContain("project_description");
+    expect(fields).toContain("phone");
+    for (const f of ["project_title", "type_of_project", "country_detail_for_carbon_credit", "email", "firstname", "organisation_name"]) expect(fields).not.toContain(f);
+    expect(sentFields(details({ details_contact: true }))).toEqual(expect.arrayContaining(["organisation_name", "firstname", "lastname", "email"]));
+  });
+
+  it("refills saved answers from the order under the form's names", () => {
+    const { values, communications } = draftValues(details(), { answers: { phone: "+32 470 00 00 00", n: 3 }, business: { organisation: "Test Org", tax_registration_number: "BE0123456789" }, communications_consent: true });
+    expect(values).toEqual({ phone: "+32 470 00 00 00", organisation_name: "Test Org", tax_registration_number: "BE0123456789" });
+    expect(communications).toBe(true);
+  });
 });

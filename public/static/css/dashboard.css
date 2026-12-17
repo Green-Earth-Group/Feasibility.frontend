@@ -925,3 +925,8 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
   .dash .dash-nav-item[aria-current="page"]::before { left: -8px; }
   .dash-icon { width: 19px; height: 19px; }
 }
+
+/* ── "Your details" (/order/{id}/details): back to the method, the order's line, the steps done ── */
+.dash-order-back { display: inline-block; margin-bottom: 4px; font-size: 13.5px; }
+.dash-next li.is-done { color: var(--fe-muted); }
+.dash-card .dash-order-recap { margin: 2px 0 10px; }

@@ -165,24 +165,31 @@ function Closed({ form }: { form: OrderFormData }) {
 
 // ── The wizard ────────────────────────────────────────────────────────────────────────────────────────────────
 
-function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher: typeof fetch; navigate?: (url: string) => void }) {
+/** Refilled answers ("Your details" saved already: GET /api/order/{id}/draft), else the signed-in person's own. */
+export interface WizardStart {
+  values: Values;
+  communications: boolean;
+}
+
+export function OrderWizard({ form, fetcher, navigate, start }: { form: OrderFormData; fetcher: typeof fetch; navigate?: (url: string) => void; start?: WizardStart }) {
   const steps = wizardSteps(form);
   const last = steps.length - 1;
-  const [values, setValues] = useState<Values>(() => startValues(form));
+  const [values, setValues] = useState<Values>(() => ({ ...startValues(form), ...(start?.values ?? {}) }));
   const [file, setFile] = useState<File | null>(null);
   const [boundary, setBoundary] = useState<Boundary>({ state: "none", line: "" });
   const [answers, setAnswers] = useState<Record<number, ZoneAnswer>>({});
   const [standard, setStandard] = useState("not_decided");
-  const [communications, setCommunications] = useState(false);
+  const [communications, setCommunications] = useState(start?.communications ?? false);
   const [token, setToken] = useState("");
   const [turnstileRun, setTurnstileRun] = useState(0);
-  const [errors, setErrors] = useState<Errors>({});
-  const [formError, setFormError] = useState("");
+  const refused = form.recap?.errorField && stepOfField(steps, form.recap.errorField) >= 0 ? form.recap : null;
+  const [errors, setErrors] = useState<Errors>(() => (refused ? { [refused.errorField]: refused.errorMsg } : {}));
+  const [formError, setFormError] = useState(refused ? MESSAGES.fix : "");
   const [conflict, setConflict] = useState<Conflict>(null);
   const [sending, setSending] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [step, setStep] = useState(0);
-  const [reached, setReached] = useState(0);
+  const [step, setStep] = useState(() => (refused ? stepOfField(steps, refused.errorField) : 0));
+  const [reached, setReached] = useState(() => (refused ? stepOfField(steps, refused.errorField) : form.recap?.saved ? last : 0));
   const [focusOn, setFocusOn] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -264,7 +271,7 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
           if (zoneOpts && view && needsBoundary(form, values)) for (const [f, msg] of zoneProblems(zoneOpts, view, answers)) found[f] ??= msg;
           continue;
         }
-        if (field === "project_description" && form.part !== "all") continue;
+        if (field === "project_description" && form.part === "project") continue;
         const p = fieldProblem(form, values, field);
         if (p) found[field] = p;
       }
@@ -350,6 +357,11 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
     const { status, body: reply } = answer;
     const to = nextStep(reply?.next);
     if (status === 201 && reply?.ok === true && to) {
+      if (form.part === "details") {
+        // Saved: Back from the study opens "Your details" refilled from the order, never an empty form.
+        (navigate ?? ((url: string) => window.location.assign(url)))(to);
+        return;
+      }
       if (form.part === "project" && typeof reply.order === "string" && reply.order) {
         // Back from the next step opens this order's short form again, never a second order.
         window.history.replaceState(null, "", `/?edit=${encodeURIComponent(reply.order)}`);
@@ -401,7 +413,12 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
     <>
       <div className="dash-wizard-head">
         <div className="dash-head">
-          <h1 className="dash-title">Start a new study</h1>
+          {form.part === "details" && form.detailsBackUrl && (
+            <a className="dash-link dash-order-back" href={form.detailsBackUrl}>
+              ← {form.detailsBack || MESSAGES.toMethod}
+            </a>
+          )}
+          <h1 className="dash-title">{form.pageHeading ? form.pageHeading.replace(/\.$/, "") : "Start a new study"}</h1>
           <p className="dash-sub">{form.lede}</p>
         </div>
         <ol className="dash-stepper" aria-label="Steps">
@@ -455,6 +472,10 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
           )}
 
           <div className="dash-fields">
+            {current.key === "more" && (
+              <TextArea {...field("project_description")} label="Project description" hint="What the project does on the land, who runs it and who benefits." rows={6} />
+            )}
+
             {current.key === "project" && (
               <>
                 <TextField {...field("project_title")} label="Project name" />
@@ -602,23 +623,28 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
 
             {current.key === "about" && (
               <>
-                <TextField {...field("organisation_name")} label="Company or organisation name" autoComplete="organization" />
-                <Row>
-                  <TextField {...field("firstname")} label="First name" autoComplete="given-name" />
-                  <TextField {...field("lastname")} label="Last name" autoComplete="family-name" />
-                </Row>
-                {form.part === "all" && (
+                {current.fields.includes("organisation_name") && (
+                  <>
+                    <TextField {...field("organisation_name")} label="Company or organisation name" autoComplete="organization" />
+                    <Row>
+                      <TextField {...field("firstname")} label="First name" autoComplete="given-name" />
+                      <TextField {...field("lastname")} label="Last name" autoComplete="family-name" />
+                    </Row>
+                  </>
+                )}
+                {form.part !== "project" && (
                   <Row>
                     <TextField {...field("jobtitle")} label="Job title" autoComplete="organization-title" />
                     <TextField {...field(form.tax.name)} label={form.tax.label} hint={form.tax.hint} spellCheck={false} />
                   </Row>
                 )}
-                {form.signedInEmail ? (
-                  <TextField {...field("email")} value={form.signedInEmail} label="Email" type="email" readOnly hint={`Signed in as ${form.signedInEmail}. Your confirmation and report go to this address.`} />
-                ) : (
-                  <TextField {...field("email")} label="Email" type="email" inputMode="email" autoComplete="email" spellCheck={false} hint="We send your confirmation and your report to this address." />
-                )}
-                {form.part === "all" && (
+                {current.fields.includes("email") &&
+                  (form.signedInEmail ? (
+                    <TextField {...field("email")} value={form.signedInEmail} label="Email" type="email" readOnly hint={`Signed in as ${form.signedInEmail}. Your confirmation and report go to this address.`} />
+                  ) : (
+                    <TextField {...field("email")} label="Email" type="email" inputMode="email" autoComplete="email" spellCheck={false} hint="We send your confirmation and your report to this address." />
+                  ))}
+                {form.part !== "project" && (
                   <>
                     <Row>
                       <TextField {...field("phone")} label="Phone" type="tel" autoComplete="tel" hint="With the country code, for example +254 712 345 678." />
@@ -635,7 +661,7 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
 
             {current.key === "send" && (
               <>
-                {form.part === "all" && <TextArea {...field(ANYTHING_ELSE)} label="Is there anything else you would like us to know about your project?" optional rows={3} />}
+                {form.part !== "project" && <TextArea {...field(ANYTHING_ELSE)} label="Is there anything else you would like us to know about your project?" optional rows={3} />}
                 <section className="dash-order-privacy" aria-labelledby="privacy-title">
                   <h3 id="privacy-title">Your privacy</h3>
                   <p>
@@ -645,7 +671,7 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
                     </a>
                     .
                   </p>
-                  {form.part === "all" && (
+                  {form.part !== "project" && (
                     <>
                       <p>{form.communicationsText}</p>
                       <label className="dash-check">
@@ -684,12 +710,28 @@ function OrderWizard({ form, fetcher, navigate }: { form: OrderFormData; fetcher
         <aside className="dash-stack is-side" aria-label="Your order">
           <section className="dash-card">
             <h2 className="dash-card-title">Your order</h2>
+            {form.recap && (
+              <div className="dash-order-recap">
+                <p className="dash-order-recap-line">
+                  <strong>Order {form.recap.ref}</strong>
+                  {[form.recap.projectName, form.recap.country, form.recap.hectares ? `about ${form.recap.hectares} ha` : ""].filter(Boolean).map((s) => ` · ${s}`)}
+                </p>
+                {form.recap.method && (
+                  <p>
+                    Method: <strong>{form.recap.method}</strong>
+                  </p>
+                )}
+              </div>
+            )}
             <ol className="dash-next">
-              {form.steps.map((s, i) => (
-                <li key={s} aria-current={i === 0 ? "step" : undefined} className={i === 0 ? "is-now" : undefined}>
-                  {s}
-                </li>
-              ))}
+              {form.steps.map((s, i) => {
+                const now = i === form.stepCurrent - 1;
+                return (
+                  <li key={s} aria-current={now ? "step" : undefined} className={now ? "is-now" : i < form.stepCurrent - 1 ? "is-done" : undefined}>
+                    {s}
+                  </li>
+                );
+              })}
             </ol>
             {form.studyStrip && <p className="dash-card-sub dash-next-help">{form.studyStrip}</p>}
             <p className="dash-card-sub dash-next-help">

@@ -50,7 +50,21 @@ export interface ZonesCopy {
   options: ZoneOptions;
 }
 
-export type OrderPart = "all" | "project";
+export type OrderPart = "all" | "project" | "details";
+
+/** "Your details" (step 3 of a split order, GET /api/order/{id}/details/page): the order it saves, and its line. */
+export interface DetailsRecap {
+  ref: string;
+  projectName: string;
+  country: string;
+  hectares: string;
+  method: string;
+  /** The details are saved already: the form is refilled from the order (GET /api/order/{id}/draft). */
+  saved: boolean;
+  /** A saved text holding words of an activity we cannot study (checkout sent the customer back): its field. */
+  errorField: string;
+  errorMsg: string;
+}
 
 export interface OrderFormData {
   ordersOpen: boolean;
@@ -82,6 +96,17 @@ export interface OrderFormData {
   lede: string;
   steps: string[];
   part: OrderPart;
+  /** The order "Your details" saves ("" on step 1 and the long form). */
+  edit: string;
+  /** The page's own heading ("Your details."), "" for "Start a new study". */
+  pageHeading: string;
+  /** The step of form.steps the page is at (1, or 3 for "Your details"). */
+  stepCurrent: number;
+  /** "Your details": also ask the contact (a draft stored before "About you" moved to step 1). */
+  detailsContact: boolean;
+  detailsBack: string;
+  detailsBackUrl: string;
+  recap: DetailsRecap | null;
 }
 
 const str = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
@@ -178,7 +203,26 @@ export function readOrderForm(body: unknown): OrderFormData {
     aboutYou: str(d.about_you) || "About you",
     lede: str(d.lede),
     steps: arr(d.steps).map(str),
-    part: d.part === "project" ? "project" : "all",
+    part: d.part === "project" ? "project" : d.part === "details" ? "details" : "all",
+    edit: /^[A-Za-z0-9_-]{6,64}$/.test(str(d.edit)) ? str(d.edit) : "",
+    pageHeading: str(d.page_heading),
+    stepCurrent: typeof d.step_current === "number" && d.step_current >= 1 ? d.step_current : 1,
+    detailsContact: d.details_contact === true,
+    detailsBack: str(d.details_back),
+    detailsBackUrl: str(d.details_back_url).startsWith("/order/") ? str(d.details_back_url) : "",
+    recap:
+      d.part === "details"
+        ? {
+            ref: str(obj(d.recap).ref),
+            projectName: str(obj(d.recap).project_name),
+            country: str(obj(d.recap).country),
+            hectares: str(obj(d.recap).hectares),
+            method: str(obj(d.recap).method),
+            saved: obj(d.recap).saved === true,
+            errorField: str(obj(d.recap).error_field),
+            errorMsg: str(obj(d.recap).error_msg),
+          }
+        : null,
   };
 }
 
@@ -211,7 +255,7 @@ export const MAX_LENGTHS: Record<string, number> = {
 export type Values = Record<string, string>;
 
 export interface WizardStep {
-  key: "project" | "boundary" | "scale" | "land" | "about" | "send";
+  key: "more" | "project" | "boundary" | "scale" | "land" | "about" | "send";
   title: string;
   sub: string;
   fields: string[];
@@ -235,8 +279,32 @@ export function wizardSteps(form: OrderFormData): WizardStep[] {
     key: "send",
     title: "Privacy and send",
     sub: "How we use your details, then send the form.",
-    fields: form.part === "all" ? [ANYTHING_ELSE, "communications_consent", "turnstile"] : ["turnstile"],
+    fields: form.part === "project" ? ["turnstile"] : [ANYTHING_ELSE, "communications_consent", "turnstile"],
   };
+  const scale: WizardStep = {
+    key: "scale",
+    title: "Scale and impact",
+    sub: "Your best estimate is fine.",
+    fields: ["project_size__eligibility", "project_track", "total_funding_requested_from_green_earth", "total_estimated_project_life_years", "primary_unit_of_impact", "total_expected_impact_units_project_life", "project_readiness_level_prl"],
+  };
+  const land: WizardStep = { key: "land", title: "Land and rights", sub: "Who holds the land, and on what terms.", fields: ["ownership_status", "ownership_status__other", "legal_rights", "ownership_tenure_duration"] };
+  if (form.part === "details") {
+    // "Your details" (templates/order_intake.html part "details"): every question step 1 did not ask. The contact
+    // only for a draft stored without one; never the project, its boundary or the study again.
+    const contact = form.detailsContact;
+    return [
+      { key: "more", title: "More about your project", sub: "What you plan to do on the land.", fields: ["project_description"] },
+      scale,
+      land,
+      {
+        key: "about",
+        title: "Your organisation and you",
+        sub: "We sell to businesses and organisations only.",
+        fields: [...(contact ? ["organisation_name", "firstname", "lastname"] : []), "jobtitle", form.tax.name, ...(contact ? ["email"] : []), "phone", "company_website", "business_country", "company_size"],
+      },
+      { ...send, title: "Anything else and send" },
+    ];
+  }
   if (form.part === "project") {
     return [
       project,
@@ -248,13 +316,8 @@ export function wizardSteps(form: OrderFormData): WizardStep[] {
   return [
     project,
     boundary,
-    {
-      key: "scale",
-      title: "Scale and impact",
-      sub: "Your best estimate is fine.",
-      fields: ["project_size__eligibility", "project_track", "total_funding_requested_from_green_earth", "total_estimated_project_life_years", "primary_unit_of_impact", "total_expected_impact_units_project_life", "project_readiness_level_prl"],
-    },
-    { key: "land", title: "Land and rights", sub: "Who holds the land, and on what terms.", fields: ["ownership_status", "ownership_status__other", "legal_rights", "ownership_tenure_duration"] },
+    scale,
+    land,
     {
       key: "about",
       title: "Your organisation and you",
@@ -559,6 +622,7 @@ export function boundaryLine(result: BoundaryResult, merged: string): string {
 export function sentFields(form: OrderFormData): string[] {
   const project = ["project_title", "type_of_project", "project_type__other", "country_detail_for_carbon_credit"];
   if (form.part === "project") return [...project, "firstname", "lastname", "organisation_name", "email"];
+  if (form.part === "details") return wizardSteps(form).flatMap((s) => s.fields).filter((f) => f !== "communications_consent" && f !== "turnstile");
   return [
     ...project,
     "project_description",
@@ -591,13 +655,16 @@ export function submitBody({ form, values, file, zonesJson: zones, communication
   }
   if (file) body.append("kml_file", file, file.name);
   if (form.zones) body.append(form.zones.field, zones);
-  if (form.part === "all" && communications) body.append("communications_consent", "true");
+  if (form.part !== "project" && communications) body.append("communications_consent", "true");
   if (form.turnstileSiteKey) body.append("cf-turnstile-response", turnstileToken);
   body.append("website_url", honeypot);
-  body.append("study", form.preselect.study);
-  body.append("code", form.preselect.code);
-  for (const [k, v] of Object.entries(form.attribution)) body.append(k, v);
-  body.append("order", "");
+  if (form.part !== "details") {
+    // "Your details" posts only the order and its part (the study and the campaign stay as step 1 stored them).
+    body.append("study", form.preselect.study);
+    body.append("code", form.preselect.code);
+    for (const [k, v] of Object.entries(form.attribution)) body.append(k, v);
+  }
+  body.append("order", form.part === "details" ? form.edit : "");
   if (form.part !== "all") body.append("form_part", form.part);
   return body;
 }
@@ -613,4 +680,17 @@ export function startValues(form: OrderFormData): Values {
   for (const [k, x] of Object.entries(form.prefill)) if (x) v[k] = x;
   if (form.signedInEmail) v.email = form.signedInEmail;
   return v;
+}
+
+/** Saved "Your details" refilled from the order (GET /api/order/{id}/draft): its answers by field name, the business
+ * details under the form's names, and the communications choice. Read defensively; nothing unknown is kept. */
+export function draftValues(form: OrderFormData, body: unknown): { values: Values; communications: boolean } {
+  const d = obj(body);
+  const values: Values = {};
+  for (const [k, v] of Object.entries(obj(d.answers))) if (typeof v === "string" && v) values[k] = v;
+  const b = obj(d.business);
+  const business: Record<string, unknown> = { organisation_name: b.organisation, jobtitle: b.jobtitle, business_country: b.business_country, [form.tax.name]: b.tax_registration_number };
+  for (const [k, v] of Object.entries(business)) if (typeof v === "string" && v) values[k] = v;
+  if (form.signedInEmail) values.email = form.signedInEmail;
+  return { values, communications: d.communications_consent === true };
 }

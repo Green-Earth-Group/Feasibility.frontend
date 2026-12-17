@@ -20,13 +20,14 @@ export function middleware(request: NextRequest) {
     if (params.has("edit")) return NextResponse.next();
     if (!opensOrderForm(params)) return NextResponse.redirect(new URL("/login", request.url), 302);
   }
-  const startsOrder = orderPage || request.nextUrl.pathname === "/";
+  const startsOrder = orderPage || request.nextUrl.pathname === "/" || ORDER_DETAILS.test(request.nextUrl.pathname);
 
   // /project/{id}?view=… is the backend's project page (next.config.ts beforeFiles), with the backend's own headers.
   if (isClassicProjectView(request.nextUrl.pathname, request.nextUrl.searchParams)) return NextResponse.next();
 
   const nonce = makeNonce();
-  // The order page alone may run the spam check (Cloudflare Turnstile), as the backend's order form did.
+  // The order form's pages alone (step 1 and "Your details") may run the spam check (Cloudflare Turnstile), as the
+  // backend's order form did.
   const csp = contentSecurityPolicy(nonce, { dev: process.env.NODE_ENV === "development", turnstile: startsOrder });
 
   const requestHeaders = new Headers(request.headers);
@@ -61,8 +62,11 @@ export function isClassicProjectView(pathname: string, params: URLSearchParams):
   return PROJECT_PAGE.test(pathname) && params.has("view");
 }
 
-/** Step 2 of an order, /order/{id} (one segment; /order/{id}/details stays the backend's). */
+/** Step 2 of an order, /order/{id} (one segment). */
 export const ORDER_STEP = /^\/order\/[^/]+$/;
+
+/** "Your details", step 3 of a split order: the order form again, never cached, with the spam check. */
+export const ORDER_DETAILS = /^\/order\/[^/]+\/details$/;
 
 /** One order of the signed-in account, /account/orders/{id}, and its released results (/results): never cached. */
 export const ACCOUNT_ORDER = /^\/account\/orders\/[^/]+(\/results)?$/;
@@ -82,5 +86,5 @@ export function opensOrderForm(params: URLSearchParams): boolean {
 }
 
 export const config = {
-  matcher: ["/", "/new-study", "/order/:id", "/order/:id/complete", "/login", "/forgot-password", "/reset-password", "/link", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/account/orders/:id", "/account/orders/:id/results", "/account/settings", "/account/activity", "/account/reports", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
+  matcher: ["/", "/new-study", "/order/:id", "/order/:id/details", "/order/:id/complete", "/login", "/forgot-password", "/reset-password", "/link", "/dashboard", "/projects-list", "/projects/new", "/project/:id", "/reports", "/methodology", "/staff", "/account", "/account/orders", "/account/orders/:id", "/account/orders/:id/results", "/account/settings", "/account/activity", "/account/reports", "/admin/:path*", "/api/admin/:path*", "/api/docs/:path*", "/api/internal/:path*", "/admin", "/api/admin", "/api/docs", "/api/internal"],
 };

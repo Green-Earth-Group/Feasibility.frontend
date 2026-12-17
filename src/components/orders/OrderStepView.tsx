@@ -133,7 +133,7 @@ export function OrderStepView({ publicId, search, signedIn, menu = "customer", s
 
 // ── A notice: closed, not found, already paid ─────────────────────────────────────────────────────────────────
 
-function NoticeCard({ notice, base, fetcher }: { notice: Notice; base: string; fetcher: typeof fetch }) {
+export function NoticeCard({ notice, base, fetcher }: { notice: Notice; base: string; fetcher: typeof fetch }) {
   const [sent, setSent] = useState("");
   const [busy, setBusy] = useState(false);
   async function resend() {
