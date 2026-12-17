@@ -112,6 +112,7 @@ describe("the front door", () => {
     expect(ACCOUNT_ORDER.test("/account/orders/AbCdEfGhIjKlMnOpQrStUv")).toBe(true);
     expect(ACCOUNT_ORDER.test("/account/orders")).toBe(false);
     expect(ACCOUNT_ORDER.test("/account/orders/x/pdf")).toBe(false);
+    expect(ACCOUNT_ORDER.test("/account/orders/AbCdEfGhIjKlMnOpQrStUv/results")).toBe(true);
   });
 
   it("runs on /order/{id}/complete, the return from Stripe: this app's CSP, never cached, and no Referer carrying the session id", () => {

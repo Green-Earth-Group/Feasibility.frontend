@@ -124,7 +124,8 @@ export function ReportPanel({ project: p, support, onChanged, fetcher, sleep }: 
   return <Reader sections={sections} onUpdate={() => setMode("write")} />;
 }
 
-function Reader({ sections, onUpdate }: { sections: ReportSection[]; onUpdate: () => void }) {
+/** The report to read, with its contents beside it. ``onUpdate``: "Write it again" (none for a released copy). */
+export function Reader({ sections, onUpdate }: { sections: ReportSection[]; onUpdate?: () => void }) {
   const [active, setActive] = useState(sections[0]?.key ?? "");
   const body = useRef<HTMLDivElement>(null);
 
@@ -166,11 +167,13 @@ function Reader({ sections, onUpdate }: { sections: ReportSection[]; onUpdate: (
             </li>
           ))}
         </ol>
-        <div className="dash-reader-actions">
-          <button type="button" className="dash-link dash-plain" onClick={onUpdate}>
-            Write it again
-          </button>
-        </div>
+        {onUpdate && (
+          <div className="dash-reader-actions">
+            <button type="button" className="dash-link dash-plain" onClick={onUpdate}>
+              Write it again
+            </button>
+          </div>
+        )}
       </nav>
       <article className="dash-card dash-reader-body" ref={body} tabIndex={0} aria-label="Feasibility report">
         {sections.map((s) => (

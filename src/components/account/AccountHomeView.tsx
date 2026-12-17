@@ -14,6 +14,7 @@ import {
   overview,
   readOrders,
   reportHref,
+  resultsHref,
   weekdayDate,
 } from "@/lib/orders";
 
@@ -274,8 +275,13 @@ function ReadyRow({ order: o }: { order: OrderCard }) {
       <Title order={o} />
       <span className="dash-muted dash-nowrap">{o.releasedAt ? `Released ${longDate(o.releasedAt)}` : "Released"}</span>
       <span className="dash-home-row-actions">
-        <a className="dash-btn is-small is-solid" href={reportHref(o)} aria-label={`Download the report for ${o.projectName} (PDF)`}>
-          Download report
+        {o.results && (
+          <Link className="dash-btn is-small is-solid" href={resultsHref(o)} aria-label={`Results of ${o.projectName}`}>
+            View results
+          </Link>
+        )}
+        <a className={`dash-btn is-small${o.results ? "" : " is-solid"}`} href={reportHref(o)} aria-label={`Download the report for ${o.projectName} (PDF)`}>
+          {o.results ? "PDF" : "Download report"}
         </a>
         <Link className="dash-btn is-small" href={`/account/orders/${id}`} aria-label={`History of ${o.projectName}`}>
           History

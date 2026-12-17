@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { DashboardShell, useAccount } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { formatNumber, formatPct, formatTonnes } from "@/lib/dashboard";
 import { ANALYSES, type AnalysisKey, type ProjectDetail, readProjectDetail } from "@/lib/project";
 import { DownloadPdf } from "@/components/projects/DownloadPdf";
-import { ReportPanel } from "@/components/projects/ReportPanel";
+import { Reader, ReportPanel } from "@/components/projects/ReportPanel";
+import { ReleasedMaps } from "@/components/projects/ReleasedMaps";
 import { AnalysisResults } from "@/components/projects/results";
 import { formatDate } from "@/lib/projects";
+import type { ReportSection } from "@/lib/report";
 import { type LiveState, subscribe as liveSubscribe } from "@/lib/realtime";
 
 /**
@@ -154,7 +156,7 @@ export function ProjectView({ id, support, privacyUrl, fetcher, pollMs = 40_000,
           </button>
         </div>
       )}
-      {project && <Project project={project} support={support} fetcher={fetcher} sleep={waitForChange} onChanged={() => void fetchProject()} />}
+      {project && <ProjectBody project={project} support={support} fetcher={fetcher} sleep={waitForChange} onChanged={() => void fetchProject()} />}
     </DashboardShell>
   );
 }
@@ -203,18 +205,37 @@ export function verdict(p: ProjectDetail): { tone: "good" | "bad" | "wait"; titl
   return { tone: "wait", title: "We are still analysing this land", text: "The verdict appears once the eligibility and slope checks are done. This page updates by itself." };
 }
 
-function Project({
+/**
+ * A study as released to its customer (FET-83, /account/orders/{id}/results): the copy Green Earth froze when it
+ * released the report, read only. No retry, no report writing, no contact card; the download is the released PDF.
+ */
+export interface Released {
+  back: { href: string; label: string };
+  /** ISO date of the release. */
+  releasedAt: string;
+  /** The released PDF's download (the order's 5-minute link). */
+  download: ReactNode;
+  /** The report's text as it was released. */
+  sections: ReportSection[];
+  /** Each analysis type's maps, field → a short-lived image link (src/components/projects/ReleasedMaps.tsx). */
+  figures: Record<string, Record<string, string>>;
+}
+
+export function ProjectBody({
   project: p,
   support,
   fetcher,
   sleep,
   onChanged,
+  released,
 }: {
   project: ProjectDetail;
   support: string;
   fetcher?: typeof fetch;
   sleep: (ms: number) => Promise<void>;
   onChanged: () => void;
+  /** Read only, from the released copy (``Released``); the project page passes none. */
+  released?: Released;
 }) {
   const [tab, setTab] = useState<TabKey>("overview");
   const [picked, setPicked] = useState<AnalysisKey>("Eligibility");
@@ -246,14 +267,18 @@ function Project({
       <div className="dash-head-row">
         <div className="dash-head">
           <p className="dash-back">
-            <Link className="dash-link" href="/projects-list">
-              ← All projects
+            <Link className="dash-link" href={released?.back.href ?? "/projects-list"}>
+              ← {released?.back.label ?? "All projects"}
             </Link>
           </p>
           <h1 className="dash-title">{p.name}</h1>
-          <p className="dash-sub">{[p.type, p.country, p.createdAt && `Created ${formatDate(p.createdAt)}`].filter(Boolean).join(" · ")}</p>
+          <p className="dash-sub">
+            {[p.type, p.country, released ? released.releasedAt && `Released ${formatDate(released.releasedAt)}` : p.createdAt && `Created ${formatDate(p.createdAt)}`]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
         </div>
-        {p.reportReady && <DownloadPdf projectId={p.id} fetcher={fetcher} />}
+        {released ? released.download : p.reportReady && <DownloadPdf projectId={p.id} fetcher={fetcher} />}
       </div>
 
       <div className="dash-tabs" role="tablist" aria-label="Project sections">
@@ -284,10 +309,26 @@ function Project({
       </div>
 
       <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="dash-panel">
-        {tab === "overview" && <Overview project={p} verdict={v} onOpen={open} support={support} />}
-        {tab === "analyses" && <Analyses project={p} picked={picked} onPick={(k) => open("analyses", k)} fetcher={fetcher} onChanged={onChanged} />}
-        {tab === "report" && <ReportPanel project={p} support={support} fetcher={fetcher} sleep={sleep} onChanged={onChanged} />}
-        {tab === "about" && <About project={p} support={support} />}
+        {tab === "overview" && <Overview project={p} verdict={v} onOpen={open} support={support} released={Boolean(released)} />}
+        {tab === "analyses" && (
+          <Analyses project={p} picked={picked} onPick={(k) => open("analyses", k)} fetcher={fetcher} onChanged={onChanged} figures={released?.figures} />
+        )}
+        {tab === "report" &&
+          (released ? (
+            released.sections.length > 0 ? (
+              <Reader sections={released.sections} />
+            ) : (
+              <section className="dash-card dash-report-state">
+                <div>
+                  <h2 className="dash-card-title">Your report is in the PDF</h2>
+                  <p className="dash-card-sub">Download it at the top of this page.</p>
+                </div>
+              </section>
+            )
+          ) : (
+            <ReportPanel project={p} support={support} fetcher={fetcher} sleep={sleep} onChanged={onChanged} />
+          ))}
+        {tab === "about" && <About project={p} support={support} contact={!released} />}
       </div>
     </>
   );
@@ -298,11 +339,13 @@ function Overview({
   verdict: v,
   onOpen,
   support,
+  released = false,
 }: {
   project: ProjectDetail;
   verdict: ReturnType<typeof verdict>;
   onOpen: (tab: TabKey, analysis?: AnalysisKey) => void;
   support: string;
+  released?: boolean;
 }) {
   return (
     <div className="dash-overview">
@@ -377,14 +420,27 @@ function Overview({
           <h2 id="next-title" className="dash-card-title">
             What&apos;s next
           </h2>
-          <NextStep project={p} onOpen={onOpen} support={support} />
+          <NextStep project={p} onOpen={onOpen} support={support} released={released} />
         </section>
       </div>
     </div>
   );
 }
 
-function NextStep({ project: p, onOpen, support }: { project: ProjectDetail; onOpen: (tab: TabKey) => void; support: string }) {
+function NextStep({ project: p, onOpen, support, released }: { project: ProjectDetail; onOpen: (tab: TabKey) => void; support: string; released: boolean }) {
+  if (released) {
+    return (
+      <>
+        <p className="dash-card-sub">Our experts reviewed this study and released its report.</p>
+        <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
+          Read the report
+        </button>
+        <p className="dash-card-sub">
+          Questions about it? <a href={`mailto:${support}?subject=${encodeURIComponent(`About ${p.name}`)}`}>Talk to our team</a>.
+        </p>
+      </>
+    );
+  }
   const running = p.analyses.some((a) => a.state === "running");
   if (running) {
     return <p className="dash-card-sub">The analyses are running. Most finish within the hour; this page updates by itself.</p>;
@@ -420,12 +476,15 @@ function Analyses({
   onPick,
   fetcher,
   onChanged,
+  figures,
 }: {
   project: ProjectDetail;
   picked: AnalysisKey;
   onPick: (k: AnalysisKey) => void;
   fetcher?: typeof fetch;
   onChanged: () => void;
+  /** A released study's maps (read only: no retry). */
+  figures?: Record<string, Record<string, string>>;
 }) {
   const a = p.analyses.find((x) => x.key === picked) ?? p.analyses[0];
   return (
@@ -456,9 +515,16 @@ function Analyses({
         </div>
         <p className="dash-explain">{EXPLAIN[a.key]}</p>
         {a.state === "done" && a.doc ? (
-          <AnalysisResults kind={a.key} doc={a.doc} />
+          <>
+            <AnalysisResults kind={a.key} doc={a.doc} />
+            {figures?.[a.key] && <ReleasedMaps kind={a.key} maps={figures[a.key]} />}
+          </>
         ) : a.state === "failed" ? (
-          <Retry analysisId={a.id} fetcher={fetcher} onDone={onChanged} />
+          figures ? (
+            <p className="dash-analysis-empty">This analysis did not finish. The report explains what that means for the study.</p>
+          ) : (
+            <Retry analysisId={a.id} fetcher={fetcher} onDone={onChanged} />
+          )
         ) : (
           <p className="dash-analysis-empty">{a.state === "running" ? "Running now. This page updates by itself when it finishes." : "Waiting to start."}</p>
         )}
@@ -496,7 +562,7 @@ function Retry({ analysisId, fetcher, onDone }: { analysisId: string; fetcher?: 
   );
 }
 
-function About({ project: p, support }: { project: ProjectDetail; support: string }) {
+function About({ project: p, support, contact = true }: { project: ProjectDetail; support: string; contact?: boolean }) {
   return (
     <div className="dash-grid is-about">
       <section className="dash-card" aria-labelledby="details-title">
@@ -516,6 +582,7 @@ function About({ project: p, support }: { project: ProjectDetail; support: strin
           <Detail label="Description" value={p.description} wide />
         </dl>
       </section>
+      {contact ? (
       <section className="dash-card" aria-labelledby="contact-title">
         <h2 id="contact-title" className="dash-card-title">
           Contact
@@ -537,6 +604,16 @@ function About({ project: p, support }: { project: ProjectDetail; support: strin
           Questions about this study? <a href={`mailto:${support}`}>Email our team</a>.
         </p>
       </section>
+      ) : (
+        <section className="dash-card" aria-labelledby="questions-title">
+          <h2 id="questions-title" className="dash-card-title">
+            Questions
+          </h2>
+          <p className="dash-card-sub">
+            Questions about this study? <a href={`mailto:${support}`}>Email our team</a>.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

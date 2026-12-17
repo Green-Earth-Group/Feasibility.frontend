@@ -79,6 +79,18 @@ describe("AccountOrderView", () => {
     expect(screen.queryByText(/We aim to release/)).toBeNull();
   });
 
+  it("opens the released results when the release kept them", async () => {
+    view(api(() => json(200, { ...ORDER, stage: "released", expected_by: null, released_at: "2026-10-15", results: true })));
+    expect(await screen.findByRole("link", { name: "View your results" })).toHaveAttribute("href", `/account/orders/${ID}/results`);
+    expect(screen.getByRole("link", { name: "Download report (PDF)" })).toHaveAttribute("href", `/api/account/orders/${ID}/pdf`);
+  });
+
+  it("offers only the PDF for a release that kept no results", async () => {
+    view(api(() => json(200, { ...ORDER, stage: "released", expected_by: null, released_at: "2026-10-15" })));
+    expect(await screen.findByRole("link", { name: "Download report (PDF)" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "View your results" })).toBeNull();
+  });
+
   it("sends an unpaid order on to payment, without steps or an invoice line", async () => {
     view(api(() => json(200, { ...ORDER, stage: "awaiting_payment", invoice_url: null })));
     expect(await screen.findByRole("link", { name: "Continue to payment" })).toHaveAttribute("href", `/order/${ID}`);
