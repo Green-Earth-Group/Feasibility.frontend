@@ -5,7 +5,7 @@ import { NO_STORE_PATHS } from "@/lib/securityHeaders";
  * every request itself. GDPR Art. 25: staff views of every customer's data are not reachable through this app.
  */
 import { NextRequest } from "next/server";
-import { ACCOUNT_ORDER, ORDER_COMPLETE, ORDER_PAGE, ORDER_STEP, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
+import { ACCOUNT_ORDER, ORDER_COMPLETE, ORDER_DETAILS, ORDER_PAGE, ORDER_STEP, config, isClassicProjectView, isStaffOnly, middleware } from "./middleware";
 
 describe("isStaffOnly", () => {
   it.each(["/admin", "/admin/orders", "/admin/projects/abc/review", "/api/admin/orders", "/api/docs", "/api/docs/openapi.json", "/api/internal/metrics", "/ADMIN/orders", "//admin/orders"])(
@@ -110,6 +110,16 @@ describe("the front door", () => {
     expect(ORDER_STEP.test("/order/testOrder1")).toBe(true);
     expect(ORDER_STEP.test("/order/testOrder1/details")).toBe(false);
     expect(ORDER_STEP.test("/order/testOrder1/complete")).toBe(false);
+  });
+
+  it("runs on /order/{id}/details, \"Your details\": this app's CSP with the spam check, never cached", () => {
+    expect(config.matcher).toContain("/order/:id/details");
+    const response = middleware(new NextRequest("http://localhost:3000/order/testOrder1/details"));
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    expect(response.headers.get("Content-Security-Policy")).toContain("frame-src https://challenges.cloudflare.com");
+    expect(ORDER_DETAILS.test("/order/testOrder1/details")).toBe(true);
+    expect(ORDER_DETAILS.test("/order/testOrder1")).toBe(false);
+    expect(ORDER_DETAILS.test("/order/a/b/details")).toBe(false);
   });
 
   it("runs on /account/orders/{id}, so one order gets this app's CSP and is never cached", () => {
