@@ -41,6 +41,9 @@ env:
 
 jobs:
   release:
+    # Only a merged release pull request (its squash commit "chore(main): release …") or a run by hand deploys: any
+    # other change to the manifest, such as the pull request that added it, does nothing.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'chore(main): release')
     runs-on: ubuntu-latest
     permissions:
       contents: write
