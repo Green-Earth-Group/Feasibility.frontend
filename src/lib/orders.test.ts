@@ -49,6 +49,7 @@ describe("readOrders", () => {
         releasedAt: "",
         stalled: false,
         latest: null,
+        results: false,
       },
     ]);
   });
@@ -59,7 +60,10 @@ describe("readOrders", () => {
     ]);
     expect(card).toMatchObject({ expectedBy: "2026-10-19", releasedAt: "2026-10-20", stalled: true, latest: { label: "Analysis started", at: "2026-10-12T09:30:00Z" } });
     const [odd] = readOrders([row({ expected_by: "soon", stalled: "yes", latest: { label: "x", at: "yesterday" } })]);
-    expect(odd).toMatchObject({ expectedBy: "", stalled: false, latest: null });
+    expect(odd).toMatchObject({ expectedBy: "", stalled: false, latest: null, results: false });
+    // Only a true ``results`` opens the results page (FET-83).
+    expect(readOrders([row({ results: true })])[0].results).toBe(true);
+    expect(readOrders([row({ results: "yes" })])[0].results).toBe(false);
   });
 
   it("drops an order whose id could not be the backend's, and reads odd fields as blank", () => {
@@ -112,6 +116,7 @@ describe("the list's groups", () => {
     releasedAt: "",
     stalled: false,
     latest: null,
+    results: false,
   });
 
   it("puts each order where it belongs", () => {
@@ -219,6 +224,7 @@ describe("the overview", () => {
     releasedAt,
     stalled: false,
     latest: null,
+    results: false,
   });
 
   it("sorts orders into what needs the customer, analysing, in review and ready (refunds only on the full list)", () => {

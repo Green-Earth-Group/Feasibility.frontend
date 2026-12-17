@@ -43,6 +43,8 @@ export interface OrderCard {
   stalled: boolean;
   /** The order's latest step, or null. */
   latest: OrderEvent | null;
+  /** The released results can be read in the app (/account/orders/{id}/results); false: the PDF only. */
+  results: boolean;
 }
 
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
@@ -96,6 +98,7 @@ export function readOrders(body: unknown): OrderCard[] {
         releasedAt: isoDate(r.released_at),
         stalled: r.stalled === true,
         latest: readEvent(r.latest),
+        results: r.results === true,
       };
     })
     .filter((o): o is OrderCard => o !== null);
@@ -186,6 +189,8 @@ export interface OrderDetail {
   upgrade: boolean;
   /** The order's history, oldest first: payment, analysis, review and release, never who did what. */
   timeline: OrderEvent[];
+  /** The released results can be read in the app; false: the PDF only. */
+  results: boolean;
 }
 
 const INVOICE = /^https:\/\/invoice\.stripe\.com\//;
@@ -218,6 +223,7 @@ export function readOrderDetail(body: unknown): OrderDetail | null {
     stalled: r.stalled === true,
     upgrade: r.upgrade === true,
     timeline: readTimeline(r.timeline),
+    results: r.results === true,
   };
 }
 
@@ -258,6 +264,11 @@ export function overview(orders: OrderCard[]): Overview {
 }
 
 /** Where the released report downloads from (the immutable released copy, a short-lived link: src/api/account.py). */
-export function reportHref(o: OrderCard): string {
+export function reportHref(o: Pick<OrderCard, "publicId">): string {
   return `/api/account/orders/${encodeURIComponent(o.publicId)}/pdf`;
+}
+
+/** The released results' page (/account/orders/{id}/results). */
+export function resultsHref(o: Pick<OrderCard, "publicId">): string {
+  return `/account/orders/${encodeURIComponent(o.publicId)}/results`;
 }

@@ -112,6 +112,20 @@ describe("AccountHomeView", () => {
     expect(within(ready).getByRole("link", { name: "History of Old Field" })).toHaveAttribute("href", `/account/orders/${READY}`);
   });
 
+  it("opens the released results when the release kept them, the PDF beside them", async () => {
+    const withResults = ORDERS.map((o) => ((o as Record<string, unknown>).public_id === READY ? { ...o, results: true } : o));
+    view(api(() => json(200, withResults)));
+    const ready = await screen.findByRole("region", { name: "Reports ready" });
+    expect(within(ready).getByRole("link", { name: "Results of Old Field" })).toHaveAttribute("href", `/account/orders/${READY}/results`);
+    expect(within(ready).getByRole("link", { name: "Download the report for Old Field (PDF)" })).toHaveTextContent("PDF");
+  });
+
+  it("offers no results link for a release that kept none", async () => {
+    view(api(() => json(200, ORDERS)));
+    const ready = await screen.findByRole("region", { name: "Reports ready" });
+    expect(within(ready).queryByRole("link", { name: /Results of/ })).toBeNull();
+  });
+
   it("invites a first study when there are no orders", async () => {
     view(api(() => json(200, [])));
     expect(await screen.findByRole("heading", { name: "No studies yet" })).toBeInTheDocument();

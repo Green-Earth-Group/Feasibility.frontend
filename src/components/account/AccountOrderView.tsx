@@ -9,7 +9,8 @@ import { type OrderDetail, type OrderEvent, RAIL, STAGES, eventTime, isPublicId,
 /**
  * GET /account/orders/{id}: one order of the signed-in account, in the console's design. Status only until Green Earth
  * releases the report: the steps (order received, analysing, expert review, report ready), never analysis data or
- * report text. Once released, the one download is the released copy (GET /api/account/orders/{id}/pdf: a 5-minute
+ * report text. Once released, the results can be read (/account/orders/{id}/results, FET-83) and the one download is
+ * the released copy (GET /api/account/orders/{id}/pdf: a 5-minute
  * link). The order comes from GET /api/account/orders/{id}, scoped to this account (ISO/IEC 27001:2022 A.5.15:
  * another account's order is the same 404 as none) with whitelisted fields only (GDPR Art. 5(1)(c)); the address
  * shown is the account's own. Its history (payment, analysis, expert review, release) is a fixed list of steps with
@@ -273,7 +274,12 @@ function Status({ order, publicId, support, refresh }: { order: OrderDetail; pub
               <strong>Your report is ready.</strong>
             </p>
             <div className="dash-order-actions">
-              <a className="dash-btn is-solid" href={`/api/account/orders/${id}/pdf`}>
+              {order.results && (
+                <Link className="dash-btn is-solid" href={`/account/orders/${id}/results`}>
+                  View your results
+                </Link>
+              )}
+              <a className={order.results ? "dash-btn" : "dash-btn is-solid"} href={`/api/account/orders/${id}/pdf`}>
                 Download report (PDF)
               </a>
             </div>
