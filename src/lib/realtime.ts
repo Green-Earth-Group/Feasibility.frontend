@@ -2,7 +2,8 @@
  * Live status updates over the backend's one WebSocket, GET /ws (FET-80; server: src/realtime, and the classic pages'
  * static/js/realtime.js, which this follows rule for rule).
  *
- * A page follows a topic (`project:<id>`) and is told when it changed; it then fetches the new state from the REST
+ * A page follows a topic (`project:<id>`, or the signed-in account's own `inbox:<id>` for the bell, FET-86) and is told
+ * when it changed; it then fetches the new state from the REST
  * endpoint it already uses. The socket never carries the state itself: no status, no names, no figures
  * (GDPR Art. 5(1)(c)), and whatever the page shows still passes the REST endpoint's sign-in and ownership checks
  * (ISO/IEC 27001:2022 A.8.3). The server checks the Origin and the sign-in cookie before it accepts the socket (A.8.20,
@@ -25,7 +26,7 @@ const RETRY_MS = [1000, 2000, 5000, 10000, 30000];
 const SILENT_MS = 80_000; // the server pings every 25 s by default
 // The server's "don't retry" close codes (src/realtime/endpoint.py), and 1008 (policy).
 const FINAL_CODES = new Set([4401, 4403, 4429, 4503, 1008]);
-const TOPIC = /^project:[0-9a-f]{24}$/;
+const TOPIC = /^(?:project|inbox):[0-9a-f]{24}$/;
 
 export type SocketFactory = (url: string) => WebSocket;
 

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Mark } from "@/components/layout/Brand";
 import { SkipLink } from "@/components/layout/PublicPage";
+import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { apiFetch } from "@/lib/api/client";
 import { type Account, readAccount } from "@/lib/dashboard";
 
@@ -28,7 +29,13 @@ export interface NavGroup {
 }
 
 export const NAV: NavGroup[] = [
-  { label: null, items: [{ href: "/dashboard", label: "Overview", icon: <IconGrid /> }] },
+  {
+    label: null,
+    items: [
+      { href: "/dashboard", label: "Overview", icon: <IconGrid /> },
+      { href: "/account/activity", label: "Activity", icon: <IconPulse /> },
+    ],
+  },
   {
     label: "Projects",
     items: [
@@ -55,6 +62,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
     items: [
       { href: "/account", label: "Overview", icon: <IconGrid /> },
       { href: "/account/orders", label: "Your orders", icon: <IconBag /> },
+      { href: "/account/activity", label: "Activity", icon: <IconPulse /> },
     ],
   },
   { label: "Studies", items: [{ href: NEW_STUDY_HREF, label: "Start a new study", icon: <IconPlus /> }] },
@@ -65,7 +73,7 @@ export const CUSTOMER_NAV: NavGroup[] = [
  * sidebar stays, nothing reloads). Every other menu entry is still a backend page reached through the fallback
  * rewrite (next.config.ts), so it loads as a whole page; add each path here when it is ported.
  */
-export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders", "/account/settings"];
+export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/projects/new", "/reports", "/methodology", "/account", "/account/orders", "/account/settings", "/account/activity"];
 
 /** The account settings page (name and password), reached from the sidebar's foot in every menu. (/account is the
  * customer's overview of their orders.) */
@@ -204,7 +212,10 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
               <li aria-current="page">{page}</li>
             </ol>
           </nav>
-          <div className="dash-top-actions">{actions}</div>
+          <div className="dash-top-actions">
+            {actions}
+            <NotificationBell />
+          </div>
         </header>
 
         <main id="main" className="dash-content" tabIndex={-1}>
@@ -308,6 +319,13 @@ function IconExit() {
     <Svg>
       <path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4" />
       <path d="M10 8l-4 4 4 4M6 12h10" />
+    </Svg>
+  );
+}
+function IconPulse() {
+  return (
+    <Svg>
+      <path d="M3 12h4l2.5-6 5 12 2.5-6h4" />
     </Svg>
   );
 }
