@@ -8,6 +8,8 @@ export const SITE = {
   support: process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "info@feasibility.earth",
   /** Feasibility.Earth's own policy, as the order form and the footer link to (ORDER_PRIVACY_URL). */
   privacyUrl: process.env.NEXT_PUBLIC_PRIVACY_URL || "https://www.feasibility.earth/privacy",
+  /** The staff app (feasibility_admin_panel), on the backend's host. */
+  adminUrl: process.env.NEXT_PUBLIC_ADMIN_URL || "https://apis.feasibility.earth/admin",
 } as const;
 
 /** The notices /login shows (LOGIN_NOTICES). */

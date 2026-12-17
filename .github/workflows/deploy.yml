@@ -1,0 +1,183 @@
+name: Deploy
+
+# A release goes to production on its own. Merging the release pull request bumps .release-please-manifest.json; this
+# workflow then tags the version (vX.Y.Z), publishes its GitHub release, builds and publishes the image with that tag,
+# and deploys it: it signs in to AWS as a role that may only run one command document on the production server
+# (feasibility-earth-app: deployment-scripts/production/frontends/, "FeasibilityDeployFrontend"), which pulls this
+# image, restarts this app alone, waits for its health check and puts the previous version back if it fails.
+#
+# Run it by hand (Actions > Deploy > Run workflow) with a version to deploy an existing release again: a rollback.
+#
+# Settings it needs: the GitHub environment "production" (deployments from main only), its variables
+# AWS_DEPLOY_ROLE_ARN and PROD_INSTANCE_ID. No secret: AWS is reached with GitHub's OIDC token, and the server pulls
+# the image with this job's own GITHUB_TOKEN, which GitHub revokes when the job ends.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .release-please-manifest.json
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release to deploy again, e.g. v0.2.0 (a rollback). Leave blank for the version in main."
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  APP: web
+  IMAGE: ghcr.io/green-earth-group/feasibility-earth-web
+  HEALTH_URL: https://app.feasibility.earth/login
+  # The beta (feasibility-earth-app nginx.conf): app.feasibility.earth shows this app only to a browser with this
+  # cookie. Empty it when the new UI goes live for everyone.
+  HEALTH_COOKIE: fe_ui=new
+  AWS_REGION: eu-west-2
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Work out the version
+        id: plan
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WANTED: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "${WANTED:-}" ]; then
+            TAG="$WANTED"
+          else
+            TAG="v$(jq -r '.["."]' .release-please-manifest.json)"
+          fi
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$TAG' is not a release version (vX.Y.Z)."
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ -n "${WANTED:-}" ]; then
+            git rev-parse -q --verify "refs/tags/$TAG" >/dev/null || { echo "::error::There is no release $TAG."; exit 1; }
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Tag the release
+        if: steps.plan.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            # The release notes are the CHANGELOG section release-please wrote for this version.
+            awk -v v="${TAG#v}" 'index($0, "## [" v "]") == 1 {on=1; next} /^## \[/ {if (on) exit} on' CHANGELOG.md > notes.md || true
+            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md
+          fi
+
+      - uses: docker/setup-buildx-action@v4
+        if: steps.plan.outputs.build == 'true'
+
+      - name: Sign in to GHCR
+        if: steps.plan.outputs.build == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish the release image
+        if: steps.plan.outputs.build == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.plan.outputs.tag }}
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.plan.outputs.tag }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: release
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+      id-token: write
+    steps:
+      - name: Sign in to AWS (OIDC, the deploy role)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: github-deploy-${{ env.APP }}-${{ github.run_id }}
+
+      - name: Deploy on the production server
+        env:
+          TAG: ${{ needs.release.outputs.tag }}
+          INSTANCE: ${{ vars.PROD_INSTANCE_ID }}
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          params=$(jq -cn --arg app "$APP" --arg tag "$TAG" --arg user "$REGISTRY_USER" --arg token "$REGISTRY_TOKEN" \
+            '{app: [$app], tag: [$tag], registryUser: [$user], registryToken: [$token]}')
+          id=$(aws ssm send-command --instance-ids "$INSTANCE" --document-name FeasibilityDeployFrontend \
+            --comment "$APP $TAG (run ${GITHUB_RUN_ID})" --parameters "$params" --timeout-seconds 600 \
+            --query Command.CommandId --output text)
+          echo "SSM command $id"
+          status=Pending
+          for _ in $(seq 1 120); do
+            sleep 5
+            status=$(aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE" --query Status --output text 2>/dev/null || echo Pending)
+            case "$status" in Pending|InProgress|Delayed) continue ;; *) break ;; esac
+          done
+          aws ssm get-command-invocation --command-id "$id" --instance-id "$INSTANCE" \
+            --query '[StandardOutputContent, StandardErrorContent]' --output text || true
+          if [ "$status" != "Success" ]; then
+            echo "::error::The deploy of $APP $TAG ended as $status (the server put the previous version back if it had one)."
+            exit 1
+          fi
+
+      - name: Check the new app answers
+        run: |
+          set -euo pipefail
+          # The page must come from this app (its /_next/ scripts), not from the backend that nginx falls back to.
+          for _ in $(seq 1 12); do
+            if curl -sf ${HEALTH_COOKIE:+-b "$HEALTH_COOKIE"} "$HEALTH_URL" | grep -q '/_next/static/'; then
+              echo "$HEALTH_URL is served by the new release"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$HEALTH_URL did not answer with this app's page"
+          exit 1
+
+      - name: Summarise
+        if: always()
+        run: echo "### ${APP} ${{ needs.release.outputs.tag }} → production" >> "$GITHUB_STEP_SUMMARY"
