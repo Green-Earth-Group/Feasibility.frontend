@@ -906,3 +906,22 @@ h2.md-h { font-size: 17px; } h3.md-h { font-size: 15.5px; } h4.md-h, h5.md-h { f
 .dash-home-status dt { font-size: 0.9rem; }
 .dash-home-status dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .dash-home-status .is-attention dd { color: var(--dash-accent, #C8401F); }
+
+/* ── 641–1023px: the sidebar stays, as a rail of icons ──
+   The menu is never hidden behind a button on a tablet or a small laptop: each entry keeps its icon, its name is
+   the tooltip (title) and stays in the page for screen readers. Phones (640px and under) keep the slide-in menu. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .dash { --dash-side-w: 64px; }
+  .dash-side { transform: none; transition: none; overflow-x: hidden; }
+  .dash-main { margin-left: var(--dash-side-w); }
+  .dash-menu-btn, .dash.is-menu-open .dash-scrim { display: none; }
+  .dash-logo { justify-content: center; padding: 0; }
+  .dash-wordmark, .dash-account-text, .dash-nav-heading, .dash-side-legal { display: none; }
+  .dash-account { justify-content: center; margin: 4px 8px 10px; padding: 8px 0; background: none; }
+  .dash-nav, .dash-side-foot { padding-left: 8px; padding-right: 8px; }
+  .dash-nav-group + .dash-nav-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--dash-ink-line); }
+  .dash-nav-item { justify-content: center; min-height: 40px; padding: 8px 0; }
+  .dash-nav-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dash .dash-nav-item[aria-current="page"]::before { left: -8px; }
+  .dash-icon { width: 19px; height: 19px; }
+}

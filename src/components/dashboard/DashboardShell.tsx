@@ -15,7 +15,7 @@ import { type Account, readAccount } from "@/lib/dashboard";
  * The signed-in client pages' frame (static/css/dashboard.css), laid out as a console: a full-height sidebar on
  * the left (the logo, the signed-in account, the menu in labelled groups, help and sign out at the foot), a slim top
  * bar over the content (where you are, then the page's actions), and the page itself on the plain background.
- * Below 1024px the sidebar slides in from a menu button.
+ * From 641px to 1023px the sidebar is a rail of icons (each name a tooltip); on a phone it slides in from a menu button.
  */
 export interface NavItem {
   href: string;
@@ -85,8 +85,9 @@ export const APP_ROUTES: readonly string[] = ["/dashboard", "/projects-list", "/
  * customer's overview of their orders.) */
 export const ACCOUNT_HREF = "/account/settings";
 
-function MenuLink({ href, className, current, children }: { href: string; className: string; current: boolean; children: ReactNode }) {
-  const props = { className, "aria-current": current ? ("page" as const) : undefined };
+/** title: the entry's name as a tooltip, for the icon rail (641–1023px) where the name itself is hidden. */
+function MenuLink({ href, className, current, title, children }: { href: string; className: string; current: boolean; title?: string; children: ReactNode }) {
+  const props = { className, title, "aria-current": current ? ("page" as const) : undefined };
   return APP_ROUTES.includes(href) ? (
     <Link href={href} {...props}>
       {children}
@@ -152,7 +153,7 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
           </span>
         </Link>
 
-        <div className="dash-account">
+        <div className="dash-account" title={account?.name || undefined}>
           <span className="dash-avatar" aria-hidden="true">
             {account?.initials ?? ""}
           </span>
@@ -169,7 +170,7 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
               <ul>
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <MenuLink className="dash-nav-item" href={item.href} current={item.href === current}>
+                    <MenuLink className="dash-nav-item" href={item.href} current={item.href === current} title={item.label}>
                       {item.icon}
                       <span>{item.label}</span>
                     </MenuLink>
@@ -181,11 +182,11 @@ export function DashboardShell({ current, page, account, support, privacyUrl, ac
         </nav>
 
         <div className="dash-side-foot">
-          <MenuLink className="dash-nav-item" href={ACCOUNT_HREF} current={current === ACCOUNT_HREF}>
+          <MenuLink className="dash-nav-item" href={ACCOUNT_HREF} current={current === ACCOUNT_HREF} title="Your account">
             <IconUser />
             <span>Your account</span>
           </MenuLink>
-          <a className="dash-nav-item" href={`mailto:${support}`}>
+          <a className="dash-nav-item" href={`mailto:${support}`} title="Help and support">
             <IconHelp />
             <span>Help and support</span>
           </a>
@@ -245,7 +246,7 @@ function SignOut() {
     window.location.assign("/login?notice=signed_out");
   }
   return (
-    <button type="button" className="dash-nav-item" onClick={signOut} disabled={busy}>
+    <button type="button" className="dash-nav-item" onClick={signOut} disabled={busy} title="Sign out">
       <IconExit />
       <span>{busy ? "Signing out…" : "Sign out"}</span>
     </button>
