@@ -191,7 +191,7 @@ describe("AccountSettingsView: password", () => {
     vi.stubGlobal("location", { ...window.location, assign });
     view(api({ "POST /api/auth/verify-password": () => json(401, { success: false, code: "UNAUTHORIZED" }) }).fetcher);
     await enterCurrent();
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount"));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount%2Fsettings"));
   });
 });
 
@@ -200,7 +200,7 @@ describe("AccountSettingsView: page", () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
     view(api({ "GET /api/auth/me": () => json(401, { success: false, code: "UNAUTHORIZED" }) }).fetcher);
-    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount"));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount%2Fsettings"));
   });
 
   it("marks Your account as the current page in the sidebar, for a customer too", async () => {
