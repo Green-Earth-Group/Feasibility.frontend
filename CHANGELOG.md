@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.2.1...v0.2.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **shell:** keep the sidebar in place between pages (FET-88) ([#66](https://github.com/Green-Earth-Group/Feasibility.frontend/issues/66)) ([1e917bf](https://github.com/Green-Earth-Group/Feasibility.frontend/commit/1e917bfeaacdf4e7c712ad276a98bd83ee824783))
+
 ## [0.2.1](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.2.0...v0.2.1) (2026-12-17)
 
 
