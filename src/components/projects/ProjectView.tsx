@@ -278,7 +278,11 @@ export function ProjectBody({
               .join(" · ")}
           </p>
         </div>
-        {released ? released.download : p.reportReady && <DownloadPdf projectId={p.id} fetcher={fetcher} />}
+        {released
+          ? released.download
+          : (p.reportReady || p.earlierPdf) && (
+              <DownloadPdf projectId={p.id} earlier={p.earlierPdf ? formatDate(p.earlierPdf.madeAt) : undefined} fetcher={fetcher} />
+            )}
       </div>
 
       <div className="dash-tabs" role="tablist" aria-label="Project sections">
@@ -339,6 +343,7 @@ function reportState(p: ProjectDetail): string {
   if (p.reportReady) return "Ready";
   if (p.reportStatus === "Generating") return "Being written";
   if (p.analyses.some((a) => a.state === "running")) return "Analysing";
+  if (p.reportStatus === "Failed") return "Did not finish";
   return p.analyses.every((a) => a.state === "not_started") ? "Not started" : "No PDF yet";
 }
 
@@ -445,6 +450,9 @@ function NextStep({ project: p, onOpen, support, released }: { project: ProjectD
   if (p.analyses.some((a) => a.state === "running")) {
     return <p className="dash-card-sub">The analyses are running. Most finish within the hour; this page updates by itself.</p>;
   }
+  if (p.reportStatus === "Generating") {
+    return <p className="dash-card-sub">The report is being written. This page updates by itself.</p>;
+  }
   const failed = p.analyses.filter((a) => a.state === "failed");
   const settled = p.analyses.every((a) => a.state === "done" || a.state === "failed");
   return (
@@ -460,7 +468,13 @@ function NextStep({ project: p, onOpen, support, released }: { project: ProjectD
       {p.reportReady || settled ? (
         // Without a PDF the report may still be written (its render failed): its tab shows the text, or the form.
         <>
-          {p.reportReady ? <p className="dash-card-sub">Your report is ready.</p> : failed.length === 0 && <p className="dash-card-sub">The analyses are done.</p>}
+          {p.reportReady ? (
+            <p className="dash-card-sub">Your report is ready.</p>
+          ) : p.reportStatus === "Failed" ? (
+            <p className="dash-card-sub">The latest report did not finish. You can write it again.</p>
+          ) : (
+            failed.length === 0 && <p className="dash-card-sub">The analyses are done.</p>
+          )}
           <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
             Go to the report
           </button>

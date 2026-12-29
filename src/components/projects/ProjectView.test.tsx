@@ -174,6 +174,26 @@ describe("ProjectView", () => {
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://files.example/r.pdf"));
   });
 
+  it.each([
+    ["Failed", "Did not finish", "The latest report did not finish. You can write it again."],
+    ["Generating", "Being written", "The report is being written. This page updates by itself."],
+  ])("does not call a report ready when its latest run is %s, and dates the earlier PDF", async (report_status, figure, next) => {
+    const analysis = ["Topography", "Eligibility", "LULC", "Soil", "Species", "CarbonSequestration", "Climatology"].map((type) => ({ type, status: "Completed" }));
+    view(api(() => json(200, { success: true, data: { ...PROJECT, analysis, report_status, report_pdf_key: "k", report_pdf_generated_at: "2026-10-13 19:16:44.312000" } })));
+    expect(await screen.findByText(figure)).toBeInTheDocument();
+    expect(screen.getByText(next)).toBeInTheDocument();
+    expect(screen.queryByText("Ready")).toBeNull();
+    expect(screen.queryByText("Your report is ready.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Download PDF" })).toBeNull();
+    expect(screen.getByRole("button", { name: /^Download PDF from 13 Oct/ })).toBeInTheDocument();
+  });
+
+  it("offers no PDF when a failed report never had one", async () => {
+    view(api(() => json(200, { success: true, data: { ...PROJECT, report_status: "Failed", report_pdf_key: null } })));
+    expect(await screen.findByText("Did not finish")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Download/ })).toBeNull();
+  });
+
   it("stays on the page and says so when the PDF cannot be prepared", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
