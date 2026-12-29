@@ -259,7 +259,7 @@ export function readProjectDetail(data: unknown): ProjectDetail {
     reportReady,
     earlierPdf: hasPdf && unfinished ? { madeAt: str(d.report_pdf_generated_at) } : null,
     pending:
-      d.analyses_pending === true || reportStatus === "Generating" || analyses.some((a) => a.state === "running"),
+      d.analyses_pending === true || reportStatus === "Generating" || reportStatus === "Pending" || analyses.some((a) => a.state === "running"),
     analyses,
     eligibleHa: stats ? n(stats.eligible_area_ha) : null,
     eligiblePct: stats ? n(stats.eligible_pct) : null,

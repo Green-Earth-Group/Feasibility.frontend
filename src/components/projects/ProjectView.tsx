@@ -344,6 +344,7 @@ function reportState(p: ProjectDetail): string {
   if (p.reportStatus === "Generating") return "Being written";
   if (p.analyses.some((a) => a.state === "running")) return "Analysing";
   if (p.reportStatus === "Failed") return "Did not finish";
+  if (p.reportStatus === "Pending") return "Waiting to start";
   return p.analyses.every((a) => a.state === "not_started") ? "Not started" : "No PDF yet";
 }
 
@@ -452,6 +453,9 @@ function NextStep({ project: p, onOpen, support, released }: { project: ProjectD
   }
   if (p.reportStatus === "Generating") {
     return <p className="dash-card-sub">The report is being written. This page updates by itself.</p>;
+  }
+  if (p.reportStatus === "Pending") {
+    return <p className="dash-card-sub">The report starts in a moment. This page updates by itself.</p>;
   }
   const failed = p.analyses.filter((a) => a.state === "failed");
   const settled = p.analyses.every((a) => a.state === "done" || a.state === "failed");

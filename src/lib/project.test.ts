@@ -81,6 +81,10 @@ describe("report readiness", () => {
     expect(read({ report_pdf_key: "k" })).toEqual({ reportReady: true, earlierPdf: null });
   });
 
+  it.each([["Pending", true], ["Generating", true], ["Failed", false], ["Completed", false]])("keeps the page checking only while a report is owed: %s", (report_status, pending) => {
+    expect(readProjectDetail({ _id: "x", analysis: [], report_status }).pending).toBe(pending);
+  });
+
   it("an earlier PDF whose date the API does not send is still offered", () => {
     expect(read({ report_status: "Failed", report_pdf_key: "k" }).earlierPdf).toEqual({ madeAt: "" });
   });
