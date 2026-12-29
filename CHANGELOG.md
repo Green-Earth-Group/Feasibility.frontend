@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.3.0](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.2.2...v0.3.0) (2026-12-29)
+
+
+### Features
+
+* **ui:** plainer signed-in pages that fill wide screens ([#70](https://github.com/Green-Earth-Group/Feasibility.frontend/issues/70)) ([6122c7c](https://github.com/Green-Earth-Group/Feasibility.frontend/commit/6122c7c3be4e38874c4cb468ec83890edb3524b5))
+
+
+### Bug Fixes
+
+* **ui:** do not call a report ready when its latest run failed or is unfinished ([#72](https://github.com/Green-Earth-Group/Feasibility.frontend/issues/72)) ([50db80d](https://github.com/Green-Earth-Group/Feasibility.frontend/commit/50db80d750a965b6503dea39e9e0c5c210808f1a))
+* **ui:** keep the new-study button while orders load, and say when a study is running ([#71](https://github.com/Green-Earth-Group/Feasibility.frontend/issues/71)) ([a2f371d](https://github.com/Green-Earth-Group/Feasibility.frontend/commit/a2f371dbc59a4a97b0d49b57557d94f7c09cf914))
+
 ## [0.2.2](https://github.com/Green-Earth-Group/Feasibility.frontend/compare/v0.2.1...v0.2.2) (2026-12-20)
 
 
