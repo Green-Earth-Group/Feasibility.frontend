@@ -138,6 +138,18 @@ describe("AccountHomeView", () => {
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/login?next=%2Faccount"));
   });
 
+  it("keeps the new-study button while the orders load and when they fail", async () => {
+    let answer: (r: Response) => void = () => {};
+    const waiting = new Promise<Response>((resolve) => (answer = resolve));
+    view(api(() => waiting as unknown as Response));
+    // The header's button, not the menu's link of the same name.
+    const button = { selector: "a.dash-btn" };
+    expect(await screen.findByText("Start a new study", button)).toBeInTheDocument();
+    answer(json(500, {}));
+    expect(await screen.findByText(/couldn.t load your orders/)).toBeInTheDocument();
+    expect(screen.getByText("Start a new study", button)).toBeInTheDocument();
+  });
+
   it("offers to try again when the orders did not load", async () => {
     let calls = 0;
     view(api(() => (++calls === 1 ? json(500, {}) : json(200, ORDERS))));
