@@ -94,6 +94,16 @@ describe("ProjectView", () => {
     expect(window.location.hash).toBe("#analyses/Climatology");
   });
 
+  it.each([
+    ["Analysing", [{ type: "Eligibility", status: "Completed" }, { type: "Species", status: "Pending" }]],
+    ["Not started", []],
+  ])("shows the report as %s before there is anything to write", async (label, analysis) => {
+    view(api(() => json(200, { success: true, data: { ...PROJECT, analysis, report_status: "" } })));
+    await screen.findByRole("heading", { level: 1, name: /Test Hills/ });
+    const band = within(document.querySelector<HTMLElement>(".dash-band")!);
+    expect(band.getByText("Report", { selector: "dt" }).parentElement).toHaveTextContent(label);
+  });
+
   it("never sends the client to the old page: no links into the backend's project view", async () => {
     view(api(() => json(200, { success: true, data: PROJECT })));
     await screen.findByRole("heading", { level: 1, name: /Test Hills/ });

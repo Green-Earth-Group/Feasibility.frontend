@@ -334,6 +334,14 @@ export function ProjectBody({
   );
 }
 
+/** Where the report stands, for the key figures. */
+function reportState(p: ProjectDetail): string {
+  if (p.reportReady) return "Ready";
+  if (p.reportStatus === "Generating") return "Being written";
+  if (p.analyses.some((a) => a.state === "running")) return "Analysing";
+  return p.analyses.every((a) => a.state === "not_started") ? "Not started" : "No PDF yet";
+}
+
 function Overview({
   project: p,
   verdict: v,
@@ -385,7 +393,7 @@ function Overview({
           unit={p.carbon ? "tCO₂e" : undefined}
           note={p.carbon ? `Between ${formatTonnes(p.carbon.low)} and ${formatTonnes(p.carbon.high)} t` : "After the carbon analysis"}
         />
-        <Figure label="Report" value={p.reportReady ? "Ready" : p.reportStatus === "Generating" ? "Being written" : "No PDF yet"} />
+        <Figure label="Report" value={reportState(p)} />
       </dl>
 
       <div className="dash-grid is-overview">

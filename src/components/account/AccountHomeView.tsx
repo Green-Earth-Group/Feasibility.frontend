@@ -87,7 +87,7 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
       menu={role}
       actions={
         // With no orders, the card on the page has this button.
-        orders.length > 0 && (
+        load.state === "ready" && orders.length === 0 ? undefined : (
           <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
             Start a new study
           </a>
