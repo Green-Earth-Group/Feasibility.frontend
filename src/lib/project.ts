@@ -65,8 +65,10 @@ export interface ProjectDetail {
   eligible: boolean | null;
   checks: Check[];
   reportStatus: string;
-  /** The report has been written (the backend keeps its PDF): it can be opened and downloaded. */
+  /** The latest report run completed: it can be opened and downloaded. */
   reportReady: boolean;
+  /** The PDF of an earlier report, kept while a newer run is unfinished or after it failed; null when there is none. */
+  earlierPdf: { madeAt: string } | null;
   /** Work is still going on (an analysis or the report): the page checks again later. */
   pending: boolean;
   analyses: AnalysisCard[];
@@ -187,6 +189,9 @@ function withSlopeUnit(text: string): string {
   return text.replace(/^(Average slope \()(-?\d+(?:\.\d+)?)(\))/, "$1$2°$3");
 }
 
+/** A report run that has not completed. A PDF on file then belongs to an earlier report. */
+const UNFINISHED_REPORT = new Set(["Pending", "Generating", "Failed"]);
+
 const FAILED_CHECK = /below|exceeds|not available/i;
 
 const WEIGHTS: Record<string, number> = { Climatology: 10, Species: 4, LULC: 2, Soil: 2, CarbonSequestration: 2, Eligibility: 1, Topography: 1 };
@@ -219,7 +224,9 @@ export function readProjectDetail(data: unknown): ProjectDetail {
   const carbonDoc = latest.get("CarbonSequestration");
   const cumulative = carbonDoc?.status === "Completed" ? obj(obj(carbonDoc.carbon_seq_stats).cumulative) : null;
   const reportStatus = str(d.report_status);
-  const reportReady = reportStatus === "Completed" || Boolean(str(d.report_pdf_key));
+  const hasPdf = Boolean(str(d.report_pdf_key));
+  const unfinished = UNFINISHED_REPORT.has(reportStatus);
+  const reportReady = reportStatus === "Completed" || (hasPdf && !unfinished);
   const method = obj(d.method);
 
   return {
@@ -250,8 +257,9 @@ export function readProjectDetail(data: unknown): ProjectDetail {
       .map((text) => ({ text, passed: !FAILED_CHECK.test(text) })),
     reportStatus,
     reportReady,
+    earlierPdf: hasPdf && unfinished ? { madeAt: str(d.report_pdf_generated_at) } : null,
     pending:
-      d.analyses_pending === true || reportStatus === "Generating" || analyses.some((a) => a.state === "running"),
+      d.analyses_pending === true || reportStatus === "Generating" || reportStatus === "Pending" || analyses.some((a) => a.state === "running"),
     analyses,
     eligibleHa: stats ? n(stats.eligible_area_ha) : null,
     eligiblePct: stats ? n(stats.eligible_pct) : null,

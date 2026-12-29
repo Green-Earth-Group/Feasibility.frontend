@@ -65,6 +65,31 @@ describe("readProjectDetail", () => {
   });
 });
 
+describe("report readiness", () => {
+  const read = (report: Record<string, unknown>) => {
+    const { reportReady, earlierPdf } = readProjectDetail({ _id: "x", analysis: [], ...report });
+    return { reportReady, earlierPdf };
+  };
+
+  it.each(["Failed", "Generating", "Pending"])("a PDF on file is an earlier report while the latest run is %s", (report_status) => {
+    expect(read({ report_status, report_pdf_key: "k", report_pdf_generated_at: "2026-10-13 19:16:44" })).toEqual({ reportReady: false, earlierPdf: { madeAt: "2026-10-13 19:16:44" } });
+    expect(read({ report_status })).toEqual({ reportReady: false, earlierPdf: null });
+  });
+
+  it("a completed report, or a PDF with no run recorded, is ready", () => {
+    expect(read({ report_status: "Completed", report_pdf_key: "k" })).toEqual({ reportReady: true, earlierPdf: null });
+    expect(read({ report_pdf_key: "k" })).toEqual({ reportReady: true, earlierPdf: null });
+  });
+
+  it.each([["Pending", true], ["Generating", true], ["Failed", false], ["Completed", false]])("keeps the page checking only while a report is owed: %s", (report_status, pending) => {
+    expect(readProjectDetail({ _id: "x", analysis: [], report_status }).pending).toBe(pending);
+  });
+
+  it("an earlier PDF whose date the API does not send is still offered", () => {
+    expect(read({ report_status: "Failed", report_pdf_key: "k" }).earlierPdf).toEqual({ madeAt: "" });
+  });
+});
+
 describe("readiness", () => {
   it("weights the analyses by how long they take, then the report", () => {
     const cards = readProjectDetail({}).analyses.map((a) => ({ ...a, state: "done" as const }));
