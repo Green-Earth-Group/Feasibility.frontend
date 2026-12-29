@@ -63,16 +63,15 @@ const view = (fetcher: typeof fetch) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("AccountHomeView", () => {
-  it("greets the account and sums up where its studies stand", async () => {
+  it("sums up where its studies stand", async () => {
     view(api(() => json(200, ORDERS)));
-    expect(await screen.findByRole("heading", { level: 1, name: "Welcome back, Jay" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
     const band = (await screen.findByText("Needs you", { selector: "dt" })).closest("dl")!;
     expect(band).toHaveTextContent("Needs you1");
     expect(band).toHaveTextContent("Analysing1");
     expect(band).toHaveTextContent("In expert review1");
     expect(band).toHaveTextContent("Reports ready1");
     expect(screen.queryByText("Gone")).toBeNull();
-    expect(screen.getByRole("link", { name: "See all your orders" })).toHaveAttribute("href", "/account/orders");
   });
 
   it("puts what needs the customer first, with its one next step", async () => {
@@ -182,10 +181,11 @@ describe("AccountHomeView with released figures (FET-85)", () => {
     expect(band).toHaveTextContent("Eligible area40 ha");
     expect(band).toHaveTextContent("71.4% of studied");
     expect(band).toHaveTextContent("Expected carbon9.2k tCO₂e");
-    expect(band).toHaveTextContent("Needs you1");
+    expect(screen.getByText("Needs you", { selector: ".dash-home-status dt" }).parentElement).toHaveTextContent("Needs you1");
     // The released reports are listed on /account/reports (the menu's Reports), not in a table here.
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByRole("link", { name: "See your reports" })).toHaveAttribute("href", "/account/reports");
+    expect(within(screen.getByRole("complementary", { name: "Menu" })).getByRole("link", { name: "Reports" })).toHaveAttribute("href", "/account/reports");
+    expect(screen.queryByRole("link", { name: "See your reports" })).toBeNull();
     expect(screen.getByRole("heading", { name: "Carbon outlook" })).toBeInTheDocument();
     expect(screen.getByText(/Cumulative removal across your released study, project year 1 to 20/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Eligibility" })).toBeInTheDocument();

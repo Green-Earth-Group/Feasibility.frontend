@@ -298,9 +298,8 @@ function Sidebar({ menu, current, account, support, privacyUrl }: { menu: Menu; 
     <aside className="dash-side" id="dash-menu" aria-label="Menu">
       <Link className="dash-logo" href={home} aria-label="Feasibility.Earth, overview">
         <Mark />
-        <span className="dash-wordmark">
-          feasibility<span>.earth</span>
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise; the link names it */}
+        <img className="dash-wordmark" src="/static/wordmark-on-dark.svg" alt="" />
       </Link>
 
       <div className="dash-account" title={account?.name || undefined}>

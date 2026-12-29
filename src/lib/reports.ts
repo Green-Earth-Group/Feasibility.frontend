@@ -13,7 +13,7 @@ export const FILTERS: { key: "all" | ReportBucket; label: string }[] = [
   { key: "Completed", label: "Ready" },
   { key: "Generating", label: "In progress" },
   { key: "Failed", label: "Failed" },
-  { key: "Not generated", label: "Not started" },
+  { key: "Not generated", label: "No PDF yet" },
 ];
 const BUCKETS: readonly string[] = FILTERS.map((f) => f.key).filter((k) => k !== "all");
 

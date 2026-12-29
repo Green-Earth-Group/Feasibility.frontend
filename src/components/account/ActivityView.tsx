@@ -82,7 +82,6 @@ export function ActivityView({ role, support, privacyUrl, fetcher }: ActivityVie
     <DashboardShell current="/account/activity" page="Activity" account={account} support={support} privacyUrl={privacyUrl} menu={role}>
       <div className="dash-head">
         <h1 className="dash-title">Activity</h1>
-        <p className="dash-sub">What happened to your orders and reports, newest first. Kept for a year.</p>
       </div>
 
       {load.state === "loading" && (
@@ -103,7 +102,7 @@ export function ActivityView({ role, support, privacyUrl, fetcher }: ActivityVie
 
       {load.state === "ready" && items.length === 0 && (
         <div className="dash-card dash-empty">
-          <p>Nothing yet. When you order a study, and when its report is released, it shows here.</p>
+          <p>No activity yet.</p>
         </div>
       )}
 
@@ -115,11 +114,10 @@ export function ActivityView({ role, support, privacyUrl, fetcher }: ActivityVie
               <ol className="dash-activity-list">
                 {day.lines.map((line) => (
                   <li key={line.id}>
-                    <span className="dash-activity-dot" aria-hidden="true" />
-                    <span className="dash-activity-text">{line.summary}</span>
                     <time className="dash-activity-time" dateTime={line.at ?? undefined}>
                       {line.at ? new Date(line.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : ""}
                     </time>
+                    <span>{line.summary}</span>
                   </li>
                 ))}
               </ol>

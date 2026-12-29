@@ -172,15 +172,17 @@ export function Markdown({ source, images = true, top = 2 }: { source: string; i
       blocks.push(
         <div key={k} className="md-table-wrap">
           <table className="md-table">
-            <thead>
-              <tr>
-                {head.map((h, c) => (
-                  <th key={c} scope="col" className={numeric[c] ? "is-num" : undefined}>
-                    {inline(h, `${k}h${c}`)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+            {head.some(Boolean) && (
+              <thead>
+                <tr>
+                  {head.map((h, c) => (
+                    <th key={c} scope="col" className={numeric[c] ? "is-num" : undefined}>
+                      {inline(h, `${k}h${c}`)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
             <tbody>
               {rows.map((r, ri) => (
                 <tr key={ri}>

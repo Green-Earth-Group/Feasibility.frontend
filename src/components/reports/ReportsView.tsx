@@ -45,7 +45,7 @@ const STATUS: Record<ReportBucket, { label: string; tone: string }> = {
   Completed: { label: "Ready", tone: "done" },
   Generating: { label: "In progress", tone: "running" },
   Failed: { label: "Failed", tone: "failed" },
-  "Not generated": { label: "Not started", tone: "not_started" },
+  "Not generated": { label: "No PDF yet", tone: "not_started" },
 };
 
 export function ReportsView({ support, privacyUrl, initialQuery = DEFAULT_REPORT_QUERY, fetcher, searchDelay = 300 }: ReportsViewProps) {
@@ -98,15 +98,9 @@ export function ReportsView({ support, privacyUrl, initialQuery = DEFAULT_REPORT
       account={account}
       support={support}
       privacyUrl={privacyUrl}
-      actions={
-        <Link className="dash-btn" href="/projects-list">
-          All projects
-        </Link>
-      }
     >
       <div className="dash-head">
         <h1 className="dash-title">Feasibility reports</h1>
-        <p className="dash-sub">{counts ? summary(counts) : "The report of each of your projects"}</p>
       </div>
 
       <form className="dash-toolbar" role="search" aria-label="Find a report" onSubmit={(e) => e.preventDefault()}>
@@ -173,7 +167,7 @@ export function ReportsView({ support, privacyUrl, initialQuery = DEFAULT_REPORT
           ) : (
             <div className="dash-card dash-empty">
               <h2 className="dash-card-title">No reports yet</h2>
-              <p>Each project gets its feasibility report once its analyses have finished. Add a project to start.</p>
+              <p>A project&apos;s report is written after its analyses finish.</p>
               <Link className="dash-btn is-solid" href="/projects/new">
                 New project
               </Link>
@@ -183,20 +177,13 @@ export function ReportsView({ support, privacyUrl, initialQuery = DEFAULT_REPORT
           <section className="dash-card" aria-label="Reports">
             <ReportTable rows={load.data.rows} fetcher={fetcher} />
             <div className="dash-list-foot">
-              <span className="dash-muted dash-range">{range(load.data)}</span>
+              {load.data.totalPages > 1 && <span className="dash-muted dash-range">{range(load.data)}</span>}
               <Pager page={load.data.page} totalPages={load.data.totalPages} onPage={(page) => setQuery((q) => ({ ...q, page }))} />
             </div>
           </section>
         ))}
     </DashboardShell>
   );
-}
-
-/** "4 of 12 reports ready"; "No projects yet" when there are none. */
-export function summary(counts: ReportPage["counts"]): string {
-  if (!counts.all) return "No projects yet";
-  const noun = counts.all === 1 ? "report" : "reports";
-  return `${formatNumber(counts.Completed)} of ${formatNumber(counts.all)} ${noun} ready`;
 }
 
 /** "21–40 of 57". */
@@ -216,7 +203,7 @@ function describeFilters(q: ReportQuery): string {
 function ReportTable({ rows, fetcher }: { rows: ReportRow[]; fetcher?: typeof fetch }) {
   return (
     <div className="dash-table-wrap">
-      <table className="dash-table is-projects is-list is-reports">
+      <table className="dash-table is-projects is-list is-reports is-plain">
         <thead>
           <tr>
             <th scope="col">Project</th>
@@ -261,15 +248,13 @@ function ReportTable({ rows, fetcher }: { rows: ReportRow[]; fetcher?: typeof fe
   );
 }
 
-/** What a row offers: the PDF of a ready report; otherwise the project's page, where its report is made. */
+/** What a row offers: the PDF of a ready report; otherwise the project's Report tab, where it is read or written. */
 function RowAction({ row, fetcher }: { row: ReportRow; fetcher?: typeof fetch }) {
-  const href = `/project/${encodeURIComponent(row.id)}`;
   if (row.bucket === "Completed") return <DownloadPdf projectId={row.id} projectName={row.name} fetcher={fetcher} />;
   if (row.bucket === "Generating") return <span className="dash-muted">Being written…</span>;
-  const label = row.bucket === "Failed" ? "Try again" : "Generate";
   return (
-    <Link className="dash-btn is-small" href={href} aria-label={`${label}: the report of ${row.name}`}>
-      {label}
+    <Link className="dash-btn is-small" href={`/project/${encodeURIComponent(row.id)}#report`} aria-label={`Open the report of ${row.name}`}>
+      Open
     </Link>
   );
 }

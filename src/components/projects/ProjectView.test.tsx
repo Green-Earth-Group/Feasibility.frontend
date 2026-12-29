@@ -81,6 +81,19 @@ describe("ProjectView", () => {
     expect(screen.getByRole("tab", { name: /Analyses/ })).toHaveTextContent("1/7");
   });
 
+  it("says which analyses failed, and never claims the report is unwritten when it only lacks a PDF", async () => {
+    const types = ["Eligibility", "Topography", "LULC", "Soil", "CarbonSequestration"].map((type) => ({ type, status: "Completed" }));
+    const analysis = [...types, { type: "Climatology", status: "Failed" }, { type: "Species", status: "Failed" }];
+    view(api(() => json(200, { success: true, data: { ...PROJECT, analysis, report_status: "" } })));
+    expect(await screen.findByText("Climate and Species did not finish.")).toBeInTheDocument();
+    expect(screen.queryByText(/analyses are done/)).toBeNull();
+    expect(screen.getByText("No PDF yet")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to the report" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Write the report" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Open Climate" }));
+    expect(window.location.hash).toBe("#analyses/Climatology");
+  });
+
   it("never sends the client to the old page: no links into the backend's project view", async () => {
     view(api(() => json(200, { success: true, data: PROJECT })));
     await screen.findByRole("heading", { level: 1, name: /Test Hills/ });

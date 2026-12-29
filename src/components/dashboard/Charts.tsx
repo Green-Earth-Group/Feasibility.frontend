@@ -21,7 +21,8 @@ import {
 
 // ── Eligibility: one bar split by area ────────────────────────────────────────────────────────────────────────
 
-export function AreaSplit({ eligible, notEligible, notAssessed }: { eligible: number; notEligible: number; notAssessed: number }) {
+/** ``lead``: the eligible share in words above the bar; off where the page already states it. */
+export function AreaSplit({ eligible, notEligible, notAssessed, lead = true }: { eligible: number; notEligible: number; notAssessed: number; lead?: boolean }) {
   const total = eligible + notEligible + notAssessed;
   const parts = [
     { key: "eligible", label: "Eligible", value: eligible },
@@ -32,9 +33,11 @@ export function AreaSplit({ eligible, notEligible, notAssessed }: { eligible: nu
   const starts = parts.map((_, i) => parts.slice(0, i).reduce((t, p) => t + p.value, 0));
   return (
     <div className="dash-split">
-      <p className="dash-split-lead">
-        <span className="dash-split-pct">{formatPct(share)}</span> of {formatNumber(total)} ha screened is eligible
-      </p>
+      {lead && (
+        <p className="dash-split-lead">
+          <span className="dash-split-pct">{formatPct(share)}</span> of {formatNumber(total)} ha screened is eligible
+        </p>
+      )}
       <svg
         viewBox="0 0 300 14"
         preserveAspectRatio="none"
@@ -70,32 +73,29 @@ const STATE_ORDER: StepState[] = ["done", "running", "failed", "not_started"];
 export function StepProgress({ steps, projects }: { steps: StepSummary[]; projects: number }) {
   const total = Math.max(projects, 1);
   return (
-    <div className="dash-steps">
-      <ul className="dash-steps-list">
-        {steps.map((s) => {
-          const counts: Record<StepState, number> = { done: s.done, running: s.running, failed: s.failed, not_started: s.notStarted };
-          const starts = STATE_ORDER.map((_, i) => STATE_ORDER.slice(0, i).reduce((t, st) => t + counts[st], 0));
-          const said = STATE_ORDER.filter((st) => counts[st] > 0).map((st) => `${counts[st]} ${STATE_LABELS[st].toLowerCase()}`);
-          return (
-            <li key={s.key}>
-              <span className="dash-steps-name">{s.label}</span>
-              <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="dash-steps-bar" role="img" aria-label={`${s.label}: ${said.join(", ") || "no projects"}`}>
-                <rect x="0" y="0" width="100" height="8" className="dash-track" />
-                {STATE_ORDER.map((st, i) =>
-                  counts[st] > 0 && st !== "not_started" ? (
-                    <rect key={st} x={(starts[i] / total) * 100} y="0" width={(counts[st] / total) * 100} height="8" className={`dash-fill is-${st}`} />
-                  ) : null,
-                )}
-              </svg>
-              <span className="dash-steps-count">
-                {s.done}/{projects}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <StateKey />
-    </div>
+    <ul className="dash-steps-list">
+      {steps.map((s) => {
+        const counts: Record<StepState, number> = { done: s.done, running: s.running, failed: s.failed, not_started: s.notStarted };
+        const starts = STATE_ORDER.map((_, i) => STATE_ORDER.slice(0, i).reduce((t, st) => t + counts[st], 0));
+        const said = STATE_ORDER.filter((st) => counts[st] > 0).map((st) => `${counts[st]} ${STATE_LABELS[st].toLowerCase()}`);
+        return (
+          <li key={s.key}>
+            <span className="dash-steps-name">{s.label}</span>
+            <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="dash-steps-bar" role="img" aria-label={`${s.label}: ${said.join(", ") || "no projects"}`}>
+              <rect x="0" y="0" width="100" height="8" className="dash-track" />
+              {STATE_ORDER.map((st, i) =>
+                counts[st] > 0 && st !== "not_started" ? (
+                  <rect key={st} x={(starts[i] / total) * 100} y="0" width={(counts[st] / total) * 100} height="8" className={`dash-fill is-${st}`} />
+                ) : null,
+              )}
+            </svg>
+            <span className="dash-steps-count">
+              {s.done}/{projects}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -112,9 +112,9 @@ export function SoilResults({ doc }: ResultProps) {
         <Stats
           items={[
             { label: "Average soil carbon", value: fixed(sc.mean_soc_g_kg, 1, " g/kg"), note: `Median ${fixed(sc.median_soc_g_kg, 1, " g/kg")}` },
-            { label: "Carbon stock", value: fixed(sc.carbon_stock_mean_mg_ha, 1, " t C/ha"), note: "Average per hectare", tone: "teal" },
-            { label: "As CO₂ equivalent", value: fixed(sc.co2e_mean_mg_ha, 1, " t CO₂e/ha"), note: "Average per hectare" },
-            { label: "Range", value: `${fixed(sc.min_soc_g_kg, 1)}–${fixed(sc.max_soc_g_kg, 1, " g/kg")}`, note: "Lowest to highest" },
+            { label: "Carbon stock", value: fixed(sc.carbon_stock_mean_mg_ha, 1, " t C/ha"), tone: "teal" },
+            { label: "As CO₂ equivalent", value: fixed(sc.co2e_mean_mg_ha, 1, " t CO₂e/ha") },
+            { label: "Range", value: `${fixed(sc.min_soc_g_kg, 1)}–${fixed(sc.max_soc_g_kg, 1, " g/kg")}` },
             { label: "Variation", value: `± ${fixed(sc.std_dev_g_kg, 1, " g/kg")}`, note: "Standard deviation" },
             { label: "Most common class", value: str(socDominant.label, "—"), note: `${fixed(socDominant.pct, 1, "%")} of the area` },
           ]}

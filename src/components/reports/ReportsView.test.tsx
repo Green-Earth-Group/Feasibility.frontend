@@ -56,9 +56,8 @@ describe("ReportsView", () => {
     expect(hills).toHaveTextContent("1 Dec 2026");
     expect(screen.getByRole("button", { name: "Download the PDF of Test Hills" })).toBeInTheDocument();
     expect(screen.getByText("Test Valley").closest("tr")).toHaveTextContent("Being written…");
-    expect(screen.getByRole("link", { name: "Try again: the report of Test Ridge" })).toHaveAttribute("href", "/project/p3");
-    expect(screen.getByRole("link", { name: "Generate: the report of Test Plain" })).toHaveAttribute("href", "/project/p4");
-    expect(screen.getByText("1 of 4 reports ready")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open the report of Test Ridge" })).toHaveAttribute("href", "/project/p3#report");
+    expect(screen.getByRole("link", { name: "Open the report of Test Plain" })).toHaveAttribute("href", "/project/p4#report");
     expect(screen.getByRole("button", { name: /Failed/ })).toHaveTextContent("1");
   });
 
@@ -127,6 +126,5 @@ describe("ReportsView", () => {
   it("invites a first project when there are none", async () => {
     view(api((path) => (path === LIST ? page([], { counts: { all: 0, Completed: 0, Generating: 0, Failed: 0, "Not generated": 0 } }) : undefined)));
     expect(await screen.findByRole("heading", { name: "No reports yet" })).toBeInTheDocument();
-    expect(screen.getByText("No projects yet")).toBeInTheDocument();
   });
 });

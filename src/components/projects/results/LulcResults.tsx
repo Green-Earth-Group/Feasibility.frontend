@@ -241,7 +241,7 @@ export function LulcResults({ doc }: ResultProps) {
           items={[
             { label: "Main land cover", value: str(dominant.label, "—"), note: n(dominant.pct) !== null ? `${fixed(dominant.pct, 1, "%")} of the area` : undefined },
             { label: "Total area", value: ha(stats.total_area_ha) },
-            { label: "Land-cover types", value: String(latest.length), note: "found on the site" },
+            { label: "Land-cover types", value: String(latest.length) },
           ]}
         />
         {latest.length ? <CoverBars rows={latest} colour={colour} dp={1} /> : <Note>No land-cover figures in this analysis.</Note>}

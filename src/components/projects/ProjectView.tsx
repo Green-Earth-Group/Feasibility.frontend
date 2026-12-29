@@ -350,12 +350,9 @@ function Overview({
   return (
     <div className="dash-overview">
       <section className={`dash-verdict is-${v.tone}`} aria-labelledby="verdict-title">
-        <svg className="dash-verdict-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          {v.tone === "good" ? <path d="M5 12.5l4.5 4.5L19 7.5" /> : v.tone === "bad" ? <path d="M12 7v6M12 16.5v.5" /> : <path d="M12 7v5l3 2" />}
-        </svg>
         <div>
           <h2 id="verdict-title">{v.title}</h2>
-          <p>{v.text}</p>
+          {p.checks.length === 0 && <p>{v.text}</p>}
           {p.checks.length > 0 && (
             <ul className="dash-check-list">
               {p.checks.map((c) => (
@@ -374,14 +371,13 @@ function Overview({
         </div>
       </section>
 
-      <dl className="dash-band is-four" aria-label="Key figures">
-        <Figure label="Total area" value={formatNumber(p.hectares)} unit="ha" note="Inside the boundary" />
+      <dl className="dash-band is-four is-plain" aria-label="Key figures">
+        <Figure label="Total area" value={formatNumber(p.hectares)} unit="ha" />
         <Figure
           label="Eligible for credits"
           value={p.eligibleHa === null ? "—" : formatNumber(p.eligibleHa)}
           unit={p.eligibleHa === null ? undefined : "ha"}
           note={p.eligiblePct === null ? "After the eligibility analysis" : `${formatPct(p.eligiblePct)} of the area`}
-          meter={p.eligiblePct ?? undefined}
         />
         <Figure
           label="Expected carbon"
@@ -389,18 +385,15 @@ function Overview({
           unit={p.carbon ? "tCO₂e" : undefined}
           note={p.carbon ? `Between ${formatTonnes(p.carbon.low)} and ${formatTonnes(p.carbon.high)} t` : "After the carbon analysis"}
         />
-        <Figure label="Report" value={p.reportReady ? "Ready" : `${p.progress}%`} note={p.reportReady ? "Read or download it" : "Readiness"} meter={p.progress} />
+        <Figure label="Report" value={p.reportReady ? "Ready" : p.reportStatus === "Generating" ? "Being written" : "No PDF yet"} />
       </dl>
 
       <div className="dash-grid is-overview">
         <section className="dash-card" aria-labelledby="progress-title">
           <div className="dash-card-head">
             <h2 id="progress-title" className="dash-card-title">
-              The study
+              Analyses
             </h2>
-            <button type="button" className="dash-link dash-plain" onClick={() => onOpen("analyses")}>
-              All analyses
-            </button>
           </div>
           <ol className="dash-study">
             {p.analyses.map((a) => (
@@ -408,7 +401,7 @@ function Overview({
                 <button type="button" onClick={() => onOpen("analyses", a.key)}>
                   <span className={`dash-dot is-${a.state}`} aria-hidden="true" />
                   <span className="dash-study-name">{a.title}</span>
-                  <span className="dash-study-value">{a.metrics[0]?.value ?? STATE_LABELS[a.state]}</span>
+                  <span className="dash-study-value">{a.metrics[0] ? `${a.metrics[0].label}: ${a.metrics[0].value}` : STATE_LABELS[a.state]}</span>
                   <span className="fe-visually-hidden">, {STATE_LABELS[a.state]}</span>
                 </button>
               </li>
@@ -427,7 +420,7 @@ function Overview({
   );
 }
 
-function NextStep({ project: p, onOpen, support, released }: { project: ProjectDetail; onOpen: (tab: TabKey) => void; support: string; released: boolean }) {
+function NextStep({ project: p, onOpen, support, released }: { project: ProjectDetail; onOpen: (tab: TabKey, analysis?: AnalysisKey) => void; support: string; released: boolean }) {
   if (released) {
     return (
       <>
@@ -441,33 +434,40 @@ function NextStep({ project: p, onOpen, support, released }: { project: ProjectD
       </>
     );
   }
-  const running = p.analyses.some((a) => a.state === "running");
-  if (running) {
+  if (p.analyses.some((a) => a.state === "running")) {
     return <p className="dash-card-sub">The analyses are running. Most finish within the hour; this page updates by itself.</p>;
   }
-  if (p.reportReady) {
-    return (
-      <>
-        <p className="dash-card-sub">Your feasibility report is ready to read and share.</p>
-        <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
-          Go to the report
-        </button>
-        {p.eligible === false && (
-          <p className="dash-card-sub">
-            Not what you hoped? <a href={`mailto:${support}?subject=${encodeURIComponent(`About ${p.name}`)}`}>Talk to our team</a> about the options.
-          </p>
-        )}
-      </>
-    );
-  }
+  const failed = p.analyses.filter((a) => a.state === "failed");
+  const settled = p.analyses.every((a) => a.state === "done" || a.state === "failed");
   return (
     <>
-      <p className="dash-card-sub">The analyses are done. Write the feasibility report next.</p>
-      <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
-        Write the report
-      </button>
+      {failed.length > 0 && (
+        <>
+          <p className="dash-card-sub">{failedLine(failed.map((a) => a.title))}</p>
+          <button type="button" className="dash-btn" onClick={() => onOpen("analyses", failed[0].key)}>
+            Open {failed[0].title}
+          </button>
+        </>
+      )}
+      {p.reportReady || settled ? (
+        // Without a PDF the report may still be written (its render failed): its tab shows the text, or the form.
+        <>
+          {p.reportReady ? <p className="dash-card-sub">Your report is ready.</p> : failed.length === 0 && <p className="dash-card-sub">The analyses are done.</p>}
+          <button type="button" className="dash-btn is-solid" onClick={() => onOpen("report")}>
+            Go to the report
+          </button>
+        </>
+      ) : (
+        <p className="dash-card-sub">Some analyses have not started yet.</p>
+      )}
     </>
   );
+}
+
+/** "Climate did not finish." / "Climate and Species did not finish." */
+function failedLine(titles: string[]): string {
+  const names = titles.length > 1 ? `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}` : titles[0];
+  return `${names} did not finish.`;
 }
 
 function Analyses({
@@ -509,7 +509,7 @@ function Analyses({
             <h2 id="analysis-title" className="dash-card-title">
               {a.title}
             </h2>
-            <p className="dash-card-sub">{[a.sub, a.updatedAt && `updated ${formatDate(a.updatedAt)}`].filter(Boolean).join(" · ")}</p>
+            {a.updatedAt && <p className="dash-card-sub">Updated {formatDate(a.updatedAt)}</p>}
           </div>
           <span className={`dash-status is-${a.state}`}>{STATE_LABELS[a.state]}</span>
         </div>
@@ -587,22 +587,12 @@ function About({ project: p, support, contact = true }: { project: ProjectDetail
         <h2 id="contact-title" className="dash-card-title">
           Contact
         </h2>
-        <div className="dash-contact">
-          <span className="dash-avatar is-light" aria-hidden="true">
-            {initials(p.contact.name)}
-          </span>
-          <div>
-            <p className="dash-contact-name">{p.contact.name || "—"}</p>
-            {p.contact.title && <p className="dash-card-sub">{p.contact.title}</p>}
-          </div>
-        </div>
         <dl className="dash-details">
+          <Detail label="Name" value={p.contact.name} />
+          <Detail label="Role" value={p.contact.title} />
           <Detail label="Email" value={p.contact.email} />
           <Detail label="Phone" value={p.contact.phone} />
         </dl>
-        <p className="dash-card-sub dash-contact-help">
-          Questions about this study? <a href={`mailto:${support}`}>Email our team</a>.
-        </p>
       </section>
       ) : (
         <section className="dash-card" aria-labelledby="questions-title">
@@ -618,7 +608,7 @@ function About({ project: p, support, contact = true }: { project: ProjectDetail
   );
 }
 
-function Figure({ label, value, unit, note, meter }: { label: string; value: string; unit?: string; note?: string; meter?: number }) {
+function Figure({ label, value, unit, note }: { label: string; value: string; unit?: string; note?: string }) {
   return (
     <div className="dash-figure">
       <dt>{label}</dt>
@@ -626,14 +616,6 @@ function Figure({ label, value, unit, note, meter }: { label: string; value: str
         {value}
         {unit && <span> {unit}</span>}
       </dd>
-      {meter !== undefined && (
-        <dd className="dash-figure-meter" aria-hidden="true">
-          <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="dash-meter">
-            <rect x="0" y="0" width="100" height="4" className="dash-track" />
-            <rect x="0" y="0" width={Math.min(Math.max(meter, 0), 100)} height="4" className="dash-fill is-eligible" />
-          </svg>
-        </dd>
-      )}
       {note && <dd className="dash-figure-note">{note}</dd>}
     </div>
   );
@@ -646,17 +628,5 @@ function Detail({ label, value, wide }: { label: string; value: string; wide?: b
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>
-  );
-}
-
-function initials(name: string): string {
-  return (
-    name
-      .split(/\s+/)
-      .filter(Boolean)
-      .map((w) => w[0])
-      .join("")
-      .slice(0, 2)
-      .toUpperCase() || "—"
   );
 }
