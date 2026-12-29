@@ -429,15 +429,15 @@ export function CarbonResults({ doc }: ResultProps) {
         title={years !== null ? `Carbon removed over ${num(years)} years` : "Carbon removed"}
         sub={
           <>
-            Cumulative removals over the projection, in tonnes of CO₂ equivalent. <Tag tone="teal">{modelLabel}</Tag>
+            <Tag tone="teal">{modelLabel}</Tag>
           </>
         }
       >
         <Stats
           items={[
-            { label: "Low", value: num(low, T), note: "Cautious case" },
-            { label: "Expected", value: num(avg, T), note: "Central case", tone: "teal" },
-            { label: "High", value: num(high, T), note: "Optimistic case" },
+            { label: "Low", value: num(low, T) },
+            { label: "Expected", value: num(avg, T), tone: "teal" },
+            { label: "High", value: num(high, T) },
           ]}
         />
         <Stats
@@ -452,7 +452,7 @@ export function CarbonResults({ doc }: ResultProps) {
                 ]
               : []),
             { label: "Area", value: ha(s.area_ha), note: areaSource ? `From ${areaSource}` : undefined },
-            { label: "Projection", value: years !== null ? `${num(years)} years` : "—", note: modelLabel },
+            { label: "Projection", value: years !== null ? `${num(years)} years` : "—" },
           ]}
         />
       </ResultSection>
@@ -463,7 +463,7 @@ export function CarbonResults({ doc }: ResultProps) {
       {isUS && <UserSpecies s={s} />}
 
       {records.length > 0 && (
-        <ResultSection title="Cumulative removals" sub="The expected path, with the range between the low and high cases shaded.">
+        <ResultSection title="Cumulative removals">
           <LineChart
             title="Cumulative carbon removals by year, with the low to high range"
             labels={labels}
@@ -479,7 +479,7 @@ export function CarbonResults({ doc }: ResultProps) {
       )}
 
       {records.length > 0 && (
-        <ResultSection title="Removals each year" sub="CO₂e removed per hectare in each year of the projection.">
+        <ResultSection title="Removals each year">
           <LineChart
             title="Annual removals per hectare by year, with the low to high range"
             labels={labels}
@@ -504,7 +504,7 @@ export function CarbonResults({ doc }: ResultProps) {
 
       {records.length > 0 && <YearTable records={records} />}
 
-      <ResultSection title="Site and sources" sub="Where the site sits and where the figures come from.">
+      <ResultSection title="Site and sources">
         <Facts items={ecoItems} />
         {ecoItems.every((i) => !i.value) && <Note>No site details recorded for this study.</Note>}
       </ResultSection>

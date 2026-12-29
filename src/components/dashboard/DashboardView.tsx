@@ -59,8 +59,6 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
     void refresh();
   }, [refresh]);
 
-  const firstName = account?.name.split(" ")[0];
-
   return (
     <DashboardShell
       current="/dashboard"
@@ -71,7 +69,7 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
       actions={
         <>
           <a className="dash-btn is-quiet" href={`mailto:${support}?subject=${encodeURIComponent("Question about my feasibility study")}`}>
-            Talk to an expert
+            Email us
           </a>
           <Link className="dash-btn is-solid" href="/projects/new">
             <IconPlus /> New project
@@ -80,8 +78,7 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
       }
     >
       <div className="dash-head">
-        <h1 className="dash-title">{firstName ? `Welcome back, ${firstName}` : "Overview"}</h1>
-        <p className="dash-sub">{load.state === "ready" ? summary(load.data) : "Where your feasibility studies stand"}</p>
+        <h1 className="dash-title">Overview</h1>
       </div>
 
       {load.state === "loading" && <Skeleton />}
@@ -93,32 +90,23 @@ export function DashboardView({ support, privacyUrl, fetcher }: DashboardViewPro
           </button>
         </div>
       )}
-      {load.state === "ready" && (load.data.projects === 0 ? <Empty support={support} /> : <Overview data={load.data} support={support} />)}
+      {load.state === "ready" && (load.data.projects === 0 ? <Empty /> : <Overview data={load.data} />)}
     </DashboardShell>
   );
 }
 
-/** The header's one-line summary: "2 projects · 549 ha screened · 60% eligible · 1 report ready". */
-export function summary(d: DashboardData): string {
-  const parts = [`${d.projects} ${d.projects === 1 ? "project" : "projects"}`, `${formatNumber(d.assessedHa)} ha screened`];
-  if (d.eligibleHa + d.notEligibleHa > 0) parts.push(`${formatPct(d.eligiblePct)} eligible`);
-  parts.push(`${d.reportsReady} ${d.reportsReady === 1 ? "report" : "reports"} ready`);
-  return parts.join(" · ");
-}
-
-function Overview({ data, support }: { data: DashboardData; support: string }) {
+function Overview({ data }: { data: DashboardData }) {
   const perHa = data.eligibleHa > 0 ? data.carbon.avg / data.eligibleHa : 0;
   return (
     <>
-      <dl className="dash-band">
-        <Figure label="Projects" value={formatNumber(data.projects)} note={`${formatNumber(data.analyses)} analyses completed`} />
+      <dl className="dash-band is-plain">
+        <Figure label="Projects" value={formatNumber(data.projects)} />
         <Figure label="Area screened" value={formatNumber(data.assessedHa)} unit="ha" />
         <Figure
           label="Eligible area"
           value={formatNumber(data.eligibleHa)}
           unit="ha"
           note={data.assessedHa > 0 ? `${formatPct(data.eligiblePct)} of screened` : undefined}
-          meter={data.assessedHa > 0 ? Math.min(data.eligiblePct, 100) : undefined}
         />
         <Figure
           label="Expected carbon"
@@ -130,21 +118,19 @@ function Overview({ data, support }: { data: DashboardData; support: string }) {
       </dl>
 
       <div className="dash-grid is-main">
-        <div className="dash-stack">
+        <div className="dash-stack is-pair">
           <Projects data={data} />
           <CarbonOutlook points={data.carbonByYear} />
         </div>
         <div className="dash-stack is-side">
-          <Section title="Study progress" sub="Each analysis step, across your projects">
+          <Section title="Study progress">
             <StepProgress steps={data.steps} projects={data.projects} />
           </Section>
-          <Section title="Eligibility" sub="By area, from each project's latest analysis">
-            <AreaSplit eligible={data.eligibleHa} notEligible={data.notEligibleHa} notAssessed={data.notAssessedHa} />
+          <Section title="Eligibility">
+            <AreaSplit eligible={data.eligibleHa} notEligible={data.notEligibleHa} notAssessed={data.notAssessedHa} lead={false} />
           </Section>
         </div>
       </div>
-
-      <Actions support={support} />
     </>
   );
 }
@@ -162,7 +148,7 @@ function Projects({ data }: { data: DashboardData }) {
       }
     >
       <div className="dash-table-wrap">
-        <table className="dash-table is-projects">
+        <table className="dash-table is-projects is-plain">
           <thead>
             <tr>
               <th scope="col">Project</th>
@@ -270,49 +256,15 @@ export function CarbonOutlook({
   );
 }
 
-function Actions({ support }: { support: string }) {
+function Empty() {
   return (
-    <ul className="dash-actions" aria-label="Next steps">
-      <li>
-        <span>
-          <strong>Screen a new area.</strong> Upload a boundary; we check eligibility, carbon and risk.
-        </span>
-        <Link className="dash-btn is-solid is-small" href="/projects/new">
-          New project
-        </Link>
-      </li>
-      <li>
-        <span>
-          <strong>Your reports.</strong> Read, download and share them.
-        </span>
-        <a className="dash-btn is-small" href="/reports">
-          View reports
-        </a>
-      </li>
-      <li>
-        <span>
-          <strong>Questions on a result?</strong> Our team will help.
-        </span>
-        <a className="dash-btn is-small" href={`mailto:${support}`}>
-          Email us
-        </a>
-      </li>
-    </ul>
-  );
-}
-
-function Empty({ support }: { support: string }) {
-  return (
-    <>
-      <div className="dash-card dash-empty">
-        <h2 className="dash-card-title">No projects yet</h2>
-        <p>Upload your first project boundary. Your overview fills in as the eligibility, land use, soil, climate, species and carbon analyses finish.</p>
-        <Link className="dash-btn is-solid" href="/projects/new">
-          New project
-        </Link>
-      </div>
-      <Actions support={support} />
-    </>
+    <div className="dash-card dash-empty">
+      <h2 className="dash-card-title">No projects yet</h2>
+      <p>Upload a project boundary to start your first study.</p>
+      <Link className="dash-btn is-solid" href="/projects/new">
+        New project
+      </Link>
+    </div>
   );
 }
 

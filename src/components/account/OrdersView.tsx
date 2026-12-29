@@ -20,9 +20,9 @@ import {
 
 /**
  * GET /account/orders: the signed-in account's orders (studies bought), for a client in their workspace and for a
- * customer, who has no other page. Three figures on top (what needs the customer, what is being worked on, the
- * reports ready), a filter by those groups, and one table row per order: where it stands, how far along, and its one
- * next step (on to payment, or its own page). The orders come from GET /api/account/orders, which reads only this
+ * customer, who has no other page. A filter by group with its counts (what needs the customer, what is being worked
+ * on, the reports ready), and one table row per order: where it stands, how far along, and its one next step (on to
+ * payment, or its own page). The orders come from GET /api/account/orders, which reads only this
  * account's orders (ISO/IEC 27001:2022 A.5.15) and only whitelisted fields (GDPR Art. 5(1)(c)); the email shown is
  * the account's own.
  */
@@ -75,14 +75,15 @@ export function OrdersView({ role, support, privacyUrl, fetcher }: OrdersViewPro
       privacyUrl={privacyUrl}
       menu={role}
       actions={
-        <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
-          Start a new study
-        </a>
+        load.state === "ready" && orders.length === 0 ? undefined : (
+          <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
+            Start a new study
+          </a>
+        )
       }
     >
       <div className="dash-head">
         <h1 className="dash-title">Your orders</h1>
-        <p className="dash-sub">{account?.email ? `Signed in as ${account.email}` : "The feasibility studies you ordered"}</p>
       </div>
 
       {load.state === "loading" && (
@@ -105,7 +106,7 @@ export function OrdersView({ role, support, privacyUrl, fetcher }: OrdersViewPro
       {load.state === "ready" && orders.length === 0 && (
         <div className="dash-card dash-empty">
           <h2 className="dash-card-title">No orders yet</h2>
-          <p>Order an Eligibility Check or a Full Feasibility Study for your project. We analyse the land, an expert reviews it, and the report is yours to download.</p>
+          <p>Order an Eligibility Check or a Full Feasibility Study.</p>
           <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
             Start a study
           </a>
@@ -114,12 +115,6 @@ export function OrdersView({ role, support, privacyUrl, fetcher }: OrdersViewPro
 
       {load.state === "ready" && orders.length > 0 && (
         <>
-          <dl className="dash-band is-three dash-orders-band">
-            <Figure label="Needs you" value={counts.needs} note={counts.needs ? "Payment or details to finish" : "Nothing waiting on you"} attention={counts.needs > 0} />
-            <Figure label="In progress" value={counts.progress} note="Analysis and expert review" />
-            <Figure label="Reports ready" value={counts.ready} note="Open the order to download" />
-          </dl>
-
           <div className="dash-filters" role="group" aria-label="Show orders">
             <button type="button" className="dash-filter" aria-pressed={show === "all"} onClick={() => setShow("all")}>
               All <span className="dash-filter-n">{orders.length}</span>
@@ -145,28 +140,14 @@ export function OrdersView({ role, support, privacyUrl, fetcher }: OrdersViewPro
           )}
         </>
       )}
-
-      <p className="dash-orders-help">
-        Need help with an order? Reply to any of our emails or write to <a href={`mailto:${support}`}>{support}</a>.
-      </p>
     </DashboardShell>
-  );
-}
-
-function Figure({ label, value, note, attention = false }: { label: string; value: number; note: string; attention?: boolean }) {
-  return (
-    <div className={`dash-figure${attention ? " is-attention" : ""}`}>
-      <dt>{label}</dt>
-      <dd className="dash-figure-value">{value}</dd>
-      <dd className="dash-figure-note">{note}</dd>
-    </div>
   );
 }
 
 function OrderTable({ orders }: { orders: OrderCard[] }) {
   return (
     <div className="dash-table-wrap">
-      <table className="dash-table is-list is-orders">
+      <table className="dash-table is-list is-orders is-plain">
         <thead>
           <tr>
             <th scope="col">Project</th>
@@ -209,10 +190,6 @@ function OrderRow({ order: o }: { order: OrderCard }) {
           {stage && <span className={`dash-chip is-${stage.tone}`}>{stage.label}</span>}
           {step !== null && (
             <span className="dash-order-progress">
-              <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="dash-meter" aria-hidden="true">
-                <rect x="0" y="0" width="100" height="6" className="dash-track" />
-                <rect x="0" y="0" width={(step / RAIL.length) * 100} height="6" className="dash-fill is-eligible" />
-              </svg>
               <span className="dash-order-step">
                 Step {step} of {RAIL.length}
               </span>

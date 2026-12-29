@@ -199,7 +199,7 @@ export function EligibilityResults({ doc }: ResultProps) {
           items={[
             { label: "Eligible land", value: ha(s.eligible_area_ha), note: `${pct(n(s.eligible_pct) ?? 0)} of the site`, tone: "teal" },
             { label: "Not eligible", value: ha(s.non_eligible_area_ha), note: `${pct(n(s.non_eligible_pct) ?? 0)} of the site`, tone: "orange" },
-            { label: "Total area assessed", value: ha(s.total_area_ha), note: "The whole project boundary" },
+            { label: "Total area assessed", value: ha(s.total_area_ha) },
           ]}
         />
       </ResultSection>

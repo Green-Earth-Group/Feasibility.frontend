@@ -30,13 +30,12 @@ const view = (fetcher: typeof fetch, role: "client" | "customer" = "client") =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("OrdersView", () => {
-  it("sums up the orders, then lists each with where it stands and its next step", async () => {
+  it("counts the orders once, in the filters, and lists each with where it stands and its next step", async () => {
     view(api(() => json(200, ORDERS)));
     const table = await screen.findByRole("table");
-    const band = screen.getByText("Needs you", { selector: "dt" }).closest("dl")!;
-    expect(band).toHaveTextContent("Needs you1");
-    expect(band).toHaveTextContent("In progress1");
-    expect(band).toHaveTextContent("Reports ready0");
+    const filters = screen.getByRole("group", { name: "Show orders" });
+    expect(filters).toHaveTextContent("All 2Needs you 1In progress 1Reports ready 0");
+    expect(screen.getAllByText(/Needs you/)).toHaveLength(1);
     const [river, hills] = within(table).getAllByRole("row").slice(1);
     expect(river).toHaveTextContent("River Plot");
     expect(river).toHaveTextContent("Awaiting payment");
@@ -49,7 +48,6 @@ describe("OrdersView", () => {
     expect(hills).toHaveTextContent("Expert review");
     expect(hills).toHaveTextContent("Step 3 of 4");
     expect(within(hills).getByRole("link", { name: /View order/ })).toHaveAttribute("href", `/account/orders/${PAID}`);
-    expect(await screen.findByText("Signed in as jay@example.org")).toBeInTheDocument();
   });
 
   it("filters the orders by group, and offers Refunded only when there are some", async () => {
@@ -70,6 +68,7 @@ describe("OrdersView", () => {
     view(api(() => json(200, [])));
     expect(await screen.findByRole("heading", { name: "No orders yet" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Start a study" })).toHaveAttribute("href", "/?study=");
+    expect(screen.queryByRole("link", { name: "Start a new study" })).toBeNull();
   });
 
   it("sends a session that ended to sign-in and back", async () => {

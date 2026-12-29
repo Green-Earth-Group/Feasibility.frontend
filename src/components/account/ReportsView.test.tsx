@@ -63,7 +63,6 @@ describe("ReportsView", () => {
       "Ridge PlantingFE-0040 · Full Feasibility Study",
       "Older PlotFE-0039 · Eligibility Check",
     ]);
-    expect(screen.getByRole("heading", { level: 2, name: "2 reports" })).toBeInTheDocument();
     for (const name of ["Test Hills", "Valley Farm", "River Plot"]) expect(screen.queryByText(name)).toBeNull();
   });
 

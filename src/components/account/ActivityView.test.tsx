@@ -45,7 +45,7 @@ describe("ActivityView", () => {
 
   it("says so when there is nothing yet", async () => {
     view(api({ "/api/activity?limit=30": { items: [], next_before: null } }).fetcher);
-    expect(await screen.findByText(/Nothing yet/)).toBeInTheDocument();
+    expect(await screen.findByText("No activity yet.")).toBeInTheDocument();
   });
 
   it("sends an ended session to sign in and back", async () => {

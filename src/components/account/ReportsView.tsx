@@ -59,15 +59,9 @@ export function ReportsView({ support, privacyUrl, fetcher }: ReportsViewProps) 
       support={support}
       privacyUrl={privacyUrl}
       menu="customer"
-      actions={
-        <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
-          Start a new study
-        </a>
-      }
     >
       <div className="dash-head">
         <h1 className="dash-title">Reports</h1>
-        <p className="dash-sub">Your released feasibility reports. Each one was reviewed by a Green Earth specialist before it was released to you.</p>
       </div>
 
       {load.state === "loading" && (
@@ -91,10 +85,10 @@ export function ReportsView({ support, privacyUrl, fetcher }: ReportsViewProps) 
           <h2 className="dash-card-title">No reports yet</h2>
           {coming > 0 ? (
             <p>
-              {coming === 1 ? "One study is" : `${formatNumber(coming)} studies are`} on the way. A report appears here once our specialists have reviewed and released it.
+              {coming === 1 ? "One study is" : `${formatNumber(coming)} studies are`} on the way. Each report appears here once a Green Earth specialist has reviewed it.
             </p>
           ) : (
-            <p>Order an Eligibility Check or a Full Feasibility Study. Once a specialist has reviewed it, the report appears here to read and download.</p>
+            <p>Order an Eligibility Check or a Full Feasibility Study. The report appears here once a Green Earth specialist has reviewed it.</p>
           )}
           {coming > 0 ? (
             <Link className="dash-btn is-solid" href="/account/orders">
@@ -109,14 +103,9 @@ export function ReportsView({ support, privacyUrl, fetcher }: ReportsViewProps) 
       )}
 
       {load.state === "ready" && reports.length > 0 && (
-        <section className="dash-card" aria-labelledby="reportsList">
-          <div className="dash-card-head">
-            <h2 className="dash-card-title" id="reportsList">
-              {reports.length === 1 ? "1 report" : `${formatNumber(reports.length)} reports`}
-            </h2>
-          </div>
+        <section className="dash-card" aria-label="Released reports">
           <div className="dash-table-wrap">
-            <table className="dash-table is-projects">
+            <table className="dash-table is-projects is-released is-plain">
               <thead>
                 <tr>
                   <th scope="col">Study</th>
@@ -148,10 +137,6 @@ export function ReportsView({ support, privacyUrl, fetcher }: ReportsViewProps) 
           {coming === 1 ? "One more study is" : `${formatNumber(coming)} more studies are`} on the way: <Link href="/account/orders">see your orders</Link>
         </p>
       )}
-
-      <p className="dash-orders-help">
-        Questions about a report? Reply to any of our emails or write to <a href={`mailto:${support}`}>{support}</a>.
-      </p>
     </DashboardShell>
   );
 }
@@ -191,7 +176,7 @@ function ReportRow({ order: o }: { order: OrderCard }) {
       </td>
       <td className="is-num">{f?.carbon ? <>{formatTonnes(f.carbon.avg)} t</> : DASH}</td>
       <td className="dash-nowrap">{o.releasedAt ? shortDate(o.releasedAt) : "—"}</td>
-      <td className="dash-nowrap">
+      <td className="dash-nowrap is-actions">
         {o.results && (
           <>
             <Link className="dash-btn is-small is-solid" href={resultsHref(o)} aria-label={`Results of ${o.projectName}`}>

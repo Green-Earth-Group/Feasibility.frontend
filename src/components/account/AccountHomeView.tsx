@@ -76,7 +76,6 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
   const hasData = data.studies.length > 0;
   // With the dashboard, every released report is on the Reports page (/account/reports): no list under the grid.
   const readyRows = hasData ? [] : board.ready;
-  const firstName = account?.name.split(" ")[0] ?? "";
 
   return (
     <DashboardShell
@@ -87,14 +86,16 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
       privacyUrl={privacyUrl}
       menu={role}
       actions={
-        <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
-          Start a new study
-        </a>
+        // With no orders, the card on the page has this button.
+        orders.length > 0 && (
+          <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
+            Start a new study
+          </a>
+        )
       }
     >
       <div className="dash-head">
-        <h1 className="dash-title">{firstName ? `Welcome back, ${firstName}` : "Welcome back"}</h1>
-        <p className="dash-sub">Where your studies stand. Every report is reviewed by a Green Earth specialist before it is released to you.</p>
+        <h1 className="dash-title">Overview</h1>
       </div>
 
       {load.state === "loading" && (
@@ -117,7 +118,7 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
       {load.state === "ready" && orders.length === 0 && (
         <div className="dash-card dash-empty">
           <h2 className="dash-card-title">No studies yet</h2>
-          <p>Order an Eligibility Check or a Full Feasibility Study for your project. We analyse the land, a specialist reviews it, and the report is yours to download.</p>
+          <p>Order an Eligibility Check or a Full Feasibility Study. A Green Earth specialist reviews every report before it is released to you.</p>
           <a className="dash-btn is-solid" href={NEW_STUDY_HREF}>
             Start a study
           </a>
@@ -129,12 +130,12 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
       {load.state === "ready" && orders.length > 0 && (
         <>
           {!hasData && (
-          <dl className="dash-band is-four dash-home-band">
-            <Figure label="Needs you" value={board.needs.length} note={board.needs.length ? "Payment or details to finish" : "Nothing waiting on you"} attention={board.needs.length > 0} />
-            <Figure label="Analysing" value={board.analysing.length} note="Your site is being analysed" />
-            <Figure label="In expert review" value={board.review.length} note="A specialist checks the report" />
-            <Figure label="Reports ready" value={board.ready.length} note="Released to you" />
-          </dl>
+            <dl className="dash-band is-four is-plain dash-home-band">
+              <Figure label="Needs you" value={board.needs.length} attention={board.needs.length > 0} />
+              <Figure label="Analysing" value={board.analysing.length} />
+              <Figure label="In expert review" value={board.review.length} />
+              <Figure label="Reports ready" value={board.ready.length} />
+            </dl>
           )}
 
           {board.needs.length > 0 && (
@@ -175,32 +176,17 @@ export function AccountHomeView({ role, support, privacyUrl, fetcher }: AccountH
               </ul>
             </section>
           )}
-
-          <p className="dash-home-all">
-            {hasData && (
-              <>
-                <Link href="/account/reports">See your reports</Link>
-                {" · "}
-              </>
-            )}
-            <Link href="/account/orders">See all your orders</Link>
-          </p>
         </>
       )}
-
-      <p className="dash-orders-help">
-        Need help with an order? Reply to any of our emails or write to <a href={`mailto:${support}`}>{support}</a>.
-      </p>
     </DashboardShell>
   );
 }
 
-function Figure({ label, value, note, attention = false }: { label: string; value: number; note: string; attention?: boolean }) {
+function Figure({ label, value, attention = false }: { label: string; value: number; attention?: boolean }) {
   return (
     <div className={`dash-figure${attention ? " is-attention" : ""}`}>
       <dt>{label}</dt>
       <dd className="dash-figure-value">{value}</dd>
-      <dd className="dash-figure-note">{note}</dd>
     </div>
   );
 }
@@ -321,8 +307,8 @@ function DataView({ data, board, total }: { data: Portfolio; board: ReturnType<t
   const c = data.carbon;
   return (
     <>
-      <dl className="dash-band" aria-label="Your released studies">
-        <DataFigure label="Studies released" value={formatNumber(n)} unit={`of ${formatNumber(total)}`} note="Reviewed by our specialists" />
+      <dl className="dash-band is-four is-plain" aria-label="Your released studies">
+        <DataFigure label="Studies released" value={formatNumber(n)} unit={`of ${formatNumber(total)}`} />
         <DataFigure label="Area studied" value={formatNumber(data.hectares)} unit="ha" />
         <DataFigure
           label="Eligible area"
@@ -335,12 +321,7 @@ function DataView({ data, board, total }: { data: Portfolio; board: ReturnType<t
           label="Expected carbon"
           value={data.withCarbon ? formatTonnes(c.avg) : "—"}
           unit={data.withCarbon ? "tCO₂e" : undefined}
-          note={data.withCarbon ? `Between ${formatTonnes(c.low)} and ${formatTonnes(c.high)} t` : "No carbon estimate in your studies"}
-        />
-        <DataFigure
-          label="Needs you"
-          value={formatNumber(board.needs.length)}
-          note={board.needs.length ? "Payment or details to finish" : "Nothing waiting on you"}
+          note={data.withCarbon ? `Between ${formatTonnes(c.low)} and ${formatTonnes(c.high)} t` : undefined}
         />
       </dl>
 

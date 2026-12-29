@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import { DashboardShell, useAccount } from "@/components/dashboard/DashboardShell";
 import { ApiError, apiFetch } from "@/lib/api/client";
 import { COUNTRIES, flag } from "@/lib/countries";
-import { STEPS } from "@/lib/dashboard";
 import {
   EMPTY_PROJECT,
   type FieldErrors,
@@ -47,11 +46,11 @@ export interface NewProjectViewProps {
 
 /** The wizard's steps and the fields each one asks for, in the order they appear (the first one to fix gets the focus). */
 export const WIZARD = [
-  { key: "project", title: "The project", sub: "What you plan to do, and where.", fields: ["project_name", "project_type", "country", "project_size", "project_description"] },
-  { key: "land", title: "Land and rights", sub: "Who holds the land, and on what terms.", fields: ["ownership_type", "ownership_tenure_duration", "legal_rights"] },
-  { key: "contact", title: "Contact", sub: "Who we talk to about this project. We use these details only for this study.", fields: ["full_name", "email", "phone", "job_title", "company_name", "company_website"] },
-  { key: "boundary", title: "Boundary", sub: "The project area as a KML or KMZ file, up to 20 MB, and anything we should know.", fields: ["kml_file", "project_detail", "callback_url"] },
-  { key: "review", title: "Review", sub: "Check the details, then create the project.", fields: [] },
+  { key: "project", title: "The project", sub: "", fields: ["project_name", "project_type", "country", "project_size", "project_description"] },
+  { key: "land", title: "Land and rights", sub: "", fields: ["ownership_type", "ownership_tenure_duration", "legal_rights"] },
+  { key: "contact", title: "Contact", sub: "We use these details only for this study.", fields: ["full_name", "email", "phone", "job_title", "company_name", "company_website"] },
+  { key: "boundary", title: "Boundary", sub: "", fields: ["kml_file", "project_detail", "callback_url"] },
+  { key: "review", title: "Review", sub: "The analyses start as soon as you create the project.", fields: [] },
 ] as const satisfies readonly { key: string; title: string; sub: string; fields: readonly NewProjectField[] }[];
 
 const LAST = WIZARD.length - 1;
@@ -184,7 +183,6 @@ export function NewProjectView({ support, privacyUrl, fetcher, navigate }: NewPr
       <div className="dash-wizard-head">
         <div className="dash-head">
           <h1 className="dash-title">New project</h1>
-          <p className="dash-sub">The feasibility analyses start as soon as you create it.</p>
         </div>
         <ol className="dash-stepper" aria-label="Steps">
           {WIZARD.map((s, i) => {
@@ -208,168 +206,151 @@ export function NewProjectView({ support, privacyUrl, fetcher, navigate }: NewPr
         </ol>
       </div>
 
-      <div className="dash-grid is-form">
-        <form ref={formRef} className="dash-card dash-wizard" noValidate onSubmit={submit} aria-labelledby="wizard-step-title">
-          <div className="dash-wizard-top">
-            <p className="dash-wizard-count">
-              Step {step + 1} of {WIZARD.length}
-            </p>
-            <h2 id="wizard-step-title" className="dash-card-title" ref={headingRef} tabIndex={-1}>
-              {current.title}
-            </h2>
-            <p className="dash-card-sub">{current.sub}</p>
-          </div>
+      <form ref={formRef} className="dash-card dash-wizard" noValidate onSubmit={submit} aria-labelledby="wizard-step-title">
+        <div className="dash-wizard-top">
+          <p className="fe-visually-hidden">
+            Step {step + 1} of {WIZARD.length}
+          </p>
+          <h2 id="wizard-step-title" className="dash-card-title" ref={headingRef} tabIndex={-1}>
+            {current.title}
+          </h2>
+          {current.sub && <p className="dash-card-sub">{current.sub}</p>}
+        </div>
 
-          {formError && (
-            <p id="form-error" className="dash-form-alert" role="alert">
-              {formError}
-            </p>
+        {formError && (
+          <p id="form-error" className="dash-form-alert" role="alert">
+            {formError}
+          </p>
+        )}
+
+        <div className="dash-fields">
+          {current.key === "project" && (
+            <>
+              <Row>
+                <TextField name="project_name" label="Project name" value={values.project_name} onChange={set("project_name")} error={errors.project_name} placeholder="e.g. Upper Tana reforestation" />
+                <SelectField name="project_type" label="Project type" value={values.project_type} onChange={set("project_type")} error={errors.project_type} options={PROJECT_TYPES} placeholder="Choose a type" />
+              </Row>
+              <Row>
+                <SelectField name="country" label="Country" value={values.country} onChange={set("country")} error={errors.country} options={COUNTRIES.map((c) => c.name)} placeholder="Choose a country" />
+                <SelectField name="project_size" label="Size" value={values.project_size} onChange={set("project_size")} error={errors.project_size} options={PROJECT_SIZES} placeholder="Choose a size" />
+              </Row>
+              <TextArea name="project_description" label="Description" hint="The project's goals and scope, in a few sentences." value={values.project_description} onChange={set("project_description")} error={errors.project_description} />
+            </>
           )}
 
-          <div className="dash-fields">
-            {current.key === "project" && (
-              <>
-                <Row>
-                  <TextField name="project_name" label="Project name" value={values.project_name} onChange={set("project_name")} error={errors.project_name} placeholder="e.g. Upper Tana reforestation" />
-                  <SelectField name="project_type" label="Project type" value={values.project_type} onChange={set("project_type")} error={errors.project_type} options={PROJECT_TYPES} placeholder="Choose a type" />
-                </Row>
-                <Row>
-                  <SelectField name="country" label="Country" value={values.country} onChange={set("country")} error={errors.country} options={COUNTRIES.map((c) => c.name)} placeholder="Choose a country" />
-                  <SelectField name="project_size" label="Size" value={values.project_size} onChange={set("project_size")} error={errors.project_size} options={PROJECT_SIZES} placeholder="Choose a size" />
-                </Row>
-                <TextArea name="project_description" label="Description" hint="The project's goals and scope, in a few sentences." value={values.project_description} onChange={set("project_description")} error={errors.project_description} />
-              </>
-            )}
+          {current.key === "land" && (
+            <div className="dash-row is-three">
+              <SelectField name="ownership_type" label="Ownership" value={values.ownership_type} onChange={set("ownership_type")} error={errors.ownership_type} options={OWNERSHIP_TYPES} placeholder="Choose the ownership" />
+              <SelectField name="ownership_tenure_duration" label="Tenure" value={values.ownership_tenure_duration} onChange={set("ownership_tenure_duration")} error={errors.ownership_tenure_duration} options={TENURES} placeholder="Choose the tenure" />
+              <SelectField name="legal_rights" label="Legal rights" value={values.legal_rights} onChange={set("legal_rights")} error={errors.legal_rights} options={LEGAL_RIGHTS} placeholder="Choose the rights" />
+            </div>
+          )}
 
-            {current.key === "land" && (
-              <>
-                <SelectField name="ownership_type" label="Ownership" value={values.ownership_type} onChange={set("ownership_type")} error={errors.ownership_type} options={OWNERSHIP_TYPES} placeholder="Choose the ownership" />
-                <SelectField name="ownership_tenure_duration" label="Tenure" value={values.ownership_tenure_duration} onChange={set("ownership_tenure_duration")} error={errors.ownership_tenure_duration} options={TENURES} placeholder="Choose the tenure" />
-                <SelectField name="legal_rights" label="Legal rights" value={values.legal_rights} onChange={set("legal_rights")} error={errors.legal_rights} options={LEGAL_RIGHTS} placeholder="Choose the rights" />
-              </>
-            )}
-
-            {current.key === "contact" && (
-              <>
-                <Row>
-                  <TextField name="full_name" label="Full name" value={values.full_name} onChange={set("full_name")} error={errors.full_name} autoComplete="name" />
-                  <TextField name="email" label="Email" type="email" value={values.email} onChange={set("email")} error={errors.email} autoComplete="email" />
-                </Row>
-                <Row>
-                  <Control name="phone" label="Phone" error={errors.phone}>
-                    {(p) => (
-                      <span className="dash-phone">
-                        <select className="dash-input" aria-label="Country code" value={values.dial} onChange={set("dial")} autoComplete="tel-country-code">
-                          {DIAL_CODES.map((c) => (
-                            <option key={c.iso} value={c.iso}>
-                              {`${flag(c.iso)} +${c.dial} ${c.name}`}
-                            </option>
-                          ))}
-                        </select>
-                        <input {...p} type="tel" className="dash-input" value={values.phone} onChange={set("phone")} maxLength={MAX_LENGTHS.phone} placeholder="712 345 678" autoComplete="tel-national" />
-                      </span>
-                    )}
-                  </Control>
-                  <TextField name="job_title" label="Job title" value={values.job_title} onChange={set("job_title")} error={errors.job_title} autoComplete="organization-title" />
-                </Row>
-                <Row>
-                  <TextField name="company_name" label="Organisation" value={values.company_name} onChange={set("company_name")} error={errors.company_name} autoComplete="organization" />
-                  <TextField name="company_website" label="Website" optional type="url" value={values.company_website} onChange={set("company_website")} error={errors.company_website} placeholder="https://" autoComplete="url" />
-                </Row>
-              </>
-            )}
-
-            {current.key === "boundary" && (
-              <>
-                <div className="dash-field">
-                  <label
-                    className={["dash-drop", dragging ? "is-over" : "", file && !errors.kml_file ? "has-file" : "", errors.kml_file ? "is-invalid" : ""].filter(Boolean).join(" ")}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setDragging(true);
-                    }}
-                    onDragLeave={() => setDragging(false)}
-                    onDrop={onDrop}
-                  >
-                    <input
-                      ref={fileInput}
-                      name="kml_file"
-                      type="file"
-                      accept=".kml,.kmz"
-                      className="dash-drop-input"
-                      aria-label="Boundary file"
-                      aria-invalid={errors.kml_file ? true : undefined}
-                      aria-describedby="kml_file-error"
-                      onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
-                    />
-                    <svg className="dash-drop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-                      <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
-                    </svg>
-                    {file ? (
-                      <span>
-                        <strong>{file.name}</strong> · {formatBytes(file.size)}
-                      </span>
-                    ) : (
-                      <span>
-                        <strong>Choose the boundary file</strong> or drop it here (.kml or .kmz, up to 20 MB)
-                      </span>
-                    )}
-                  </label>
-                  {file && (
-                    <button
-                      type="button"
-                      className="dash-link dash-drop-clear"
-                      onClick={() => {
-                        chooseFile(null);
-                        if (fileInput.current) fileInput.current.value = "";
-                      }}
-                    >
-                      Remove the file
-                    </button>
+          {current.key === "contact" && (
+            <>
+              <Row>
+                <TextField name="full_name" label="Full name" value={values.full_name} onChange={set("full_name")} error={errors.full_name} autoComplete="name" />
+                <TextField name="email" label="Email" type="email" value={values.email} onChange={set("email")} error={errors.email} autoComplete="email" />
+              </Row>
+              <Row>
+                <Control name="phone" label="Phone" error={errors.phone}>
+                  {(p) => (
+                    <span className="dash-phone">
+                      <select className="dash-input" aria-label="Country code" value={values.dial} onChange={set("dial")} autoComplete="tel-country-code">
+                        {DIAL_CODES.map((c) => (
+                          <option key={c.iso} value={c.iso}>
+                            {`${flag(c.iso)} +${c.dial} ${c.name}`}
+                          </option>
+                        ))}
+                      </select>
+                      <input {...p} type="tel" className="dash-input" value={values.phone} onChange={set("phone")} maxLength={MAX_LENGTHS.phone} placeholder="712 345 678" autoComplete="tel-national" />
+                    </span>
                   )}
-                  <p className="dash-field-error" id="kml_file-error" hidden={!errors.kml_file}>
-                    {errors.kml_file}
-                  </p>
-                </div>
-                <TextArea name="project_detail" label="Notes for our team" optional hint="Methodology context, known constraints, anything we should know." value={values.project_detail} onChange={set("project_detail")} error={errors.project_detail} />
-                <TextField name="callback_url" label="Callback URL" optional type="url" hint="For integrations: we call this https address when the analyses finish." value={values.callback_url} onChange={set("callback_url")} error={errors.callback_url} placeholder="https://" />
-              </>
-            )}
+                </Control>
+                <TextField name="job_title" label="Job title" value={values.job_title} onChange={set("job_title")} error={errors.job_title} autoComplete="organization-title" />
+              </Row>
+              <Row>
+                <TextField name="company_name" label="Organisation" value={values.company_name} onChange={set("company_name")} error={errors.company_name} autoComplete="organization" />
+                <TextField name="company_website" label="Website" optional type="url" value={values.company_website} onChange={set("company_website")} error={errors.company_website} placeholder="https://" autoComplete="url" />
+              </Row>
+            </>
+          )}
 
-            {current.key === "review" && <Review values={values} file={file} onEdit={goTo} />}
-          </div>
+          {current.key === "boundary" && (
+            <>
+              <div className="dash-field">
+                <label
+                  className={["dash-drop", dragging ? "is-over" : "", file && !errors.kml_file ? "has-file" : "", errors.kml_file ? "is-invalid" : ""].filter(Boolean).join(" ")}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={onDrop}
+                >
+                  <input
+                    ref={fileInput}
+                    name="kml_file"
+                    type="file"
+                    accept=".kml,.kmz"
+                    className="dash-drop-input"
+                    aria-label="Boundary file"
+                    aria-invalid={errors.kml_file ? true : undefined}
+                    aria-describedby="kml_file-error"
+                    onChange={(e) => chooseFile(e.target.files?.[0] ?? null)}
+                  />
+                  <svg className="dash-drop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+                  </svg>
+                  {file ? (
+                    <span>
+                      <strong>{file.name}</strong> · {formatBytes(file.size)}
+                    </span>
+                  ) : (
+                    <span>
+                      <strong>Choose the boundary file</strong> or drop it here (.kml or .kmz, up to 20 MB)
+                    </span>
+                  )}
+                </label>
+                {file && (
+                  <button
+                    type="button"
+                    className="dash-link dash-drop-clear"
+                    onClick={() => {
+                      chooseFile(null);
+                      if (fileInput.current) fileInput.current.value = "";
+                    }}
+                  >
+                    Remove the file
+                  </button>
+                )}
+                <p className="dash-field-error" id="kml_file-error" hidden={!errors.kml_file}>
+                  {errors.kml_file}
+                </p>
+              </div>
+              <TextArea name="project_detail" label="Notes for our team" optional hint="Methodology context, known constraints, anything we should know." value={values.project_detail} onChange={set("project_detail")} error={errors.project_detail} />
+              <TextField name="callback_url" label="Callback URL" optional type="url" hint="For integrations: we call this https address when the analyses finish." value={values.callback_url} onChange={set("callback_url")} error={errors.callback_url} placeholder="https://" />
+            </>
+          )}
 
-          <div className="dash-wizard-actions">
-            {step === 0 ? (
-              <Link className="dash-btn is-quiet" href="/projects-list">
-                Cancel
-              </Link>
-            ) : (
-              <button type="button" className="dash-btn is-quiet" onClick={() => goTo(step - 1)} disabled={sending}>
-                Back
-              </button>
-            )}
-            <button type="submit" className="dash-btn is-solid" disabled={sending}>
-              {step < LAST ? "Continue" : sending ? "Creating the project…" : "Create project"}
+          {current.key === "review" && <Review values={values} file={file} onEdit={goTo} />}
+        </div>
+
+        <div className="dash-wizard-actions">
+          {step === 0 ? (
+            <Link className="dash-btn is-quiet" href="/projects-list">
+              Cancel
+            </Link>
+          ) : (
+            <button type="button" className="dash-btn is-quiet" onClick={() => goTo(step - 1)} disabled={sending}>
+              Back
             </button>
-          </div>
-        </form>
-
-        <aside className="dash-stack is-side" aria-label="What happens next">
-          <section className="dash-card">
-            <h2 className="dash-card-title">What happens next</h2>
-            <ol className="dash-next">
-              {STEPS.map((s) => (
-                <li key={s.key}>{STEP_NOTES[s.key] ?? s.label}</li>
-              ))}
-              <li>Your feasibility report, when every analysis is done.</li>
-            </ol>
-            <p className="dash-card-sub dash-next-help">
-              Questions about the boundary or the rights? <a href={`mailto:${support}`}>Email our team</a>.
-            </p>
-          </section>
-        </aside>
-      </div>
+          )}
+          <button type="submit" className="dash-btn is-solid" disabled={sending}>
+            {step < LAST ? "Continue" : sending ? "Creating the project…" : "Create project"}
+          </button>
+        </div>
+      </form>
     </DashboardShell>
   );
 }
@@ -438,16 +419,6 @@ function Review({ values, file, onEdit }: { values: NewProject; file: File | nul
     </div>
   );
 }
-
-const STEP_NOTES: Record<string, string> = {
-  Eligibility: "Eligibility: which parts of the area qualify.",
-  LULC: "Land use and land cover, now and over time.",
-  Topography: "Topography: elevation and slope.",
-  Soil: "Soil: its carbon and texture.",
-  Climatology: "Climate: rainfall and temperature.",
-  Species: "Species suited to the site.",
-  CarbonSequestration: "Carbon: the expected removals over the crediting period.",
-};
 
 function countFields(errs: FieldErrors): string {
   const n = Object.keys(errs).length;

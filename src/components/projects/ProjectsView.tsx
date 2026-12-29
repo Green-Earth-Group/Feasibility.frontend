@@ -112,7 +112,7 @@ export function ProjectsView({ support, privacyUrl, initialQuery = DEFAULT_QUERY
     >
       <div className="dash-head">
         <h1 className="dash-title">Projects</h1>
-        <p className="dash-sub">{load.state === "ready" ? countLine(load.data, filtered) : "Your feasibility studies"}</p>
+        <p className="dash-sub">{load.state === "ready" ? countLine(load.data, filtered) : "\u00a0"}</p>
       </div>
 
       <form className="dash-toolbar" role="search" aria-label="Find a project" onSubmit={(e) => e.preventDefault()}>
@@ -187,7 +187,7 @@ export function ProjectsView({ support, privacyUrl, initialQuery = DEFAULT_QUERY
           ) : (
             <div className="dash-card dash-empty">
               <h2 className="dash-card-title">No projects yet</h2>
-              <p>Add your first project: its boundary and a few details. The eligibility, land use, soil, climate, species and carbon analyses start straight away.</p>
+              <p>Upload a project boundary to start your first study.</p>
               <Link className="dash-btn is-solid" href="/projects/new">
                 New project
               </Link>
@@ -225,7 +225,7 @@ function describeFilters(q: ListQuery): string {
 function ProjectTable({ rows, onDelete }: { rows: ProjectRow[]; onDelete: (p: ProjectRow) => void }) {
   return (
     <div className="dash-table-wrap">
-      <table className="dash-table is-projects is-list">
+      <table className="dash-table is-projects is-list is-plain">
         <thead>
           <tr>
             <th scope="col">Project</th>

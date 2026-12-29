@@ -53,10 +53,14 @@ const view = (fetcher: typeof fetch) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("DashboardView", () => {
-  it("greets the account and sums the portfolio up in a line", async () => {
+  it("states each headline once: no greeting, no summary line, no repeated links", async () => {
     view(ok());
-    expect(await screen.findByRole("heading", { name: "Welcome back, Jay" })).toBeInTheDocument();
-    expect(screen.getByText("2 projects · 275 ha screened · 60.2% eligible · 1 report ready")).toBeInTheDocument();
+    await screen.findByText("Your projects");
+    expect(screen.getByRole("heading", { level: 1, name: "Overview" })).toBeInTheDocument();
+    expect(screen.queryByText(/welcome back/i)).toBeNull();
+    expect(screen.queryByText(/ha screened/)).toBeNull();
+    expect(screen.getAllByRole("link", { name: "New project" })).toHaveLength(1);
+    expect(screen.getAllByText("Not started")).toHaveLength(1);
   });
 
   it("shows the headline figures in one band", async () => {

@@ -57,7 +57,6 @@ export function AccountSettingsView({ role, support, privacyUrl, fetcher }: Acco
     <DashboardShell current="/account/settings" page="Your account" account={account} support={support} privacyUrl={privacyUrl} menu={role}>
       <div className="dash-head">
         <h1 className="dash-title">Your account</h1>
-        <p className="dash-sub">Your name and your password</p>
       </div>
 
       {load.state === "loading" && (
@@ -147,7 +146,7 @@ function NameForm({ account, support, fetcher, onSaved }: { account: Account; su
         <dd>{account.email}</dd>
       </dl>
       <p className="dash-hint">
-        This is the address you sign in with. To change it, write to <a href={`mailto:${support}`}>{support}</a>.
+        To change it, write to <a href={`mailto:${support}`}>{support}</a>.
       </p>
       {alert && (
         <p className="dash-form-alert" role="alert">
@@ -286,7 +285,6 @@ function PasswordForm({ fetcher }: { fetcher?: typeof fetch }) {
       </h2>
       {step === "current" ? (
         <>
-          <p className="dash-card-sub">First, enter your current password.</p>
           <Field id="account-current" label="Current password" error={errors.current}>
             {(p) => <PasswordInput {...p} value={current} onChange={setCurrent} autoComplete="current-password" />}
           </Field>
